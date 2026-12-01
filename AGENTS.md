@@ -17,3 +17,9 @@ Follow this workflow for intentional code changes:
 3. Review and commit the intended files, push a feature branch, and open or update its pull request against `main`.
 4. Verify CI for the pushed commit. If the user has authorized merging, resolve any in-scope blockers, merge through GitHub, and confirm the pull request was merged into `main`.
 5. Report the tests run, the pull request, and the verified merge status. If a step is blocked, state what remains and why.
+
+## Autonomous PR workflow
+
+- Garrett authorizes merging requested code changes once the pull request is green, reviewable, and has no unresolved in-scope blockers. Do not ask for a separate merge confirmation; merge through GitHub and verify the result.
+- Complete routine commands, tests, branch creation, commits, pushes, and pull request creation or updates without asking for per-command approval.
+- If CI fails, investigate and fix failures caused by the change, then rerun the checks before merging. Ask only when requirements are materially ambiguous, an out-of-scope destructive action is needed, or a genuine blocker prevents safe completion.
