@@ -18,8 +18,14 @@ test("defense presents five-character assignments and persists owned machine cho
  const extraFlex={id:"F",name:"F",icon:undefined,rank:12,rarity:"Epic",progressionIndex:11,activeLevel:35,passiveLevel:35,items:[]};
  const team={name:"A / B / C / D / E",tier:"gold" as const,core:["A","B","C"],flex:[{id:"D",used:100,wins:95},{id:"E",used:80,wins:70},{id:"F",used:500,wins:450,member:extraFlex}],used:200,wins:180,fieldable:true,missing:[],evidence:"core-flex" as const,members:["A","B","C","D","E"].map(name=>({id:name,name,icon:undefined,rank:12,rarity:"Epic",progressionIndex:11,activeLevel:35,passiveLevel:35,items:[]}))};
  const other={...team,name:"F / G / H / I / J",tier:"silver" as const,core:["5","6","7"],flex:[{id:"8",used:100,wins:95},{id:"9",used:80,wins:70}],members:team.members.map((member,index)=>({...member,id:String(index+5),name:String(index+5),rank:9,rarity:"Epic",progressionIndex:11,activeLevel:35,passiveLevel:35,items:[{slotId:"Slot1",id:"I_Crit_E001",rarity:"Epic",level:1,name:"Epic piece"}]}))};
- const props={teams:[team,other],offenseTeams:[],ownedCharacterIds:["A","B","C","D","E","5","6","7","8","9"],machines:[{id:"tyranBiovore",name:"Biovore",active:17,passive:23}],recommendedUnits:[{id:"kharn",name:"Kharn",icon:undefined,rank:12,rarity:"Epic",progressionIndex:11,activeLevel:35,passiveLevel:35,items:[],score:3.9}],goldBuildTargets:{teams:[{core:["A","B","C"],members:[...team.members.slice(0,4),{...extraFlex,rank:8}],used:1000,wins:850,flex:[{id:"D",used:100,wins:90},{id:"F",used:200,wins:180}],rankGap:4}],characters:[]},counterGuide:createElement("div",null,"Counter guide content")};
+ const props={teams:[team,other],offenseTeams:[],ownedCharacterIds:["A","B","C","D","E","5","6","7","8","9"],machines:[{id:"tyranBiovore",name:"Biovore",active:17,passive:23}],recommendedUnits:[{id:"kharn",name:"Kharn",icon:undefined,rank:12,rarity:"Epic",progressionIndex:11,activeLevel:35,passiveLevel:35,items:[],score:3.9}],goldBuildTargets:{teams:[{core:["A","B","C"],members:[...team.members.slice(0,4),{...extraFlex,rank:8}],used:1000,wins:850,flex:[{id:"D",used:100,wins:90},{id:"F",used:200,wins:180}],rankGap:4}],characters:[]},counterGuide:createElement("div",null,"Counter guide content"),upgrades:createElement("div",{"data-testid":"war-upgrades"},"Upgrade planner")};
  let view=render(createElement(WarDefensePlanner,{...props,goldRoster:team.members}));
+ const upgradesTab=view.getByRole("tab",{name:"Upgrades"});
+ assert.ok(upgradesTab);
+ assert.equal(view.getByTestId("war-upgrades").closest('[role="tabpanel"]')?.hasAttribute("hidden"),true);
+ fireEvent.click(upgradesTab);
+ assert.equal(view.getByTestId("war-upgrades").closest('[role="tabpanel"]')?.hasAttribute("hidden"),false);
+ fireEvent.click(view.getByRole("tab",{name:"Defense teams"}));
  assert.ok(view.getByRole("button",{name:"Reassess teams"}));
  assert.ok(view.getByText(/^Battlefield 2/));
  const buildPanel=within(view.getByRole("region",{name:"Build toward Gold"}));
@@ -110,6 +116,8 @@ test("defense presents five-character assignments and persists owned machine cho
  assert.ok(results.getByText("Flex changed from D, E to S, T."));
  assert.ok(results.getByText("Offense slot 1"));
  assert.equal(results.getAllByText("Added as flex: S, T.").length,1);
+ fireEvent.click(results.getByRole("button",{name:"Dismiss"}));
+ assert.equal(view.queryByRole("heading",{name:"Reassessment complete"}),null);
  assert.ok(view.getByRole("region",{name:newDefenseTeam.name}));
  fireEvent.click(view.getByRole("tab",{name:"Offense teams"}));
  assert.ok(view.getByText("1 offense teams"));
@@ -174,6 +182,9 @@ test("defense presents five-character assignments and persists owned machine cho
  fireEvent.click(within(secondGoldRegion).getByRole("button",{name:"Move Team 2 later"}));
  assert.ok(view.getByRole("region",{name:"Build toward Gold"}));
  assert.ok(view.getByText("Build toward Gold · 1 of 2 Gold slots below target"));
+ view.rerender(createElement(WarDefensePlanner,{...props,initialMode:"upgrades"}));
+ assert.equal(view.getByRole("tab",{name:"Upgrades"}).getAttribute("aria-selected"),"true");
+ assert.equal(view.getByTestId("war-upgrades").closest('[role="tabpanel"]')?.hasAttribute("hidden"),false);
 });
 
 test("Battlefield 2 readiness matches rank, character progression, and ability caps",()=>{
