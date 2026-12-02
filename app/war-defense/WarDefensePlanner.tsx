@@ -22,7 +22,7 @@ import type {DragEvent,ReactNode} from "react";
 type Member={traits?:readonly string[];faction?:string;id:string;name:string;icon:string|undefined;rank:number|null;rarity?:string|undefined;progressionIndex?:number|undefined;activeLevel:number|null;passiveLevel:number|null;items:Array<{slotId:string;id:string;rarity?:string;level:number;name?:string}>};
 type Machine={id:string;name:string;active:number;passive:number;icon?:string|undefined;rank?:number|null;rarity?:string|undefined;progressionIndex?:number|undefined;activeLevel?:number|null;passiveLevel?:number|null;items?:Array<{slotId:string;id:string;rarity?:string;level:number;name?:string}>};
 type FlexChoice={name?:string;id?:string;used:number;win?:number;wins?:number;member?:Member};
-type Team={rosterBuilt?:boolean;tier?:"gold"|"silver";slot?:number;core?:string[];flex?:FlexChoice[];confidence?:number;name:string;used:number;wins:number;priority?:number;evidence?:"core-flex"|undefined;reasons?:string[]|undefined;members:Member[];fieldable:boolean;missing:string[]};
+type Team={rosterBuilt?:boolean;tier?:"gold"|"silver";slot?:number;core?:string[];flex?:FlexChoice[];confidence?:number;name:string;used:number;wins:number;priority?:number;evidence?:"core-flex"|"observed-lineup"|undefined;metric?:"clear-rate"|"hold-rate"|undefined;machineId?:string|undefined;machineName?:string|undefined;sourceUrl?:string|undefined;reasons?:string[]|undefined;members:Member[];fieldable:boolean;missing:string[]};
 const rankReadyCount=(members:Member[],tier:WarGearCap)=>members.filter(member=>(member.rank??-1)>=warTierMinimumRank(tier)).length;
 function LineupRankSummary({members,tier}:{members:Member[];tier:WarGearCap}){
  const ready=rankReadyCount(members,tier);
@@ -97,7 +97,7 @@ const describeLineupChanges=(before:WarSnapshot,after:WarSnapshot)=>{
   }).filter(change=>change.details.length>0)
  );
 };
-export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,goldRoster,machines=[],recommendedUnits=[],unlockTargets=[],goldBuildTargets,counterGuide,upgrades,initialMode="defense",defenseSource}:{teams:Team[];offenseTeams:Team[];ownedCharacterIds:string[];goldRoster?:Member[];machines?:Machine[];recommendedUnits?:Recommendation[];unlockTargets?:UnlockTarget[];goldBuildTargets?:GoldBuildTargets;counterGuide?:ReactNode;upgrades?:ReactNode;initialMode?:"defense"|"offense"|"counters"|"upgrades";defenseSource?:Pick<DefenseEvidence,"scope"|"metric"|"importedAt">})
+export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,goldRoster,machines=[],recommendedUnits=[],unlockTargets=[],goldBuildTargets,counterGuide,upgrades,initialMode="defense",defenseSource}:{teams:Team[];offenseTeams:Team[];ownedCharacterIds:string[];goldRoster?:Member[];machines?:Machine[];recommendedUnits?:Recommendation[];unlockTargets?:UnlockTarget[];goldBuildTargets?:GoldBuildTargets;counterGuide?:ReactNode;upgrades?:ReactNode;initialMode?:"defense"|"offense"|"counters"|"upgrades";defenseSource?:(Pick<DefenseEvidence,"scope"|"metric"|"importedAt">&{lineups?:{attack:string;defend:string;importedAt:string}})})
 {
  const defense=useMemo(()=>teams.filter(team=>team.fieldable),[teams]),offense=useMemo(()=>offenseTeams.filter(team=>team.fieldable),[offenseTeams]);
  const ownedRoster=[...new Set(ownedCharacterIds)].sort();
@@ -142,6 +142,28 @@ export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,
  const defenseInSlots=defenseSlots.flatMap((choice,index)=>{
   const team=choice===null?undefined:defense[choice];
   return team?[{...team,members:defenseLineup(team,defenseFlex[team.name]).members,tier:index<2?"gold" as const:"silver" as const,slot:index}]:[];
+ });
+ const otherDefenseLineups=defense.flatMap((team,index)=>defenseSlots.includes(index)?[]:[{team,index}]);
+ const availableDefenseSlots=(candidate:Team)=>defenseSlots.flatMap((_,slot)=>{
+  const occupied=defenseSlots.flatMap((choice,assignedSlot)=>{
+   if(choice===null||assignedSlot===slot)return [];
+   const assigned=defense[choice]!;
+   return defenseLineup(assigned,defenseFlex[assigned.name]).members.map(member=>member.id);
+  });
+  const members=defenseLineup(candidate,defenseFlex[candidate.name]).members;
+  return members.length===5&&new Set(members.map(member=>member.id)).size===5&&members.every(member=>!occupied.includes(member.id))?[slot]:[];
+ });
+ const assignDefenseLineup=(candidateIndex:number,slot:number)=>setDefenseSlots(current=>{
+  const candidate=defense[candidateIndex];
+  if(!candidate)return current;
+  const occupied=current.flatMap((choice,assignedSlot)=>{
+   if(choice===null||assignedSlot===slot)return [];
+   const assigned=defense[choice]!;
+   return defenseLineup(assigned,defenseFlex[assigned.name]).members.map(member=>member.id);
+  });
+  const members=defenseLineup(candidate,defenseFlex[candidate.name]).members;
+  if(members.length!==5||new Set(members.map(member=>member.id)).size!==5||members.some(member=>occupied.includes(member.id)))return current;
+  const next=[...current];next[slot]=candidateIndex;return next;
  });
  const goldSlotsOpen=2-defenseInSlots.filter(team=>team.tier==="gold"&&rankReadyCount(team.members,"gold")===5).length;
  const offenseInSlots=offenseSlots.flatMap((choice,slot)=>{
@@ -212,8 +234,9 @@ export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,
   const value=event.dataTransfer.getData("text/plain"),from=Number(value);
   if(value&&Number.isInteger(from))moveDefenseTeam(from,to);
  };
- const defensePanel=<section className="panel detailPanel"><div className="sectionTitle"><div><h2>{defense.length} defense teams</h2><p className="sub">Battlefield 2 / Fortified Position · first 2 slots Gold, next 3 Silver.</p></div></div>
+ const defensePanel=<section className="panel detailPanel"><div className="sectionTitle"><div><h2>{defense.length} available defense lineups</h2><p className="sub">Battlefield 2 / Fortified Position · five deployment slots: first 2 Gold, next 3 Silver.</p></div></div>
   <p className="sub">Drag a team card to another slot to change its target tier. The slot determines the Gold/Silver readiness checks; moving teams does not alter source performance evidence.</p>
+  {defenseSource?.lineups?<p className="sub">Published lineup data refreshed {defenseSource.lineups.importedAt.slice(0,10)} from <Link href="https://terminusmaximus.com/guild-wars/attack/">attack clear-rate</Link> ({defenseSource.lineups.attack}) and <Link href="https://terminusmaximus.com/guild-wars/defend/">defense hold-rate</Link> ({defenseSource.lineups.defend}) observations.</p>:null}
   {Object.keys(machineSuggestions).length?<div className="warMachineActions"><button className="warMachineApply" type="button" onClick={()=>setDefenseMachines(current=>({...current,...Object.fromEntries(Object.entries(machineSuggestions).map(([team,fit])=>[team,fit.id]))}))}>Fill unassigned machines</button></div>:null}
   <div className="warDefenseSlots">{Array.from({length:5},(_,index)=>{
    const choice=defenseSlots[index],team=choice===null||choice===undefined?undefined:defense[choice],tier=index<2?"gold" as const:"silver" as const;
@@ -243,11 +266,11 @@ export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,
      <summary className="warCollapsibleSummary" aria-label={`Team ${teamNumber}, ${tier}, ${members.map(member=>member.name).join(", ")}`}>
       <span className="warCollapsibleTitle">{identity.name}</span>
       <span className="warTeamPortraits">{members.map(member=><CharacterPortrait key={member.id} id={member.id} name={member.name} icon={member.icon}/>)}</span>
-      <span className="warTeamSummaryStats"><LineupRankSummary members={members} tier={tier}/>{team.reasons?<small>Roster-built lineup</small>:<small><strong>{(team.wins/team.used*100).toFixed(1)}%</strong> core defense / {team.used.toLocaleString()} attacks</small>}</span>
+      <span className="warTeamSummaryStats"><LineupRankSummary members={members} tier={tier}/>{team.reasons?<small>Roster-built lineup</small>:team.evidence==="observed-lineup"?<small><strong>{(team.wins/team.used*100).toFixed(1)}%</strong> exact lineup holds / {team.used.toLocaleString()} attempts</small>:<small><strong>{(team.wins/team.used*100).toFixed(1)}%</strong> core defense / {team.used.toLocaleString()} attacks</small>}</span>
      </summary>
      <div className="warCollapsibleBody"><Link className="sourceLink" href={`/upgrades?side=defense&tier=${tier}&team=${encodeURIComponent(identity.id)}`}>Team upgrades</Link>
-      {team.reasons?<RosterLineupNotes team={team} tier={tier}/>:<p className="warOffenseEvidence">Observed three-character core: {team.used.toLocaleString()} attacks · {(team.wins/team.used*100).toFixed(1)}% holds. This is not a measured result for the five-character lineup.</p>}
-      {!team.reasons&&<div className="warOffenseGroups warDefenseGroups">
+      {team.reasons?<RosterLineupNotes team={team} tier={tier}/>:team.evidence==="observed-lineup"?<p className="warOffenseEvidence">Observed exact five-character defense: {team.used.toLocaleString()} attempts · {(team.wins/team.used*100).toFixed(1)}% holds.{team.machineName?` Recorded Machine of War: ${team.machineName}.`:""} Rates are source observations, not a guarantee for another battlefield or machine.</p>:<p className="warOffenseEvidence">Observed three-character core: {team.used.toLocaleString()} attacks · {(team.wins/team.used*100).toFixed(1)}% holds. This is not a measured result for the five-character lineup.</p>}
+      {!team.reasons&&team.evidence!=="observed-lineup"&&<div className="warOffenseGroups warDefenseGroups">
        <section className="warOffenseGroup"><h4>Core 3</h4><div className="warOffenseCandidates">{coreMembers.map(member=><article key={member.id}><Link href={`/characters/${member.id}`} className="warDefenseCharacter"><CharacterPortrait id={member.id} name={member.name} icon={member.icon}/><strong>{member.name}</strong></Link><WarUnitReadiness unit={member} tier={tier}/></article>)}</div></section>
        <section className="warOffenseGroup"><h4>Flex · rank matched</h4><div className="warOffenseCandidates">{qualifiedFlex.map(({candidate,member})=><article key={member.id}><Link href={`/characters/${member.id}`} className="warDefenseCharacter"><CharacterPortrait id={member.id} name={member.name} icon={member.icon}/><strong>{member.name}</strong></Link><WarUnitReadiness unit={member} tier={tier}/><small>{candidate.used.toLocaleString()} holds · {(candidate.win??((candidate.wins??0)/candidate.used*100)).toFixed(1)}% hold rate</small><button type="button" disabled={selectedFlexIds.includes(member.id)} onClick={()=>replaceFlex(member.id)}>{selectedFlexIds.includes(member.id)?"Selected":"Use flex"}</button></article>)}</div>{qualifiedFlex.length===0?<p className="sub">No owned, available flex units currently meet this rank.</p>:null}</section>
        <section className="warOffenseGroup below"><h4>Flex · below target rank</h4><div className="warOffenseCandidates">{underRankFlex.map(({candidate,member})=><article key={member.id}><Link href={`/characters/${member.id}`} className="warDefenseCharacter"><CharacterPortrait id={member.id} name={member.name} icon={member.icon}/><strong>{member.name}</strong></Link><WarUnitReadiness unit={member} tier={tier}/><small>{candidate.used.toLocaleString()} holds · {(candidate.win??((candidate.wins??0)/candidate.used*100)).toFixed(1)}% hold rate</small><button type="button" disabled={selectedFlexIds.includes(member.id)} onClick={()=>replaceFlex(member.id)}>{selectedFlexIds.includes(member.id)?"Selected":"Use anyway"}</button></article>)}</div>{underRankFlex.length===0?<p className="sub">No below-rank owned flex candidates in this source.</p>:null}</section>
@@ -262,6 +285,22 @@ export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,
     </details>
    </section>;
   })}</div>
+  {otherDefenseLineups.length>0?<details className="warUnassignedRecommendations">
+   <summary><h3>Other owned defense lineups ({otherDefenseLineups.length})</h3></summary>
+   <p className="sub">Complete source-backed lineups beyond the five deployment slots. Exact-lineup rates describe the published sample and, when listed, its recorded Machine of War. Use a lineup only in a slot where it does not reuse an assigned character.</p>
+   <div className="warOffenseCandidates">{otherDefenseLineups.map(({team,index})=>{
+    const availableSlots=availableDefenseSlots(team);
+    return <article className="warAvailableDefenseLineup" key={team.name}>
+     <div className="warTeamPortraits">{team.members.map(member=><CharacterPortrait key={member.id} id={member.id} name={member.name} icon={member.icon}/>)}</div>
+     <strong>{team.members.map(member=>member.name).join(" / ")}</strong>
+     {team.evidence==="observed-lineup"?<small>{team.used.toLocaleString()} attempts · {(team.wins/team.used*100).toFixed(1)}% holds{team.machineName?` · ${team.machineName}`:""}</small>:<small>Observed core: {team.used.toLocaleString()} attacks · {(team.wins/team.used*100).toFixed(1)}% holds</small>}
+     {availableSlots.length?<select aria-label={`Use ${team.name} in a defense slot`} value="" onChange={event=>{
+      const slot=Number(event.target.value);
+      if(Number.isInteger(slot))assignDefenseLineup(index,slot);
+     }}><option value="">Use in a defense slot…</option>{availableSlots.map(slot=><option key={slot} value={slot}>Team {slot+1} ({slot<2?"Gold":"Silver"})</option>)}</select>:<small>No slot is available without reusing an assigned character.</small>}
+    </article>;
+   })}</div>
+  </details>:null}
   {goldSlotsOpen>0?goldBuildTargets?<section className="warGoldBuildPanel" aria-label="Build toward Gold">
    <h4>Build toward Gold · {goldSlotsOpen} of 2 Gold slots below target</h4>
    <p className="sub">These owned, source-backed options are not Gold-ready yet unless marked so. Rank badges show who to build to Gold I; source rates describe the observed core or individual flex, not the five-character lineup.</p>
@@ -318,7 +357,7 @@ export default function WarDefensePlanner({teams,offenseTeams,ownedCharacterIds,
       {lineupChoices.alternatives.length?<optgroup label="Unused lineups">{lineupChoices.alternatives.map(optionIndex=><option key={optionIndex} value={optionIndex}>{offense[optionIndex]!.members.map(member=>member.name).join(" / ")}</option>)}</optgroup>:null}
      </select></details>
     </div></header>
-    {team.reasons?<RosterLineupNotes team={team} tier={targetTier}/>:team.evidence==="core-flex"?<p className="warOffenseEvidence">Observed three-character core: {team.used.toLocaleString()} uses · {(team.wins/team.used*100).toFixed(1)}% wins. This is not a measured result for the five-character lineup.</p>:<p className="warOffenseEvidence">Observed exact five-character lineup: {team.used.toLocaleString()} uses · {(team.wins/team.used*100).toFixed(1)}% wins.</p>}
+    {team.reasons?<RosterLineupNotes team={team} tier={targetTier}/>:team.evidence==="core-flex"?<p className="warOffenseEvidence">Observed three-character core: {team.used.toLocaleString()} uses · {(team.wins/team.used*100).toFixed(1)}% wins. This is not a measured result for the five-character lineup.</p>:<p className="warOffenseEvidence">Observed exact five-character lineup: {team.used.toLocaleString()} uses · {(team.wins/team.used*100).toFixed(1)}% clears.{team.machineName?` Recorded Machine of War: ${team.machineName}.`:""} Rates describe the published sample, not a guarantee for another battlefield or machine.</p>}
     <div className="warOffenseGroups">
      <section className="warOffenseGroup"><h4>{team.reasons?"Recommended characters":coreMembers.length===3?"Core 3":`Recorded lineup · ${coreMembers.length}`}</h4><div className="warOffenseCandidates">{coreMembers.map(member=><article key={member.id}><Link href={`/characters/${member.id}`} className="warDefenseCharacter"><CharacterPortrait id={member.id} name={member.name} icon={member.icon}/><strong>{member.name}</strong></Link><WarUnitReadiness unit={member} tier={targetTier}/></article>)}</div></section>
      {!team.reasons&&<>
