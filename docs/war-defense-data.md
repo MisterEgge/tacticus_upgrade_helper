@@ -4,8 +4,8 @@ The current snapshot is imported from the owner's saved TacticusXYZ defender pag
 
 Refresh the snapshot after loading the defender page in your browser and saving it as HTML:
 
-```powershell
-npm.cmd run import:war-defense -- "C:\path\to\defender-page.html"
+```bash
+npm run import:war-defense -- "/c/path/to/defender-page.html"
 ```
 
 Only aggregate statistics, source scope, import time and a source checksum are written to `config/war_defense_evidence.json`. Scripts are never executed. Raw saved pages may contain account details and session tokens; root-level Cores & Flex Units HTML exports and their asset folders are ignored. Keep All Results selected: outcome-filtered exports are rejected.
@@ -21,6 +21,20 @@ All account resource views use the same selected defense teams and explicit tier
 Machine of War observations are absent from this export. The app offers manual owned-machine choices with current ability levels and persists them, enforcing one use per machine within defense. It does not label a machine as statistically best without team/machine observations. Completing that recommendation requires additional matchup data; usage alone cannot establish best performance. See the [machine investment assessment](machine-investment-assessment-2026-10-23.md) for role-specific spending judgments and integration requirements.
 
 The current owner context is Battlefield 2, Fortified Position (+10% armour/damage). This is planning context, not a filter applied to the pooled snapshot. A separate filtered export would be needed to compare Battlefield 2 against the broader pool.
+
+## Refreshing observed attack and defense lineups
+
+The public [Terminus Maximus attack page](https://terminusmaximus.com/guild-wars/attack/) and [defense page](https://terminusmaximus.com/guild-wars/defend/) publish exact five-character observations as server-rendered tables. Refresh both snapshots from Git Bash with:
+
+```bash
+npm run import:war-lineups
+```
+
+The importer downloads both pages directly; no browser, sign-in, or human-validation step is needed. It parses only the published observed-lineup tables and writes aggregate lineup IDs, results, edition dates, timestamps, and source checksums to `config/war_lineup_observations.json`. It does not save raw HTML or execute source-page scripts. If either page is blocked, changes its table structure, or contains invalid rows, the command fails without replacing the existing snapshot.
+
+The app filters those exact lineups against the account's unlocked characters. Defense still has five deployment slots; additional complete owned lineups appear under **Other owned defense lineups** and can replace a slot when they do not reuse a character assigned elsewhere. Offense observations are available alongside the existing core/flex options.
+
+Keep the metrics distinct: attack **Clear Rate** is clears / attempts; defense **Hold Rate** is failed attacks / attempts against the exact five heroes and recorded Machine of War. The published sample is Seasons 26–28, Battlefield 4–5, and is not filtered to the owner's Battlefield 2 context. The defense rate is not the attack clear rate, and either rate may change with a different Machine of War or battlefield. These are observed results, not guarantees or proof of a best lineup.
 
 ## Silver/Gold readiness targets
 
