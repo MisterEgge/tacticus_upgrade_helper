@@ -498,7 +498,7 @@ th,td { padding:12px 14px; }
  .badgeBudgetLayout .tableWrap { overflow-x:auto; }
 }
 
-.raidPreferredTeam,.raidMachineTactics{margin-bottom:18px;padding:12px 14px;border:1px solid #354355;border-radius:8px;background:#111923}.raidTeamEditor .raidPreferredTeam h2,.raidMachineTactics h3{margin:0 0 6px;font-size:15px}.raidPreferredTeam p,.raidMachineTactics p{margin:0}.raidPreferredTeam small{display:block;margin-top:5px}.raidTeamMachineNote{margin:12px 0}.raidTeamMachineNote small{display:block;margin-bottom:5px}.raidOverview .raidSave{display:flex;flex-wrap:wrap;gap:8px}
+.raidPreferredTeam,.raidMachineTactics{margin-bottom:18px;padding:12px 14px;border:1px solid #354355;border-radius:8px;background:#111923}.raidTeamEditor .raidPreferredTeam h2,.raidMachineTactics h3{margin:0 0 6px;font-size:15px}.raidPreferredTeam p,.raidMachineTactics p{margin:0}.raidMachineActions{padding-left:24px;margin:10px 0}.raidMachineActions li,.raidGeneralOrder>li{padding:5px 0;line-height:1.5}.raidMachineTactics .raidMachineCaution{margin:8px 0;line-height:1.5}.raidGeneralOrder p{margin:4px 0;line-height:1.5}.raidPreferredTeam small{display:block;margin-top:5px}.raidTeamMachineNote{margin:12px 0}.raidTeamMachineNote small{display:block;margin-bottom:5px}.raidOverview .raidSave{display:flex;flex-wrap:wrap;gap:8px}
 .priorityLink { border:1px solid #65758b; border-radius:8px; padding:9px 12px; color:#c8def9; text-decoration:none; font-weight:600; }
 .priorityEditor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:24px; }
 .priorityEditor section { padding:22px; }
