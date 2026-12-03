@@ -90,15 +90,17 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Rogal Dorn" } });
     assert.deepEqual(view.getAllByLabelText(/Character slot/).map(select => (select as HTMLSelectElement).value), ["Kariyan", "Laviscus", "Trajann", "Gulgortz", "Vitruvius"]);
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Biovore");
-    assert.match(guide().getByRole("region", { name: "Turn 1 actions" }).textContent!, /Gunners lane before moving/);
+    assert.match(guide().getByRole("region", { name: "Turn 1 actions" }).textContent!, /marked firing and bombardment hexes/);
+    assert.equal(guide().getByRole("region", { name: "Machine of War tactics" }).querySelectorAll(".raidMachineActions li").length, 2);
+    assert.match(guide().getByRole("region", { name: "Machine of War tactics" }).textContent!, /Keep mines off your melee team's route/);
     assert.ok(upgradeTable().getByRole("link", { name: /^Vitruvius(?: Vitruvius)?$/ }));
     fireEvent.change(view.getByLabelText("Team Comp"), { target: { value: "Ad-Mech" } });
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
-    assert.match(guide().getByText(/Below 60% pierce/).textContent!, /Rear-arc/);
+    assert.match(guide().getByText(/less than 60% pierce/).textContent!, /behind gain 30% critical-hit chance/);
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Tervigon" } });
     fireEvent.click(guide().getByRole("button", { name: "Show turn 3" }));
     assert.match(guide().getByRole("region", { name: "Turn 3 actions" }).querySelector("ol li")!.textContent!, /^Kariyan.*Martial Inspiration/);
-    fireEvent.change(guide().getByLabelText("Kariyan active rotation"), { target: { value: "2" } });
+    fireEvent.change(guide().getByLabelText("Kariyan first ability turn"), { target: { value: "2" } });
     fireEvent.click(guide().getByRole("button", { name: "Show turn 2" }));
     assert.match(guide().getByRole("region", { name: "Turn 2 actions" }).querySelector("ol li")!.textContent!, /Martial Inspiration/);
     fireEvent.click(guide().getByRole("tab", { name: "Positioning" }));
@@ -109,11 +111,11 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.equal(guide().getByRole("tab",{name:"Positioning"}).getAttribute("aria-selected"),"true");
     fireEvent.click(guide().getByRole("tab",{name:"Turn order"}));
     assert.equal(guide().getByRole("button", { name: "Show turn 2" }).getAttribute("aria-pressed"), "true");
-    assert.equal((guide().getByLabelText("Kariyan active rotation") as HTMLSelectElement).value, "2");
+    assert.equal((guide().getByLabelText("Kariyan first ability turn") as HTMLSelectElement).value, "2");
 
     fireEvent.change(view.getByLabelText("Character slot 5"), { target: { value: "Helbrecht" } });
     assert.equal(guide().getByRole("button", { name: "Show turn 1" }).getAttribute("aria-pressed"), "true");
-    assert.equal((guide().getByLabelText("Kariyan active rotation") as HTMLSelectElement).value, "3");
+    assert.equal((guide().getByLabelText("Kariyan first ability turn") as HTMLSelectElement).value, "3");
     assert.equal(guide().queryByText(/^Atlacoya$/), null);
     assert.equal((view.getByRole("button",{name:"Set as main Raid team"}) as HTMLButtonElement).disabled,false);
     assert.equal(now().queryByText("Atlacoya"), null);
@@ -131,7 +133,7 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
 
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Hive Tyrant" } });
     const tyrantGuide=guide();
-    assert.match(tyrantGuide.getByRole("region",{name:"Machine of War tactics"}).textContent!,/Galatian.*melee hex/);
+    assert.match(tyrantGuide.getByRole("region",{name:"Machine of War tactics"}).textContent!,/melee attackers need beside the boss/);
     fireEvent.click(view.getByRole("button",{name:"Edit team"}));
     assert.equal(dom.window.document.activeElement,view.getByLabelText("Character slot 4"));
     const preferred=within(view.getByRole("region",{name:"Recommended team"}));
@@ -180,16 +182,18 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.ok(now().getAllByRole("link", { name: "Plan rank materials →" }).some(link => link.getAttribute("href") === "/farming?character=synthetic-Anuphet&target=12"));
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Reanimator");
     assert.match(guide().getByRole("region",{name:"Machine of War tactics"}).textContent!,/Reanimator.*marked summons/);
+    assert.match(guide().getByRole("status").textContent!, /no verified fixed turn schedule/);
+    assert.ok(guide().getByText("1. Move out of danger"));
+    fireEvent.click(guide().getByRole("tab",{name:"Positioning"}));
     assert.ok(guide().getByRole("region",{name:"Positioning guidance"}));
     assert.ok(guide().getByRole("link",{name:"Open map gallery"}));
     fireEvent.click(guide().getByRole("tab",{name:"Turn order"}));
-    assert.match(guide().getByRole("status").textContent!, /this archetype still need research/);
     assert.equal(guide().queryByRole("group", { name: "Battle turn" }), null);
     fireEvent.change(view.getByLabelText("Machine of War"), { target: { value: "Galatian" } });
     fireEvent.click(view.getByRole("button", { name: "Set as main Raid team" }));
     await waitFor(() => assert.equal((saved as { machine: string }).machine, "Galatian"));
     assert.equal((saved as { autoMachine: boolean }).autoMachine, false);
     assert.equal((saved as { lineup: string[] }).lineup.length, 5);
-    assert.match(guide().getByRole("region",{name:"Machine of War tactics"}).textContent!,/Galatian.*melee hex/);
+    assert.match(guide().getByRole("region",{name:"Machine of War tactics"}).textContent!,/melee attackers need beside the boss/);
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Galatian");
 });
