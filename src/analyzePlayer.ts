@@ -4,6 +4,7 @@ import { allocateEquipment } from "./domain/equipment";
 import { campaignProgress } from "./domain/campaigns";
 import {latestRaidPowerByUnit,type RaidPowerEntry}from "./domain/raidPower";
 import {recentRaidBoss} from "./domain/raidBossActivity";
+import type {LegendaryEventProgress} from "./domain/legendaryEvents";
 import { pathToFileURL } from "node:url";
 
 type Ability = {
@@ -47,7 +48,7 @@ export type PlayerResponse = {
             userId?: string;
         };
         units: Unit[];
-        progress?: { campaigns?: Array<{ id:string; name:string; type:"Standard"|"Mirror"|"Elite"|"EliteMirror"; battles:Array<{battleIndex:number;attemptsLeft:number;attemptsUsed:number;stars?:number;medals?:number;score?:number;completed?:boolean}> }> };
+        progress?: { campaigns?: Array<{ id:string; name:string; type:"Standard"|"Mirror"|"Elite"|"EliteMirror"; battles:Array<{battleIndex:number;attemptsLeft:number;attemptsUsed:number;stars?:number;medals?:number;score?:number;completed?:boolean}> }>; legendaryEvents?:LegendaryEventProgress[] };
         inventory: {
             orbs?: Record<string,Array<{rarity:string;amount:number}>>;
             abilityBadges?: Record<string,Array<{rarity:string;amount:number;name?:string}>>;
@@ -218,6 +219,7 @@ export async function buildPlayerReport(playerResponse: PlayerResponse, raidResp
             ...campaignProgress(campaign),
             battles: campaign.battles
         })),
+        legendaryEvents: playerResponse.player.progress?.legendaryEvents ?? [],
         upgradeInventory: playerResponse.player.inventory.upgrades,
         orbInventory: playerResponse.player.inventory.orbs ?? null,
         abilityBadges: playerResponse.player.inventory.abilityBadges ?? null,

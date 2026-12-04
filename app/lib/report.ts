@@ -5,6 +5,7 @@ import path from "node:path";
 import {getCharacterCatalog} from "./catalog";
 import type {AbilityBadgeInventory} from "../../src/domain/badgeInventory";
 import type {RaidBossActivity} from "../../src/domain/raidBossActivity";
+import type {LegendaryEventProgress} from "../../src/domain/legendaryEvents";
 import { getSupabasePublicConfig } from "../../src/server/supabaseConfig";
 import { createSupabaseServerClient } from "./supabase/server";
 
@@ -33,6 +34,7 @@ export type Report = {
   orbInventory?:OrbInventory|null;
   abilityBadges?:AbilityBadgeInventory|null;
   raidBossActivity?:RaidBossActivity|null;
+  legendaryEvents?:LegendaryEventProgress[];
 };
 export async function getReport():Promise<Report|null>{
   if(getSupabasePublicConfig()){
