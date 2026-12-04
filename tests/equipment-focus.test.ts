@@ -12,8 +12,8 @@ test("saved Raid lineup overrides stale mode labels and static priorities",()=>{
 
 test("equipment focus keeps active War and Raid labels separate from incomplete campaign work",()=>
 {
-    const focus={Trajann:{priority:94,modes:["Guild Raid","Guild War"]},Bellator:{priority:70,modes:["Campaign"]}};
+    const focus={Trajann:{priority:94,modes:["Guild Raid","Guild War"]},Bellator:{priority:70,modes:["Campaign","LRE"]}};
     assert.deepEqual(equipmentFocusLabels("Trajann",focus,new Set(["Bellator"])),["Guild Raid","Guild War"]);
-    assert.deepEqual(equipmentFocusLabels("Bellator",focus,new Set(["Bellator"])),["Incomplete Campaign"]);
+    assert.deepEqual(equipmentFocusLabels("Bellator",focus,new Set(["Bellator"])),["Incomplete Campaign","Legendary Release Event"]);
     assert.equal(equipmentFocusPriority("Unknown",focus,new Set()),0);
 });

@@ -7,6 +7,7 @@ export function equipmentFocusLabels(character:string,focus:Record<string,Equipm
     if(raidNames?raidNames.has(character):modes.includes("Guild Raid"))labels.push("Guild Raid");
     if(modes.includes("Guild War"))labels.push("Guild War");
     if(campaignRequired.has(character))labels.push("Incomplete Campaign");
+    if(modes.includes("LRE"))labels.push("Legendary Release Event");
     return labels;
 }
 

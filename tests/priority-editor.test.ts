@@ -19,11 +19,12 @@ test("priorities can be reordered, disabled, pinned and saved; failures keep the
     const view=render(createElement(AppRouterContext.Provider,{value:router},createElement(PriorityEditor,{initial:DEFAULT_PRIORITIES,configured:false,storage:"browser",characters:[{id:"unitA",name:"Aethana",rank:9}]})));
     fireEvent.click(view.getByRole("button",{name:"Move Guild Raid up"}));
     fireEvent.click(view.getByRole("button",{name:"Turn off Unfinished campaigns"}));
+    fireEvent.click(view.getByRole("button",{name:"Include Legendary Release Event"}));
     fireEvent.change(view.getByRole("searchbox"),{target:{value:"aeth"}});
     fireEvent.click(view.getByRole("button",{name:"Prioritize Aethana"}));
     fireEvent.click(view.getByRole("button",{name:"Set priorities"}));
     await waitFor(()=>assert.match(view.getByRole("alert").textContent!,/Save failed/));
-    assert.deepEqual(payload,{version:1,modes:["raid","war"],characters:["unitA"]});
+    assert.deepEqual(payload,{version:1,modes:["raid","war","lre"],characters:["unitA"]});
     assert.ok(view.getByRole("button",{name:"Remove Aethana"}));
     assert.equal(refreshed,0);
     fail=false;fireEvent.click(view.getByRole("button",{name:"Set priorities"}));
