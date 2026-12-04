@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFile} from "node:fs/promises";
-import {activeIncompleteLegendaryEvents,lreFactionFit,lrePlanningNames,planLegendaryEvents,type LegendaryEventBattle,type LegendaryEventLane,type LegendaryEventProgress,type LreCharacter} from "../src/domain/legendaryEvents";
+import {incompleteLegendaryEvents,lreFactionFit,lrePlanningNames,planLegendaryEvents,type LegendaryEventBattle,type LegendaryEventLane,type LegendaryEventProgress,type LreCharacter} from "../src/domain/legendaryEvents";
 
 const battle=(overrides:Partial<LegendaryEventBattle>={}):LegendaryEventBattle=>({objectives:[],disallowedFactions:[],...overrides});
 const lane=(id:number,name:string,scores:number[],config:LegendaryEventBattle=battle()):LegendaryEventLane=>({
@@ -9,15 +9,23 @@ const lane=(id:number,name:string,scores:number[],config:LegendaryEventBattle=ba
 });
 const event=(id:string,lanes:LegendaryEventLane[],currentEvent?:{run?:number}|null):LegendaryEventProgress=>({id,lanes,...(currentEvent===undefined?{}:{currentEvent})});
 
-test("active LREs require an active run and at least one unscored battle",()=>{
+test("unfinished LRE progress stays available between runs; completed and invalid events are excluded",()=>{
  const entries=[
   event("active",[lane(1,"Alpha",[12,0]),lane(2,"Beta",[0])],{run:2}),
-  event("inactive",[lane(1,"Alpha",[0])]),
+  event("between-runs",[lane(1,"Alpha",[12,0])],null),
   event("finished",[lane(1,"Alpha",[12,10])],{run:3}),
   event("missing-config",[lane(1,"Alpha",[])],{run:1})
  ];
- const active=activeIncompleteLegendaryEvents(entries);
- assert.deepEqual(active.map(item=>[item.event.id,item.remainingBattles]),[["active",2]]);
+ const unfinished=incompleteLegendaryEvents(entries);
+ assert.deepEqual(unfinished.map(item=>[item.event.id,item.remainingBattles]),[["active",2],["between-runs",1]]);
+ const plan=planLegendaryEvents([entries[1]!],[],[],{});
+ assert.equal(plan[0]!.run,null);
+});
+
+test("known LRE reward IDs have readable names when the character catalog is behind",()=>{
+ const entries=["astarLysander","lostaBile"].map(id=>event(id,[lane(1,"Alpha",[12,0])],null));
+ const plans=planLegendaryEvents(entries,[],[],{});
+ assert.deepEqual(plans.map(item=>item.character),["Lysander","Fabius Bile"]);
 });
 
 test("event candidate ranks use exact track bonus matches and preserve unverified catalog entries",()=>{
@@ -81,4 +89,9 @@ test("LRE planning adds current event recommendations and the general LRE guide 
   characters,[{id:"match",rank:10,xpLevel:35,abilities:[]}],priorities
  );
  assert.deepEqual([...names].sort(),["Guide","Trait match"]);
+ const betweenRuns=lrePlanningNames(
+  [event("reward",[lane(1,"Alpha",[0],battle({objectives:[{objectiveType:"Trait",objectiveTarget:"Flying",score:100}]}))],null)],
+  characters,[{id:"match",rank:10,xpLevel:35,abilities:[]}],{}
+ );
+ assert.deepEqual([...betweenRuns],[]);
 });

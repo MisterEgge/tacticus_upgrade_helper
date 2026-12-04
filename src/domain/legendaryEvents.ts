@@ -20,6 +20,12 @@ export type LreEventPlan = {
 };
 
 const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,"");
+const eventCharacterNames:Record<string,string>={
+ tauFarsight:"Farsight",
+ votanUthar:"Uthar",
+ astarLysander:"Lysander",
+ lostaBile:"Fabius Bile"
+};
 const factionCodes:Record<string,string[]>={
  "adepta sororitas":["Sisterhood"],
  "adeptus custodes":["Custodes"],
@@ -62,9 +68,8 @@ function remainingBattles(lane:LegendaryEventLane):number|null {
  return lane.battleConfigs.reduce((remaining,_battle,index)=>remaining+((lane.progress[index]?.highScore??0)>0?0:1),0);
 }
 
-export function activeIncompleteLegendaryEvents(events:LegendaryEventProgress[]) {
+export function incompleteLegendaryEvents(events:LegendaryEventProgress[]) {
  return events.flatMap((event,index)=>{
-  if(!event.currentEvent||typeof event.currentEvent!=="object")return [];
   if(!Array.isArray(event.lanes)||!event.lanes.length)return [];
   const laneCounts=event.lanes.map(remainingBattles);
   if(laneCounts.some(count=>count===null))return [];
@@ -134,7 +139,7 @@ export function planLegendaryEvents(
  priorities:Record<string,LreCharacterPriority>
 ):LreEventPlan[] {
  const roster=new Map(units.map(unit=>[unit.id,unit]));
- return activeIncompleteLegendaryEvents(events).map(({event,key,remainingBattles:total})=>{
+ return incompleteLegendaryEvents(events).map(({event,key,remainingBattles:total})=>{
   const target=characters.find(character=>character.id===event.id);
   const lanes=event.lanes.map(lane=>{
    const remaining=remainingBattles(lane)??0,next=nextBattle(lane);
@@ -148,7 +153,7 @@ export function planLegendaryEvents(
    };
   });
   const run=event.currentEvent?.run;
-  return {key,characterId:event.id,character:target?.name??event.id,run:typeof run==="number"&&Number.isInteger(run)&&run>0?run:null,remainingBattles:total,lanes};
+  return {key,characterId:event.id,character:target?.name??eventCharacterNames[event.id]??event.id,run:typeof run==="number"&&Number.isInteger(run)&&run>0?run:null,remainingBattles:total,lanes};
  });
 }
 
@@ -159,9 +164,11 @@ export function lrePlanningNames(
  priorities:Record<string,LreCharacterPriority>
 ):Set<string> {
  const names=new Set(Object.entries(priorities).filter(([,entry])=>entry.modes?.includes("LRE")).map(([name])=>name));
- for(const event of planLegendaryEvents(events,characters,units,priorities))
+ for(const event of planLegendaryEvents(events,characters,units,priorities)){
+  if(event.run===null)continue;
   for(const lane of event.lanes)
    for(const candidate of lane.recommendations)
     names.add(candidate.name);
+ }
  return names;
 }

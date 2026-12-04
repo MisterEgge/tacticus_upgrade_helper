@@ -11,8 +11,8 @@ const candidate=(id:string,name:string):LreCandidate=>({
  id,name,faction:"Ultramarines",owned:true,rank:9,xpLevel:35,activeLevel:26,passiveLevel:17,
  factionFit:"allowed",lreFocus:true,priority:80,matchScore:100,matchReasons:["Trait: Flying"]
 });
-const event=(key:string,name:string,pick:LreCandidate):LreEventPlan=>({
- key,characterId:"eventTarget",character:name,run:1,remainingBattles:2,
+const event=(key:string,name:string,pick:LreCandidate,run:number|null=1):LreEventPlan=>({
+ key,characterId:"eventTarget",character:name,run,remainingBattles:2,
  lanes:[{id:1,name:"Alpha",remainingBattles:2,nextBattle:3,disallowedFactions:["Orks"],objectives:[{label:"Trait bonus: Flying · 100 points",score:100}],candidates:[pick],recommendations:[pick]}]
 });
 const gearContext:ReallocationProps={
@@ -31,13 +31,16 @@ test("LRE page switches events and shows separate character and setup views",asy
  const router:AppRouterInstance={bfcacheId:"test",back(){},forward(){},push(){},replace(){},prefetch(){},refresh(){}};
  suite.after(async()=>{await act(async()=>cleanup());dom.window.close();for(const [key,descriptor]of descriptors){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}});
  const view=render(createElement(AppRouterContext.Provider,{value:router},createElement(LrePlanner,{
-  events:[event("first","First Event",candidate("one","First Pick")),event("second","Second Event",candidate("two","Second Pick"))],
+  events:[event("first","First Event",candidate("one","First Pick"),null),event("second","Second Event",candidate("two","Second Pick"))],
   gearContext
  })));
- assert.ok(view.getByRole("heading",{name:"First Event · run 1"}));
+ assert.ok(view.getByRole("heading",{name:"First Event"}));
+ assert.ok(view.getByRole("option",{name:"First Event · unfinished"}));
+ assert.ok(view.getByText(/No active run; showing saved unfinished progress\./));
  assert.ok(view.getAllByText("First Pick").length>0);
- fireEvent.change(view.getByLabelText("Active event"),{target:{value:"second"}});
+ fireEvent.change(view.getByLabelText("Unfinished event"),{target:{value:"second"}});
  assert.ok(view.getByRole("heading",{name:"Second Event · run 1"}));
+ assert.ok(view.getByText(/Run 1 is active\./));
  assert.ok(view.getAllByText("Second Pick").length>0);
  fireEvent.click(view.getByRole("tab",{name:/Upgrades \/ setup/}));
  await waitFor(()=>assert.ok(view.getByRole("heading",{name:"Owned characters who can enter an unfinished track"})));

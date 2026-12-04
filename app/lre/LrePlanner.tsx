@@ -63,8 +63,8 @@ export default function LrePlanner({events,gearContext}:{events:LreEventPlan[];g
  const selectedGearContext=useMemo(()=>eventGearContext(gearContext,event),[gearContext,event]);
  const {ready,transfers}=useGearTransfers(selectedGearContext);
  return <>
-  <div className="abilityViews"><label htmlFor="lre-event">Active event<select id="lre-event" value={event.key} onChange={change=>setSelectedKey(change.target.value)}>{events.map(item=><option key={item.key} value={item.key}>{item.character}{item.run?` · run ${item.run}`:""}</option>)}</select></label>
-   <p className="sub">{event.remainingBattles} unscored battles remain across the three tracks.</p>
+  <div className="abilityViews"><label htmlFor="lre-event">Unfinished event<select id="lre-event" value={event.key} onChange={change=>setSelectedKey(change.target.value)}>{events.map(item=><option key={item.key} value={item.key}>{item.character}{item.run?` · run ${item.run}`:" · unfinished"}</option>)}</select></label>
+   <p className="sub">{event.run?`Run ${event.run} is active.`:"No active run; showing saved unfinished progress."} {event.remainingBattles} unscored battles remain across the three tracks.</p>
   </div>
   <h2>{event.character}{event.run?` · run ${event.run}`:""}</h2>
   <ReferenceDetails label="How LRE picks are ranked"><p>Track access uses the event&apos;s explicit faction exclusions. Direct trait and faction bonus matches come from the synced event rules and full character catalog. Other scoring goals are shown but are not used to guess an individual character&apos;s value.</p><p>Unmapped faction data stays visible for review instead of being silently ruled out. These are suggested picks, not mandatory characters.</p></ReferenceDetails>
