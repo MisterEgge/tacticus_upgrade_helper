@@ -11,9 +11,12 @@ export type LreCandidate = {
  xpLevel:number|null;activeLevel:number|null;passiveLevel:number|null;factionFit:"allowed"|"unknown";
  lreFocus:boolean;priority:number;matchScore:number;matchReasons:string[];
 };
+export type LreMissionPlan = {
+ number:number;highScore:number|null;encounterPoints:number|null;objectivesCleared:number;totalObjectives:number;
+};
 export type LreLanePlan = {
  id:number;name:string;remainingBattles:number;nextBattle:number|null;disallowedFactions:string[];
- objectives:Array<{label:string;score:number}>;candidates:LreCandidate[];recommendations:LreCandidate[];
+ objectives:Array<{label:string;score:number}>;missions:LreMissionPlan[];candidates:LreCandidate[];recommendations:LreCandidate[];
 };
 export type LreEventPlan = {
  key:string;characterId:string;character:string;run:number|null;remainingBattles:number;lanes:LreLanePlan[];
@@ -83,6 +86,16 @@ function nextBattle(lane:LegendaryEventLane):{number:number;battle:LegendaryEven
  return index<0?null:{number:index+1,battle:lane.battleConfigs[index]!};
 }
 
+function missionProgress(lane:LegendaryEventLane):LreMissionPlan[] {
+ return lane.battleConfigs.map((battle,index)=>{
+  const progress=lane.progress[index];
+  return {
+   number:index+1,highScore:progress?.highScore??null,encounterPoints:progress?.encounterPoints??null,
+   objectivesCleared:progress?.objectivesCleared.length??0,totalObjectives:battle.objectives.length
+  };
+ });
+}
+
 function objectiveLabel(objective:LegendaryEventObjective):string {
  const target=objective.objectiveTarget;
  const score=objective.score>0?` · ${objective.score} points`:"";
@@ -148,6 +161,7 @@ export function planLegendaryEvents(
     id:lane.id,name:lane.name,remainingBattles:remaining,nextBattle:next?.number??null,
     disallowedFactions:next?.battle.disallowedFactions??[],
     objectives:(next?.battle.objectives??[]).map(objective=>({label:objectiveLabel(objective),score:objective.score})),
+    missions:missionProgress(lane),
     candidates,
     recommendations:candidates.filter(candidate=>candidate.matchScore>0||candidate.lreFocus).slice(0,8)
    };

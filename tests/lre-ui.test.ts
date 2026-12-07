@@ -13,7 +13,9 @@ const candidate=(id:string,name:string):LreCandidate=>({
 });
 const event=(key:string,name:string,pick:LreCandidate,run:number|null=1):LreEventPlan=>({
  key,characterId:"eventTarget",character:name,run,remainingBattles:2,
- lanes:[{id:1,name:"Alpha",remainingBattles:2,nextBattle:3,disallowedFactions:["Orks"],objectives:[{label:"Trait bonus: Flying · 100 points",score:100}],candidates:[pick],recommendations:[pick]}]
+ lanes:[{id:1,name:"Alpha",remainingBattles:2,nextBattle:3,disallowedFactions:["Orks"],objectives:[{label:"Trait bonus: Flying · 100 points",score:100}],
+  missions:[{number:1,highScore:42,encounterPoints:39,objectivesCleared:2,totalObjectives:3},{number:2,highScore:0,encounterPoints:0,objectivesCleared:0,totalObjectives:3}],
+  candidates:[pick],recommendations:[pick]}]
 });
 const gearContext:ReallocationProps={
  units:[],targets:[],characters:[],equipment:{},raidNames:[],raidOptions:[],campaignNames:[],campaignUnknown:[],
@@ -38,6 +40,9 @@ test("LRE page switches events and shows separate character and setup views",asy
  assert.ok(view.getByRole("option",{name:"First Event · unfinished"}));
  assert.ok(view.getByText(/No active run; showing saved unfinished progress\./));
  assert.ok(view.getAllByText("First Pick").length>0);
+ fireEvent.click(view.getByText("Mission progress: 1 of 2 scored"));
+ assert.ok(view.getByText("Mission 1: High score 42 · Encounter points: 39 · Objectives cleared: 2/3"));
+ assert.ok(view.getByText("Mission 2: No high score recorded · Encounter points: 0 · Objectives cleared: 0/3"));
  fireEvent.change(view.getByLabelText("Unfinished event"),{target:{value:"second"}});
  assert.ok(view.getByRole("heading",{name:"Second Event · run 1"}));
  assert.ok(view.getByText(/Run 1 is active\./));

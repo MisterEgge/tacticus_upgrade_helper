@@ -28,6 +28,25 @@ test("known LRE reward IDs have readable names when the character catalog is beh
  assert.deepEqual(plans.map(item=>item.character),["Lysander","Fabius Bile"]);
 });
 
+test("LRE plans expose each mission's recorded score, encounter points, and cleared objectives",()=>{
+ const config=battle({objectives:[
+  {objectiveType:"Trait",objectiveTarget:"Flying",score:100},
+  {objectiveType:"Faction",objectiveTarget:"Ultramarines",score:50}
+ ]});
+ const missionLane:LegendaryEventLane={
+  ...lane(1,"Alpha",[42,0],config),
+  progress:[
+   {objectivesCleared:[0,1],highScore:42,encounterPoints:38},
+   {objectivesCleared:[],highScore:0,encounterPoints:0}
+  ]
+ };
+ const plan=planLegendaryEvents([event("progress",[missionLane],{run:1})],[],[],{});
+ assert.deepEqual(plan[0]!.lanes[0]!.missions,[
+  {number:1,highScore:42,encounterPoints:38,objectivesCleared:2,totalObjectives:2},
+  {number:2,highScore:0,encounterPoints:0,objectivesCleared:0,totalObjectives:2}
+ ]);
+});
+
 test("event candidate ranks use exact track bonus matches and preserve unverified catalog entries",()=>{
  const characters:LreCharacter[]=[
   {id:"match",name:"Trait match",faction:"Ultramarines",traits:["Flying"]},

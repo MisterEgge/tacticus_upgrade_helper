@@ -71,6 +71,9 @@ export default function LrePlanner({events,gearContext}:{events:LreEventPlan[];g
   <ViewTabs label="LRE planner views" defaultTab="Useful characters" tabs={[
    {label:"Useful characters",content:<div className="lreTrackList">{event.lanes.map(lane=><section className="lreTrack" key={lane.id} aria-label={`${lane.name} track`}>
     <h2>{lane.name} track</h2>{lane.nextBattle?<p className="sub">Next unscored battle: {lane.nextBattle} · {lane.remainingBattles} unscored in this track</p>:<p className="sub">Track complete.</p>}
+    <details><summary>Mission progress: {lane.missions.filter(mission=>mission.highScore!==null&&mission.highScore>0).length} of {lane.missions.length} scored</summary>
+     <ol>{lane.missions.map(mission=><li key={mission.number}>Mission {mission.number}: {mission.highScore!==null&&mission.highScore>0?`High score ${mission.highScore}`:"No high score recorded"} · Encounter points: {mission.encounterPoints??"—"} · Objectives cleared: {mission.objectivesCleared}/{mission.totalObjectives}</li>)}</ol>
+    </details>
     {lane.nextBattle?<><p><strong>Factions excluded:</strong> {lane.disallowedFactions.length?lane.disallowedFactions.map(factionName).join(", "):"None listed"}</p>
      <p><strong>Scoring goals:</strong> {lane.objectives.length?lane.objectives.map(objective=>objective.label).join(" · "):"No goals recorded"}</p>
      {lane.recommendations.length?<CandidateRows candidates={lane.recommendations}/>:<p className="sub">No character-specific match is supported for this battle&apos;s goals yet. The available roster remains below.</p>}
