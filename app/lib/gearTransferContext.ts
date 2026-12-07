@@ -38,6 +38,10 @@ export async function getGearTransferContext(account?:{report:Report;catalog:Awa
  const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,focus);
  const campaignHelpers=[...new Set([...helpers.campaignNames,...helpers.campaignUnknown])].filter(name=>!campaignNames.includes(name)&&!campaignUnknown.includes(name));
  const protectedFocus=gearRoleFocus(focus,guidance);
+ for(const [name,roles] of Object.entries(plan.planning.roles))if(roles.includes("lre")){
+  const current=protectedFocus[name]?.modes??[];
+  protectedFocus[name]={...protectedFocus[name],modes:[...new Set([...current,"LRE"])]};
+ }
  const targets=plan.tieredSlots.filter(slot=>slot.state!=="UNKNOWN"&&slot.state!=="LEVEL UP").flatMap(slot=>slot.characterId?slot.acquisition.flatMap(source=>{
   const unit=plan.unitByName.get(slot.character),current=unit?.items.find(item=>item.slotId===slot.slotId);
   const booster=unit?.items.find(item=>plan.catalogEquipment[item.id]?.type==="I_Booster_Block");

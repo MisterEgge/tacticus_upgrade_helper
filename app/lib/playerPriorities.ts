@@ -9,6 +9,7 @@ import {selectedRaidNames} from "../../src/domain/raidSelection";
 import {getWarLineups} from "./warLineups";
 import {selectedWarGearGoals} from "../../src/domain/equipmentGoals";
 import {campaignGearProtection,campaignHelperProtection} from "../../src/domain/campaignGearProtection";
+import {lrePlanningNames} from "../../src/domain/legendaryEvents";
 import type {CampaignBattleDefinition} from "../../src/domain/campaigns";
 import type {Report} from "./report";
 import type {CatalogCharacter} from "./catalog";
@@ -41,13 +42,17 @@ export const getPlanningContext=cache(async (report: Report, catalog: {character
     const warNames = new Set(selectedWarGearGoals(war.defense.map(team => ({name:team.name,used:team.used,tier:team.tier,slot:team.slot,members:team.members.map(name => ({name}))})), war.offense.map(team => ({name:team.name,used:team.used,members:team.members.map(name => ({name}))})), null).keys());
     const battles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
     const campaigns = campaignGearProtection(catalog.characters, report.campaignProgress ?? [], battles);
-    const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,JSON.parse(focusText));
+    const focus=JSON.parse(focusText) as Record<string,{priority?:number;modes?:string[];campaignHelpersFor?:string[]}>;
+    const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,focus);
+    const lreNames=settings.preferences.modes.includes("lre")
+        ?lrePlanningNames(report.legendaryEvents??[],catalog.characters,report.roster,focus)
+        :new Set<string>();
     // Unknown completion stays visible as a prerequisite; it is never treated as completed.
     const campaignNames = new Set([...campaigns.campaignNames, ...campaigns.campaignUnknown,...helpers.campaignNames,...helpers.campaignUnknown]);
     const scores: Record<string, number> = {};
     const roles: Record<string, PriorityMode[]> = {};
     for (const unit of report.roster) {
-        roles[unit.name] = [...(campaignNames.has(unit.name) ? ["campaign" as const] : []), ...(raidNames.includes(unit.name) ? ["raid" as const] : []), ...(warNames.has(unit.name) ? ["war" as const] : [])];
+        roles[unit.name] = [...(campaignNames.has(unit.name) ? ["campaign" as const] : []), ...(raidNames.includes(unit.name) ? ["raid" as const] : []), ...(warNames.has(unit.name) ? ["war" as const] : []), ...(lreNames.has(unit.name)?["lre" as const]:[])];
         scores[unit.name] = characterPlanningPriority(settings.preferences, unit.id, roles[unit.name]!);
     }
     return {...settings, scores, roles,requiredCampaignNames:campaigns.campaignNames,requiredCampaignUnknown:campaigns.campaignUnknown,campaignHelperNames:[...new Set([...helpers.campaignNames,...helpers.campaignUnknown])]};

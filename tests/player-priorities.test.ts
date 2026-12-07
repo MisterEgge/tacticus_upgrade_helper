@@ -10,7 +10,8 @@ import {gearRoles} from "../src/domain/legendaryReallocation";
 test("priorities validate distinct bounded choices and preserve deliberately empty modes", () => {
     assert.deepEqual(parsePlayerPriorities(DEFAULT_PRIORITIES), DEFAULT_PRIORITIES);
     assert.deepEqual(parsePlayerPriorities({version:1,modes:[],characters:[]}),{version:1,modes:[],characters:[]});
-    for (const value of [null,{}, {version:2,modes:[],characters:[]}, {version:1,modes:["raid","raid"],characters:[]}, {version:1,modes:["unknown"],characters:[]}, {version:1,modes:[],characters:["a","a"]}, {version:1,modes:[],characters:["../secret"]}, {version:1,modes:[],characters:Array.from({length:31},(_,i)=>`unit${i}`)}]) assert.equal(parsePlayerPriorities(value),null);
+    assert.deepEqual(parsePlayerPriorities({version:1,modes:["campaign","raid","war","lre"],characters:[]}),{version:1,modes:["campaign","raid","war","lre"],characters:[]});
+    for (const value of [null,{}, {version:2,modes:[],characters:[]}, {version:1,modes:["raid","raid"],characters:[]}, {version:1,modes:["unknown"],characters:[]}, {version:1,modes:["campaign","raid","war","lre","lre"],characters:[]}, {version:1,modes:[],characters:["a","a"]}, {version:1,modes:[],characters:["../secret"]}, {version:1,modes:[],characters:Array.from({length:31},(_,i)=>`unit${i}`)}]) assert.equal(parsePlayerPriorities(value),null);
 });
 
 test("mode order, exclusion and ordered pins determine a character's strongest active priority", () => {
@@ -18,6 +19,9 @@ test("mode order, exclusion and ordered pins determine a character's strongest a
     const raid=characterPlanningPriority(DEFAULT_PRIORITIES,"raid",["raid"]);
     assert.ok(campaign>raid);
     assert.equal(characterPlanningPriority(DEFAULT_PRIORITIES,"both",["campaign","raid"]),campaign);
+    const withLre={...DEFAULT_PRIORITIES,modes:[...DEFAULT_PRIORITIES.modes,"lre" as const]};
+    assert.ok(characterPlanningPriority(withLre,"lre",["lre"])>0);
+    assert.equal(characterPlanningPriority(withLre,"lre",["campaign","lre"]),characterPlanningPriority(withLre,"campaign",["campaign"]));
     const raidOnly={version:1 as const,modes:["raid" as const],characters:["pin1","pin2"]};
     assert.equal(characterPlanningPriority(raidOnly,"campaign",["campaign"]),0);
     assert.ok(characterPlanningPriority(raidOnly,"pin1",[])>characterPlanningPriority(raidOnly,"pin2",[]));
