@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
 import EquipmentSlot from "../components/EquipmentSlot";
 import RarityBadge from "../components/RarityBadge";
@@ -41,9 +42,12 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
             <h2>{recipient.name}’s current gear</h2>
             {!recipient.items.length && <p className="sub">No equipped gear in the synced roster.</p>}
             {equippedUpgrades(recipient, characters.get(recipient.id), units, context.equipment).map(({current, equipped, candidates}) =>
-                <section className="characterGearSlot" key={current.slotId}>
-                    <h3><EquipmentSlot slotId={current.slotId}/> <ResourceName id={current.id} name={equipped?.name ?? current.name ?? current.id}/></h3>
-                    <GearLevel rarity={equipped?.rarity ?? current.rarity ?? "Unknown"} level={current.level}/>
+                <CollapsibleSection className="characterGearSlot" key={`${recipient.id}:${current.slotId}`} heading="h3" defaultOpen={false}
+                    title={<><EquipmentSlot slotId={current.slotId}/> <ResourceName id={current.id} name={equipped?.name ?? current.name ?? current.id}/></>}
+                    summary={<span className="gearSwapSummary">
+                        <GearLevel rarity={equipped?.rarity ?? current.rarity ?? "Unknown"} level={current.level}/>
+                        <small>{candidates.length} swap {candidates.length === 1 ? "option" : "options"}</small>
+                    </span>}>
                     {candidates.length ? <div className="tableWrap"><table aria-label={`Swap options for ${equipped?.name ?? current.name ?? current.id}`}>
                         <thead><tr><th>Take from</th><th>Upgrade</th><th>Account priority</th></tr></thead>
                         <tbody>{candidates.map(({donor, item, definition}) => {
@@ -74,7 +78,7 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                             </tr>;
                         })}</tbody>
                     </table></div> : <p className="sub">No equipped upgrades found.</p>}
-                </section>
+                </CollapsibleSection>
             )}
         </section>}
     </>;

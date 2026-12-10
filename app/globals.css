@@ -365,8 +365,10 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .gearTransfers { margin:18px 0; }
 .equipmentCharacterMatches { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; margin:0; }
 .characterGearUpgrades h2 { margin:4px 0 12px; }
-.characterGearSlot { margin-bottom:16px; padding:12px; border:1px solid #39485b; border-radius:8px; }
-.characterGearSlot h3,.gearSwapLevel { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
+.characterGearSlot { margin-bottom:16px; border:1px solid #39485b; border-radius:8px; }
+.characterGearSlot .campaignSectionToggle { padding:12px; gap:8px; align-items:center; border-radius:inherit; }
+.characterGearSlot .campaignSectionBody { padding:0 12px 12px; }
+.characterGearSlot h3,.gearSwapLevel,.gearSwapSummary { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
 .characterGearSlot .tableWrap { margin-top:8px; }
 .equipmentPanel .characterGearSlot table { min-width:0; table-layout:fixed; }
 .characterGearSlot td { vertical-align:top; }

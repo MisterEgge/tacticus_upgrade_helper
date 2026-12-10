@@ -1,5 +1,7 @@
 # Interface design
 
+Use this file for decisions specific to this app and its pages. Follow the [site design system](./site-design-system.md) for shared layout, responsive behavior, and visual styles. Record new interaction and display rules here as they are agreed.
+
 Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for the selected team, shows each character's immediate target, and links to the place where the player can act. Later checkpoints, full costs, and sources open on demand.
 
 - Start with the player's current goal and the next action. Use the synced roster, inventory, and active plan to determine what belongs on the page.
@@ -9,3 +11,15 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Put prerequisites and practical consequences beside the action they affect. Move detailed reasoning, sources, and future investment into disclosures.
 - Reuse the app's existing navigation, portraits, rank badges, and collapsible sections. Check the default view on a narrow screen and make edits keyboard-accessible.
 - Confirm actions in place and name the changes when the result would otherwise be hard to see.
+
+## Equipment · Specific Character
+
+- Search the synced owned roster. Group swaps by the receiving slot. Keep the slot number, equipped item, rarity, level, and swap count visible in its heading area.
+- Start each slot collapsed and let players expand slots independently using the shared disclosure control. Keep the control keyboard-accessible and the comparison readable on a narrow screen.
+- List compatible equipped upgrades from highest to lowest item level. Put donor portraits, items, and active account priority labels together. Name the donor's slot only when it differs from the receiving slot.
+- Use amber with **Not Recommended** for protected donor gear. Use green with **Recommended** for max-level gear from a donor marked **No active priority**. Keep text labels visible alongside color.
+
+## Campaign priorities
+
+- Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.
+- Leave Campaign Event requirements and completion out of regular campaign views and gear recommendations until there is a dedicated progress source for them.
