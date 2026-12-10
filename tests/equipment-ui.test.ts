@@ -90,11 +90,11 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  const armor = "I_Defensive_E003";
  const nubariRoster = [
   {...unit("Bellator",booster,"Booster"),id:nubari.id,name:nubari.name,rarity:"Epic",items:[{id:booster,level:1,slotId:"Slot3"},{id:armor,level:1,slotId:"Slot2"}]},
-  {...unit("Bellator",booster,"Booster"),items:[{id:booster,level:9,slotId:"Slot3"}]},
+  {...unit("Bellator",booster,"Booster"),items:[{id:booster,level:9,slotId:"Slot3"},{id:armor,level:9,slotId:"Slot2"}]},
   {...unit("Incisus",booster,"Booster"),items:[{id:booster,level:9,slotId:"Slot3"}]},
-  {...unit("Tyrith",booster,"Booster"),items:[{id:booster,level:2,slotId:"Slot3"}]},
+  {...unit("Tyrith",booster,"Booster"),items:[{id:booster,level:6,slotId:"Slot3"}]},
   {...unit("Trajann",booster,"Booster"),items:[{id:booster,level:1,slotId:"Slot3"}]},
-  {...unit("Kut",armor,"Armor"),items:[{id:armor,level:7,slotId:"Slot2"},{id:armor,level:8,slotId:"Slot3"}]},
+  {...unit("Kut",armor,"Armor"),items:[{id:armor,level:5,slotId:"Slot2"},{id:armor,level:6,slotId:"Slot3"}]},
  ];
  view.rerender(createElement(EquipmentTable,{key:"specific",transferContext:{
   ...transferContext,units:nubariRoster,characters:equipmentCharacters.characters,equipment:shops.equipment,
@@ -105,7 +105,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  fireEvent.click(view.getByRole("button",{name:/Nubari/}));
  const nubariGear=within(view.getByRole("region",{name:"Nubari equipment upgrades"}));
  const boosterToggle=nubariGear.getByRole("button",{name:/Slot 3.*Master-Crafted Frag Grenades.*Epic.*Level 1.*3 swap options/s});
- const armorToggle=nubariGear.getByRole("button",{name:/Slot 2.*Adorned Plated Greaves.*Epic.*Level 1.*2 swap options/s});
+ const armorToggle=nubariGear.getByRole("button",{name:/Slot 2.*Adorned Plated Greaves.*Epic.*Level 1.*3 swap options/s});
  assert.equal(boosterToggle.getAttribute("aria-expanded"),"false");
  assert.equal(armorToggle.getAttribute("aria-expanded"),"false");
  assert.equal(nubariGear.queryByRole("table"),null);
@@ -113,25 +113,28 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.equal(boosterToggle.getAttribute("aria-expanded"),"true");
  assert.equal(armorToggle.getAttribute("aria-expanded"),"false");
  const boosterSwaps=within(view.getByRole("table",{name:`Swap options for ${shops.equipment[booster]!.name}`}));
- const [,raidDonor,maxedDonor,benchDonor]=boosterSwaps.getAllByRole("row");
+ const [,raidDonor,bestDonor,benchDonor]=boosterSwaps.getAllByRole("row");
  assert.match(raidDonor!.textContent!,/Bellator.*Level 9.*Priority 1 · Guild Raid.*Not Recommended/s);
  assert.match(raidDonor!.textContent!,/Campaign progress unknown/);
  assert.doesNotMatch(raidDonor!.textContent!,/Priority 2|Unfinished campaigns/);
  assert.ok(raidDonor!.classList.contains("gearSwapCaution"));
- assert.ok(!raidDonor!.classList.contains("gearSwapMaxed"));
- assert.match(maxedDonor!.textContent!,/Incisus.*Level 9.*No active priority.*Recommended/s);
- assert.doesNotMatch(maxedDonor!.textContent!,/Not Recommended/);
- assert.ok(maxedDonor!.classList.contains("gearSwapMaxed"));
- assert.match(benchDonor!.textContent!,/Tyrith.*Level 2.*No active priority/s);
- assert.doesNotMatch(benchDonor!.textContent!,/Not Recommended/);
- assert.ok(!benchDonor!.classList.contains("gearSwapMaxed"));
+ assert.ok(!raidDonor!.classList.contains("gearSwapRecommended"));
+ assert.match(bestDonor!.textContent!,/Incisus.*Level 9.*No active priority.*Recommended/s);
+ assert.doesNotMatch(bestDonor!.textContent!,/Not Recommended/);
+ assert.ok(bestDonor!.classList.contains("gearSwapRecommended"));
+ assert.match(benchDonor!.textContent!,/Tyrith.*Level 6.*No active priority/s);
+ assert.doesNotMatch(benchDonor!.textContent!,/Recommended/);
+ assert.ok(!benchDonor!.classList.contains("gearSwapRecommended"));
  assert.equal(boosterSwaps.getAllByRole("row").length,4);
  assert.equal(boosterSwaps.queryByText(/^Slot \d$/),null);
  fireEvent.click(armorToggle);
  const armorSwaps=within(view.getByRole("table",{name:`Swap options for ${shops.equipment[armor]!.name}`}));
- const [,differentSlot,sameSlot]=armorSwaps.getAllByRole("row");
- assert.match(differentSlot!.textContent!,/Kut.*Slot 3.*Level 8/s);
- assert.match(sameSlot!.textContent!,/Kut.*Level 7/s);
+ const [,protectedArmor,differentSlot,sameSlot]=armorSwaps.getAllByRole("row");
+ assert.match(protectedArmor!.textContent!,/Bellator.*Level 9.*Not Recommended/s);
+ assert.match(differentSlot!.textContent!,/Kut.*Slot 3.*Level 6.*No active priority.*Recommended/s);
+ assert.ok(differentSlot!.classList.contains("gearSwapRecommended"));
+ assert.match(sameSlot!.textContent!,/Kut.*Level 5/s);
+ assert.doesNotMatch(sameSlot!.textContent!,/Recommended/);
  assert.doesNotMatch(sameSlot!.textContent!,/Slot \d/);
  assert.match(view.getByRole("heading",{name:/Slot 2.*Adorned Plated Greaves/}).textContent!,/Slot 2/);
  fireEvent.click(boosterToggle);
