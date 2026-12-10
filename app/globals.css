@@ -374,6 +374,8 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .characterGearSlot .sub { margin:8px 0 0; }
 .characterGearSlot .gearSwapCaution td { background:#382a1e; }
 .gearSwapWarning { display:block; color:#ffcf94; font-size:12px; }
+.characterGearSlot .gearSwapMaxed td { background:#1e3827; }
+.gearSwapMaxedLabel { display:block; color:#a6e9bc; font-size:12px; }
 .gearTransfers h2 { font-size:20px; margin:0 0 12px; }
 .gearTransferList { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
 .gearTransferCard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:12px 24px; padding:16px; border:1px solid #303b4b; border-radius:12px; background:#101720; }

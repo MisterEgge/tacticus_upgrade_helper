@@ -59,13 +59,16 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                             const recipientScore = protectedRoles.get(recipient.name)?.priority ?? 0;
                             const protectedDonor = pin >= 0 || role?.donationBlocked || score > 0 && score >= recipientScore;
                             const caution = warUnknown || protectedDonor;
-                            return <tr key={`${donor.id}:${item.slotId}`} className={caution ? "gearSwapCaution" : undefined}>
+                            const noActivePriority = !role && !campaignLabel && pin < 0 && !priorities.length;
+                            const maxedDonor = !caution && noActivePriority && item.level === definition.statsByLevel?.length;
+                            return <tr key={`${donor.id}:${item.slotId}`} className={caution ? "gearSwapCaution" : maxedDonor ? "gearSwapMaxed" : undefined}>
                                 <td><CharacterName name={donor.name} id={donor.id}/><EquipmentSlot slotId={item.slotId}/></td>
                                 <td><ResourceName id={item.id} name={definition.name ?? item.name ?? item.id}/><GearLevel rarity={definition.rarity} level={item.level}/></td>
                                 <td>{pin >= 0 && <small>Pinned character {pin + 1}</small>}{priorities.map(label => <small key={label}>{label}</small>)}
                                     {campaignLabel && !campaignShown && <small>{campaignLabel}</small>}
                                     {!campaignLabel && pin < 0 && !priorities.length && <small>{role?.label ?? "No active priority"}</small>}
                                     {caution && <strong className="gearSwapWarning">Not Recommended</strong>}
+                                    {maxedDonor && <strong className="gearSwapMaxedLabel">Max level</strong>}
                                     {warUnknown && <small>Saved War teams unavailable</small>}
                                 </td>
                             </tr>;

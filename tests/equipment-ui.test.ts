@@ -90,6 +90,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  const nubariRoster = [
   {...unit("Bellator",booster,"Booster"),id:nubari.id,name:nubari.name,rarity:"Epic",items:[{id:booster,level:1,slotId:"Slot3"}]},
   {...unit("Bellator",booster,"Booster"),items:[{id:booster,level:9,slotId:"Slot3"}]},
+  {...unit("Incisus",booster,"Booster"),items:[{id:booster,level:9,slotId:"Slot3"}]},
   {...unit("Tyrith",booster,"Booster"),items:[{id:booster,level:2,slotId:"Slot3"}]},
   {...unit("Trajann",booster,"Booster"),items:[{id:booster,level:1,slotId:"Slot3"}]},
  ];
@@ -101,14 +102,18 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  fireEvent.change(view.getByRole("searchbox",{name:"Search owned characters"}),{target:{value:"nub"}});
  fireEvent.click(view.getByRole("button",{name:/Nubari/}));
  assert.match(view.getByRole("region",{name:"Nubari equipment upgrades"}).textContent!,/current gear.*Epic.*Level 1/s);
- const [,raidDonor,benchDonor]=within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row");
+ const [,raidDonor,maxedDonor,benchDonor]=within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row");
  assert.match(raidDonor!.textContent!,/Bellator.*Level 9.*Priority 1 · Guild Raid.*Not Recommended/s);
  assert.match(raidDonor!.textContent!,/Campaign progress unknown/);
  assert.doesNotMatch(raidDonor!.textContent!,/Priority 2|Unfinished campaigns/);
  assert.ok(raidDonor!.classList.contains("gearSwapCaution"));
+ assert.ok(!raidDonor!.classList.contains("gearSwapMaxed"));
+ assert.match(maxedDonor!.textContent!,/Incisus.*Level 9.*No active priority.*Max level/s);
+ assert.ok(maxedDonor!.classList.contains("gearSwapMaxed"));
  assert.match(benchDonor!.textContent!,/Tyrith.*Level 2.*No active priority/s);
  assert.doesNotMatch(benchDonor!.textContent!,/Not Recommended/);
- assert.equal(within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row").length,3);
+ assert.ok(!benchDonor!.classList.contains("gearSwapMaxed"));
+ assert.equal(within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row").length,4);
  // Equipped sources use the same global reservations, rather than listing arbitrary holders.
  localStorage.removeItem(WAR_PLAN_STORAGE_KEY);
  const transferReport={...report,roster:[unit("Bellator","I_Crit_E001","Old Knife"),unit("Maladus","I_Crit_L001","Grand Combat Knife")],unequippedInventory:[]};
