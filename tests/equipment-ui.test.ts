@@ -103,7 +103,15 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"character"}});
  fireEvent.change(view.getByRole("searchbox",{name:"Search owned characters"}),{target:{value:"nub"}});
  fireEvent.click(view.getByRole("button",{name:/Nubari/}));
- assert.match(view.getByRole("region",{name:"Nubari equipment upgrades"}).textContent!,/current gear.*Epic.*Level 1/s);
+ const nubariGear=within(view.getByRole("region",{name:"Nubari equipment upgrades"}));
+ const boosterToggle=nubariGear.getByRole("button",{name:/Slot 3.*Master-Crafted Frag Grenades.*Epic.*Level 1.*3 swap options/s});
+ const armorToggle=nubariGear.getByRole("button",{name:/Slot 2.*Adorned Plated Greaves.*Epic.*Level 1.*2 swap options/s});
+ assert.equal(boosterToggle.getAttribute("aria-expanded"),"false");
+ assert.equal(armorToggle.getAttribute("aria-expanded"),"false");
+ assert.equal(nubariGear.queryByRole("table"),null);
+ fireEvent.click(boosterToggle);
+ assert.equal(boosterToggle.getAttribute("aria-expanded"),"true");
+ assert.equal(armorToggle.getAttribute("aria-expanded"),"false");
  const boosterSwaps=within(view.getByRole("table",{name:`Swap options for ${shops.equipment[booster]!.name}`}));
  const [,raidDonor,maxedDonor,benchDonor]=boosterSwaps.getAllByRole("row");
  assert.match(raidDonor!.textContent!,/Bellator.*Level 9.*Priority 1 · Guild Raid.*Not Recommended/s);
@@ -119,12 +127,17 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.ok(!benchDonor!.classList.contains("gearSwapMaxed"));
  assert.equal(boosterSwaps.getAllByRole("row").length,4);
  assert.equal(boosterSwaps.queryByText(/^Slot \d$/),null);
+ fireEvent.click(armorToggle);
  const armorSwaps=within(view.getByRole("table",{name:`Swap options for ${shops.equipment[armor]!.name}`}));
  const [,differentSlot,sameSlot]=armorSwaps.getAllByRole("row");
  assert.match(differentSlot!.textContent!,/Kut.*Slot 3.*Level 8/s);
  assert.match(sameSlot!.textContent!,/Kut.*Level 7/s);
  assert.doesNotMatch(sameSlot!.textContent!,/Slot \d/);
  assert.match(view.getByRole("heading",{name:/Slot 2.*Adorned Plated Greaves/}).textContent!,/Slot 2/);
+ fireEvent.click(boosterToggle);
+ assert.equal(boosterToggle.getAttribute("aria-expanded"),"false");
+ assert.equal(armorToggle.getAttribute("aria-expanded"),"true");
+ assert.equal(nubariGear.getAllByRole("table").length,1);
  // Equipped sources use the same global reservations, rather than listing arbitrary holders.
  localStorage.removeItem(WAR_PLAN_STORAGE_KEY);
  const transferReport={...report,roster:[unit("Bellator","I_Crit_E001","Old Knife"),unit("Maladus","I_Crit_L001","Grand Combat Knife")],unequippedInventory:[]};
