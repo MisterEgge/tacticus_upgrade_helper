@@ -363,6 +363,17 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .warMachineApply:focus-visible { outline:2px solid #9ccaff; outline-offset:3px; }
 .equipmentSlotBadge { display:inline-block; padding:2px 7px; margin:4px 5px 4px 0; border:1px solid #46536a; border-radius:5px; font-size:11px; color:#c5d2e3; white-space:nowrap; }
 .gearTransfers { margin:18px 0; }
+.equipmentCharacterMatches { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; margin:0; }
+.characterGearUpgrades h2 { margin:4px 0 12px; }
+.characterGearSlot { margin-bottom:16px; padding:12px; border:1px solid #39485b; border-radius:8px; }
+.characterGearSlot h3,.gearSwapLevel { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
+.characterGearSlot .tableWrap { margin-top:8px; }
+.equipmentPanel .characterGearSlot table { min-width:0; table-layout:fixed; }
+.characterGearSlot td { vertical-align:top; }
+.characterGearSlot td .characterCell { flex-wrap:wrap; }
+.characterGearSlot .sub { margin:8px 0 0; }
+.characterGearSlot .gearSwapCaution td { background:#382a1e; }
+.gearSwapWarning { display:block; color:#ffcf94; font-size:12px; }
 .gearTransfers h2 { font-size:20px; margin:0 0 12px; }
 .gearTransferList { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
 .gearTransferCard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:12px 24px; padding:16px; border:1px solid #303b4b; border-radius:12px; background:#101720; }

@@ -23,6 +23,14 @@ test("War defaults choose five distinct teams instead of the five first options"
     assert.deepEqual(uniqueWarTeamIndexes(teams, 5), [0, 2, 3, 4, 5]);
 });
 
+test("equivalent War lineups keep the strongest evidence and retain source order for ties",()=>{
+    const team=(names:string[], used:number, priority=0)=>({members:names.map(name=>({name})),used,priority});
+    const teams=[team(["A","B"],10),team(["C","D"],20),team(["D","C"],20),team(["B","A"],50),team(["A","B"],8,1),team(["C","E"],20)];
+    assert.deepEqual(uniqueWarTeamIndexes(teams,2),[1,4]);
+    assert.deepEqual(uniqueWarTeamIndexes(teams,3),[1,4]);
+    assert.deepEqual(uniqueWarTeamIndexes(teams.slice(0,4),2),[1,3]);
+});
+
 test("saved War teams restore by name and reject missing or duplicate characters",()=>{
     const teams=[
         {name:"A",used:100,members:[{name:"one"}]},

@@ -13,7 +13,7 @@ test("snapshot CLI preserves baselines and roster changes, suppresses duplicate 
 
     const cwd = await mkdtemp(path.join(tmpdir(), "tacticus-snapshot-test-"));
     const script = path.resolve("src/snapshotCampaignProgress.ts");
-    const source = { metaData: { lastUpdatedOn: 100 }, player: { units: [{ id: "unit", rank: 1, progressionIndex: 1, abilities: [] }], progress: { campaigns: [{ id: "test", name: "Test", type: "Elite", battles: [{ battleIndex: 10 }] }] } } };
+    const source = { metaData: { lastUpdatedOn: 100 }, player: { units: [{ id: "unit", rank: 1, progressionIndex: 1, abilities: [] }], progress: { campaigns: [{ id: "test", name: "Indomitus", type: "Elite", battles: [{ battleIndex: 10 }] }] } } };
     const run = async () =>
     {
 
@@ -26,7 +26,7 @@ test("snapshot CLI preserves baselines and roster changes, suppresses duplicate 
     {
 
         await mkdir(path.join(cwd, "data"));
-        await writeFile(path.join(cwd, "data/character_catalog.json"), JSON.stringify({ characters: [{ id: "unit", name: "Test Unit", campaignsRequiredIn: ["Test"] }] }));
+        await writeFile(path.join(cwd, "data/character_catalog.json"), JSON.stringify({ characters: [{ id: "unit", name: "Test Unit", campaignsRequiredIn: ["Indomitus"] }] }));
         assert.equal((await run()).status, 0);
         assert.equal((await observations()).length, 1);
         assert.equal((await run()).status, 0);

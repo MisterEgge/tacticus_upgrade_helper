@@ -272,7 +272,8 @@ try
         const row=ratingRow(character.name);assert.ok(row,character.name);
         if(character.campaignsRequiredIn.length===0)assert.doesNotMatch(row.textContent,/Required.*campaign/,character.name);
     }
-    for(const name of ['Calgar','Azrael'])assert.doesNotMatch(ratingRow(name).textContent,/Selected campaign helper/);
+    for(const name of ['Calgar','Azrael','Incisus'])assert.doesNotMatch(ratingRow(name).textContent,/Selected campaign helper|Required.*campaign/i);
+    assert.match(ratingRow('Certus').textContent,/Required in unfinished campaign/);
     assert.match(ratingRow('Jain Zar').textContent,/Selected campaign helper/);
     assert.doesNotMatch(ratingRow('Jain Zar').textContent,/Required.*campaign/);
     assert.match(ratingRow('Bellator').textContent,/Required in unfinished campaign/);
@@ -462,7 +463,7 @@ try
     assert.ok(warUpgrades.window.document.querySelector('a[href^="/farming?character="][href$="target=9"]'));
     assert.match(warUpgrades.window.document.querySelector('main').textContent,/characters need upgrades for this suggested five/);
     assert.equal(warUpgrades.window.document.querySelectorAll('[aria-label="Defense upgrade opportunities"] article').length,1);
-    const teamUpgradeLink=unreadyLineup.window.document.querySelector('a[href^="/upgrades?side=defense"]');
+    const teamUpgradeLink=unreadyLineup.window.document.querySelector('a[href^="/war-defense?view=upgrades&side=defense"]');
     assert.ok(teamUpgradeLink);
     const linkedUpgrade=new JSDOM(await get(teamUpgradeLink.getAttribute('href')));
     assert.equal(linkedUpgrade.window.document.querySelector('[aria-label="War upgrade target"]').value,'gold');

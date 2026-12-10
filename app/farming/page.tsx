@@ -7,8 +7,8 @@ import Nav from "../components/Nav";
 import FarmingTable from "./FarmingTable";
 import { loadFarmingData, bestFarmNode, planMaterials, progressFromReport, RANK_NAMES } from "../lib/farming";
 import { getReport } from "../lib/report";
-import { getCampaignTargets, getCharacterCatalog } from "../lib/catalog";
-import { campaignIsComplete, campaignRankIndex, campaignRecommendationPriority, requiredCampaignName, type CampaignBattleDefinition } from "../../src/domain/campaigns";
+import { getCharacterCatalog } from "../lib/catalog";
+import {getCampaignPlan} from "../lib/campaignPlan";
 import { readFile } from "node:fs/promises";
 import { collapseCampaignGoals } from "../../src/domain/campaignGoals";
 import { rankName } from "../../src/domain/ranks";
@@ -18,13 +18,10 @@ type Query = { character?: string; target?: string; plan?: string };
 export default async function Farming({ searchParams }: { searchParams: Promise<Query> })
 {
 
-    const [data, report, query, catalog, campaignTargets, shops] = await Promise.all([loadFarmingData(), getReport(), searchParams, getCharacterCatalog(), getCampaignTargets(), getShopCatalog()]);
+    const [data, report, query, catalog, shops] = await Promise.all([loadFarmingData(), getReport(), searchParams, getCharacterCatalog(), getShopCatalog()]);
     if (!data || !report) return <main><Nav/><header><h1>Personal Farming Queue</h1></header><div className="empty">Account or farming data unavailable. Run <code>npm run sync:game-data</code> and <code>npm run refresh</code>.</div></main>;
     const planning=await getPlanningContext(report,catalog);
-    const [priorities, battleCatalog] = await Promise.all([
-        readFile("config/character_priorities.json", "utf8").then(value => JSON.parse(value) as Record<string, { priority: number }>),
-        readFile("data/game/campaign-battles.json", "utf8").then(value => Object.values(JSON.parse(value) as Record<string, CampaignBattleDefinition>))
-    ]);
+    const priorities=JSON.parse(await readFile("config/character_priorities.json","utf8")) as Record<string,{priority:number}>;
     const progress = progressFromReport(report.campaignProgress ?? []);
     const characterIds = new Set(catalog.characters.map(c => c.id));
     const rankRoster = report.roster.filter(u => characterIds.has(u.id));
@@ -40,7 +37,14 @@ export default async function Farming({ searchParams }: { searchParams: Promise<
         if (query.character && !selected) throw new Error("Selected unit is not in this account’s synced character rank catalog.");
         if (requestedRank !== undefined && (!selected || !Number.isInteger(requestedRank) || requestedRank <= selected.rank || requestedRank >= RANK_NAMES.length))
             throw new Error("Choose a target rank above the selected character’s current rank.");
-        const campaignGoalCandidates = query.plan === "campaign" ? Object.entries(campaignTargets.campaigns).flatMap(([campaignName, campaign]) => { const campaignProgress = report.campaignProgress?.find(c => (c.type === "Elite" || c.type === "EliteMirror") && requiredCampaignName(c) === campaignName); const campaignComplete = campaignIsComplete(campaignProgress, battleCatalog); return catalog.characters.filter(character => character.campaignsRequiredIn.includes(campaignName)).flatMap(character => { const unit = rankRoster.find(u => u.id === character.id); const target = campaign.characters[character.name]; if (!unit || !target?.rank) return []; const recommendation = campaignRecommendationPriority({ campaign: campaignName, campaignComplete, characterId: character.id, characterName: character.name, currentRank: unit.rank, targetRank: target.rank, role: target.role, confidence: target.confidence, accountPriority: priorities[character.name]?.priority ?? 0 }); const targetRank = campaignRankIndex(target.rank); return recommendation.recommendationPriority > 0 && targetRank !== null ? [{ id: unit.id, name: unit.name, currentRank: unit.rank, targetRank, ...(unit.upgrades === undefined ? {} : { upgrades: unit.upgrades }), priority: recommendation.recommendationPriority, ...(target.confidence === undefined ? {} : { confidence: target.confidence }) }] : []; }); }) : [];
+        const campaignGoalCandidates=query.plan==="campaign" ? (await getCampaignPlan(report,catalog)).flatMap(campaign=>campaign.recommendations.flatMap(row=>{
+            const unit=rankRoster.find(character=>character.id===row.characterId);
+            return unit && row.targetRankIndex!==null ? [{
+                id:unit.id, name:unit.name, currentRank:unit.rank, targetRank:row.targetRankIndex,
+                ...(unit.upgrades===undefined?{}:{upgrades:unit.upgrades}), priority:row.recommendationPriority,
+                ...(row.confidence===undefined?{}:{confidence:row.confidence}),
+            }] : [];
+        })) : [];
         const campaignGoals = collapseCampaignGoals(campaignGoalCandidates);
         const personalPlan=!query.plan||query.plan==="priorities";
         const units = selected ? [selected] : rankRoster.filter(u => u.rank < RANK_NAMES.length - 1&&(!personalPlan||(planning.scores[u.name]??0)>0));

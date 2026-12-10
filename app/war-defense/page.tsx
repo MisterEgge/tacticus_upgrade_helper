@@ -13,19 +13,17 @@ import GuildWarCounterGuide from "./counters/GuildWarCounterGuide";
 import { getShopCatalog } from "../lib/shops";
 import { shopOffersForItem } from "../../src/domain/shops";
 import {warTierMinimumRank} from "../../src/domain/warReadiness";
-import type {OffenseCore} from "../../src/domain/warTeams";
 import {uniqueWarTeamIndexes} from "../../src/domain/warTeams";
 import type {WarUpgradeSource} from "../../src/domain/warUpgrades";
-import WarUpgradePlanner from "../upgrades/WarUpgradePlanner";
+import WarUpgradePlanner from "./WarUpgradePlanner";
 
 type BattleRewards={rewards?:{potential?:Array<{id:string;effective_rate?:number;chance_numerator?:number}>}};
 type UnlockTarget={id:string;name:string;icon?:string;evidence:"observed core"|"observed flex"|"exact five-character lineup";used:number;win:number;campaigns:string[];shops:Array<{shop:string;rotation:string;price:string}>};
-type OffenseEvidence={_meta:{reviewedOn:string};teams:OffenseCore[];validatedFullLineups:Array<{name:string;members:string[];used:number;wins:number}>};
 
 export default async function WarDefense({searchParams}:{searchParams:Promise<{view?:string;team?:string;side?:string;tier?:string}>})
 {
 
-    const [params,report,catalog,knowledgeText,shopCatalog,battleText,offenseText]=await Promise.all([searchParams,getReport(),getCharacterCatalog(),readFile("config/guild_war_counters.json","utf8"),getShopCatalog(),readFile("data/game/campaign-battles.json","utf8"),readFile("config/war_offense_teams.json","utf8")]);
+    const [params,report,catalog,knowledgeText,shopCatalog,battleText]=await Promise.all([searchParams,getReport(),getCharacterCatalog(),readFile("config/guild_war_counters.json","utf8"),getShopCatalog(),readFile("data/game/campaign-battles.json","utf8")]);
     if(!report)return <main><Nav/><div className="empty">Run <code>npm run refresh</code> to load your roster.</div></main>;
     const units=new Map(report.roster.map(unit=>[unit.name,unit]));
     const icons=new Map(catalog.characters.map(character=>[character.id,character.icon]));
@@ -46,7 +44,6 @@ export default async function WarDefense({searchParams}:{searchParams:Promise<{v
     const machineIds=new Set(machines.map(machine=>machine.id as string));
     const goldRoster=report.roster.filter(unit=>unit.rank>=warTierMinimumRank("gold")&&!machineIds.has(unit.id))
         .sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name)).flatMap(unit=>memberFor(unit.id)??[]);
-    const offenseEvidence=JSON.parse(offenseText) as OffenseEvidence;
     const warUpgradeRoster=report.roster.filter(unit=>metadata.has(unit.id)).map(({id,name,rank,rarity})=>({id,name,rank,rarity}));
     const aliases=new Map<string,string>();
     for(const unit of warUpgradeRoster){
@@ -57,7 +54,7 @@ export default async function WarDefense({searchParams}:{searchParams:Promise<{v
     const rate=(wins:number,used:number)=>used>0?wins/used*100:NaN;
     const warUpgradeSources:WarUpgradeSource[]=[
         ...warDefenseEvidence.cores.map(core=>({key:`defense:${core.key}`,side:"defense" as const,kind:"core" as const,core:core.core,used:core.used,rate:rate(core.wins,core.used),flex:core.flex.map(choice=>({id:choice.id,used:choice.used,rate:rate(choice.wins,choice.used)}))})),
-        ...offenseEvidence.teams.map(core=>({key:`offense:${core.name}`,side:"offense" as const,kind:"core" as const,core:core.core.map(resolve),used:core.used,rate:rate(core.wins,core.used),flex:core.flex.map(choice=>({id:resolve(choice.name),used:choice.used,rate:choice.win}))})),
+        ...(offensePlan.teams??[]).map(core=>({key:`offense:${core.name}`,side:"offense" as const,kind:"core" as const,core:core.core.map(resolve),used:core.used,rate:rate(core.wins,core.used),flex:core.flex.map(choice=>({id:resolve(choice.name),used:choice.used,rate:choice.win}))})),
         ...lineups.offense.filter(lineup=>lineup.evidence==="observed-lineup").map(lineup=>({key:`exact:${lineup.name}:${lineup.machineId??"unknown"}`,side:"offense" as const,kind:"lineup" as const,core:lineup.members.map(resolve),used:lineup.used,rate:rate(lineup.wins,lineup.used),flex:[]} ))
     ];
     const warUpgradeDefaults={defense:lineups.defense.filter(team=>team.slot!==undefined).map(team=>team.members.map(resolve)),offense:selectedOffense.map(index=>lineups.offense[index]!.members.map(resolve)).filter(ids=>ids.length===5)};

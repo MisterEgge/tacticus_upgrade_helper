@@ -19,10 +19,17 @@ export function useGearTransfers(props:ReallocationProps){
  const [saved,setSaved]=useState<unknown>(null),[ready,setReady]=useState(false),[warUnknown,setWarUnknown]=useState(false);
  useEffect(()=>{const read=()=>{try{const raw=localStorage.getItem(WAR_PLAN_STORAGE_KEY);setSaved(raw?JSON.parse(raw):null);setWarUnknown(false);}catch{setWarUnknown(true);}setReady(true);};read();window.addEventListener("storage",read);window.addEventListener("focus",read);return()=>{window.removeEventListener("storage",read);window.removeEventListener("focus",read);};},[]);
  const war=selectedWarGearGoals(props.defenseTeams,props.offenseTeams,saved);
- const planningScores=props.planningPreferences?Object.fromEntries(props.units.map(unit=>[unit.name,characterPlanningPriority(props.planningPreferences!,unit.id,[...((props.planningRoles?.[unit.name]?.includes("campaign")??(props.campaignNames.includes(unit.name)||props.campaignUnknown.includes(unit.name)))?["campaign" as const]:[]),...(props.raidNames.includes(unit.name)?["raid" as const]:[]),...(war.has(unit.name)?["war" as const]:[])])])):props.planningScores;
+ const planningRoles = Object.fromEntries(props.units.map(unit => {
+  const modes: PriorityMode[] = [];
+  if (props.planningRoles?.[unit.name]?.includes("campaign") ?? (props.campaignNames.includes(unit.name) || props.campaignHelpers?.includes(unit.name))) modes.push("campaign");
+  if (props.raidNames.includes(unit.name)) modes.push("raid");
+  if (war.has(unit.name)) modes.push("war");
+  return [unit.name, modes];
+ }));
+ const planningScores=props.planningPreferences?Object.fromEntries(props.units.map(unit=>[unit.name,characterPlanningPriority(props.planningPreferences!,unit.id,planningRoles[unit.name]??[])])):props.planningScores;
  const roles=gearRoles({...props,...(planningScores?{planningScores}:{}),warNames:[...war.keys()]});
  const {transfers}=planLegendaryReallocation({...props,roles,warUnknown});
- return {ready,transfers:ready?transfers:[]};
+ return {ready,transfers:ready?transfers:[],planningRoles,planningScores,roles,warUnknown,war};
 }
 
 export default function ReallocationPlanner(props:ReallocationProps){
