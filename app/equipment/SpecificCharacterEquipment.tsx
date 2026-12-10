@@ -62,7 +62,7 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                             const noActivePriority = !role && !campaignLabel && pin < 0 && !priorities.length;
                             const maxedDonor = !caution && noActivePriority && item.level === definition.statsByLevel?.length;
                             return <tr key={`${donor.id}:${item.slotId}`} className={caution ? "gearSwapCaution" : maxedDonor ? "gearSwapMaxed" : undefined}>
-                                <td><CharacterName name={donor.name} id={donor.id}/><EquipmentSlot slotId={item.slotId}/></td>
+                                <td><CharacterName name={donor.name} id={donor.id}/>{item.slotId !== current.slotId && <EquipmentSlot slotId={item.slotId}/>}</td>
                                 <td><ResourceName id={item.id} name={definition.name ?? item.name ?? item.id}/><GearLevel rarity={definition.rarity} level={item.level}/></td>
                                 <td>{pin >= 0 && <small>Pinned character {pin + 1}</small>}{priorities.map(label => <small key={label}>{label}</small>)}
                                     {campaignLabel && !campaignShown && <small>{campaignLabel}</small>}
