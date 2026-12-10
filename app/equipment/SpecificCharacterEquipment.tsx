@@ -68,7 +68,7 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                                     {campaignLabel && !campaignShown && <small>{campaignLabel}</small>}
                                     {!campaignLabel && pin < 0 && !priorities.length && <small>{role?.label ?? "No active priority"}</small>}
                                     {caution && <strong className="gearSwapWarning">Not Recommended</strong>}
-                                    {maxedDonor && <strong className="gearSwapMaxedLabel">Max level</strong>}
+                                    {maxedDonor && <strong className="gearSwapMaxedLabel">Recommended</strong>}
                                     {warUnknown && <small>Saved War teams unavailable</small>}
                                 </td>
                             </tr>;

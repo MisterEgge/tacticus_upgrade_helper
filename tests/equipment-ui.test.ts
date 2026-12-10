@@ -108,7 +108,8 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.doesNotMatch(raidDonor!.textContent!,/Priority 2|Unfinished campaigns/);
  assert.ok(raidDonor!.classList.contains("gearSwapCaution"));
  assert.ok(!raidDonor!.classList.contains("gearSwapMaxed"));
- assert.match(maxedDonor!.textContent!,/Incisus.*Level 9.*No active priority.*Max level/s);
+ assert.match(maxedDonor!.textContent!,/Incisus.*Level 9.*No active priority.*Recommended/s);
+ assert.doesNotMatch(maxedDonor!.textContent!,/Not Recommended/);
  assert.ok(maxedDonor!.classList.contains("gearSwapMaxed"));
  assert.match(benchDonor!.textContent!,/Tyrith.*Level 2.*No active priority/s);
  assert.doesNotMatch(benchDonor!.textContent!,/Not Recommended/);
