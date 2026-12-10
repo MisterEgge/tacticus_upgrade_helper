@@ -368,7 +368,8 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .characterGearSlot { margin-bottom:16px; padding:12px; border:1px solid #39485b; border-radius:8px; }
 .characterGearSlot h3,.gearSwapLevel { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
 .characterGearSlot .tableWrap { margin-top:8px; }
-.equipmentPanel .characterGearSlot table { min-width:0; }
+.equipmentPanel .characterGearSlot table { min-width:0; table-layout:fixed; }
+.characterGearSlot td { vertical-align:top; }
 .characterGearSlot td .characterCell { flex-wrap:wrap; }
 .characterGearSlot .sub { margin:8px 0 0; }
 .characterGearSlot .gearSwapCaution td { background:#382a1e; }

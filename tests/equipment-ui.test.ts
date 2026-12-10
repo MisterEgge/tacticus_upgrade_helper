@@ -95,7 +95,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  ];
  view.rerender(createElement(EquipmentTable,{key:"specific",transferContext:{
   ...transferContext,units:nubariRoster,characters:equipmentCharacters.characters,equipment:shops.equipment,
-  raidNames:["Bellator"],planningPreferences:{version:1,modes:["raid","war"],characters:[]},
+  raidNames:["Bellator"],campaignUnknown:["Bellator"],planningPreferences:{version:1,modes:["raid","campaign","war"],characters:[]},
  },rows:[],inventory:[],raidNames:[],campaignNames:[],defenseTeams:[],offenseTeams:[]}));
  fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"character"}});
  fireEvent.change(view.getByRole("searchbox",{name:"Search owned characters"}),{target:{value:"nub"}});
@@ -103,6 +103,8 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.match(view.getByRole("region",{name:"Nubari equipment upgrades"}).textContent!,/current gear.*Epic.*Level 1/s);
  const [,raidDonor,benchDonor]=within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row");
  assert.match(raidDonor!.textContent!,/Bellator.*Level 9.*Priority 1 · Guild Raid.*Not Recommended/s);
+ assert.match(raidDonor!.textContent!,/Priority 2 · Campaign progress unknown/);
+ assert.doesNotMatch(raidDonor!.textContent!,/Unfinished campaigns/);
  assert.ok(raidDonor!.classList.contains("gearSwapCaution"));
  assert.match(benchDonor!.textContent!,/Tyrith.*Level 2.*No active priority/s);
  assert.doesNotMatch(benchDonor!.textContent!,/Not Recommended/);

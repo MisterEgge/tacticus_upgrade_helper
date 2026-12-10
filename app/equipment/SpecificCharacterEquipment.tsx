@@ -49,8 +49,12 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                         <tbody>{candidates.map(({donor, item, definition}) => {
                             const role = protectedRoles.get(donor.name);
                             const pin = preferences?.characters.indexOf(donor.id) ?? -1;
+                            const campaignLabel = context.campaignNames.includes(donor.name) ? PRIORITY_LABELS.campaign
+                                : context.campaignUnknown.includes(donor.name) ? "Campaign progress unknown"
+                                : context.campaignHelpers?.includes(donor.name) ? "Campaign helper" : undefined;
                             const priorities = preferences?.modes.flatMap((mode, index) =>
-                                roles[donor.name]?.includes(mode) ? [`Priority ${index + 1} · ${PRIORITY_LABELS[mode]}`] : []) ?? [];
+                                roles[donor.name]?.includes(mode) ? [`Priority ${index + 1} · ${mode === "campaign" ? campaignLabel ?? "Campaign" : PRIORITY_LABELS[mode]}`] : []) ?? [];
+                            const campaignShown = campaignLabel && preferences?.modes.includes("campaign") && roles[donor.name]?.includes("campaign");
                             const score = role?.priority ?? 0;
                             const recipientScore = protectedRoles.get(recipient.name)?.priority ?? 0;
                             const protectedDonor = pin >= 0 || role?.donationBlocked || score > 0 && score >= recipientScore;
@@ -59,7 +63,8 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
                                 <td><CharacterName name={donor.name} id={donor.id}/><EquipmentSlot slotId={item.slotId}/></td>
                                 <td><ResourceName id={item.id} name={definition.name ?? item.name ?? item.id}/><GearLevel rarity={definition.rarity} level={item.level}/></td>
                                 <td>{pin >= 0 && <small>Pinned character {pin + 1}</small>}{priorities.map(label => <small key={label}>{label}</small>)}
-                                    {(role?.donationBlocked || pin < 0 && !priorities.length) && <small>{role?.label ?? "No active priority"}</small>}
+                                    {campaignLabel && !campaignShown && <small>{campaignLabel}</small>}
+                                    {!campaignLabel && pin < 0 && !priorities.length && <small>{role?.label ?? "No active priority"}</small>}
                                     {caution && <strong className="gearSwapWarning">Not Recommended</strong>}
                                     {warUnknown && <small>Saved War teams unavailable</small>}
                                 </td>
