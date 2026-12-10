@@ -17,7 +17,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Search the synced owned roster. Group swaps by the receiving slot. Keep the slot number, equipped item, rarity, level, and swap count visible in its heading area.
 - Start each slot collapsed and let players expand slots independently using the shared disclosure control. Keep the control keyboard-accessible and the comparison readable on a narrow screen.
 - List compatible equipped upgrades from highest to lowest item level. Put donor portraits, items, and active account priority labels together. Name the donor's slot only when it differs from the receiving slot.
-- Use amber with **Not Recommended** for protected donor gear. Use green with **Recommended** for max-level gear from a donor marked **No active priority**. Keep text labels visible alongside color.
+- Use amber with **Not Recommended** for protected donor gear. For each receiving slot, use green with **Recommended** only for the highest available item level among donors marked **No active priority**. Equally high options can share the label. Keep text labels visible alongside color.
 
 ## Campaign priorities
 
