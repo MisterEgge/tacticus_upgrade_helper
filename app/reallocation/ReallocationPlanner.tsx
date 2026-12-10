@@ -21,7 +21,7 @@ export function useGearTransfers(props:ReallocationProps){
  const war=selectedWarGearGoals(props.defenseTeams,props.offenseTeams,saved);
  const planningRoles = Object.fromEntries(props.units.map(unit => {
   const modes: PriorityMode[] = [];
-  if (props.planningRoles?.[unit.name]?.includes("campaign") ?? (props.campaignNames.includes(unit.name) || props.campaignUnknown.includes(unit.name))) modes.push("campaign");
+  if (props.planningRoles?.[unit.name]?.includes("campaign") ?? (props.campaignNames.includes(unit.name) || props.campaignHelpers?.includes(unit.name))) modes.push("campaign");
   if (props.raidNames.includes(unit.name)) modes.push("raid");
   if (war.has(unit.name)) modes.push("war");
   return [unit.name, modes];
@@ -29,7 +29,7 @@ export function useGearTransfers(props:ReallocationProps){
  const planningScores=props.planningPreferences?Object.fromEntries(props.units.map(unit=>[unit.name,characterPlanningPriority(props.planningPreferences!,unit.id,planningRoles[unit.name]??[])])):props.planningScores;
  const roles=gearRoles({...props,...(planningScores?{planningScores}:{}),warNames:[...war.keys()]});
  const {transfers}=planLegendaryReallocation({...props,roles,warUnknown});
- return {ready,transfers:ready?transfers:[],planningRoles,roles,warUnknown};
+ return {ready,transfers:ready?transfers:[],planningRoles,planningScores,roles,warUnknown,war};
 }
 
 export default function ReallocationPlanner(props:ReallocationProps){

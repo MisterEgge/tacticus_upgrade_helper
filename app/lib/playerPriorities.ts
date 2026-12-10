@@ -42,13 +42,12 @@ export const getPlanningContext=cache(async (report: Report, catalog: {character
     const battles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
     const campaigns = campaignGearProtection(catalog.characters, report.campaignProgress ?? [], battles);
     const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,JSON.parse(focusText));
-    // Unknown completion stays visible as a prerequisite; it is never treated as completed.
-    const campaignNames = new Set([...campaigns.campaignNames, ...campaigns.campaignUnknown,...helpers.campaignNames,...helpers.campaignUnknown]);
+    const campaignNames = new Set([...campaigns.campaignNames, ...helpers.campaignNames]);
     const scores: Record<string, number> = {};
     const roles: Record<string, PriorityMode[]> = {};
     for (const unit of report.roster) {
         roles[unit.name] = [...(campaignNames.has(unit.name) ? ["campaign" as const] : []), ...(raidNames.includes(unit.name) ? ["raid" as const] : []), ...(warNames.has(unit.name) ? ["war" as const] : [])];
         scores[unit.name] = characterPlanningPriority(settings.preferences, unit.id, roles[unit.name]!);
     }
-    return {...settings, scores, roles,requiredCampaignNames:campaigns.campaignNames,requiredCampaignUnknown:campaigns.campaignUnknown,campaignHelperNames:[...new Set([...helpers.campaignNames,...helpers.campaignUnknown])]};
+    return {...settings, scores, roles,requiredCampaignNames:campaigns.campaignNames,requiredCampaignUnknown:campaigns.campaignUnknown,campaignHelperNames:helpers.campaignNames};
 });

@@ -6,8 +6,6 @@ import {getReport} from "../lib/report";
 import {getShopCatalog} from "../lib/shops";
 import {getAccountEquipmentPlan} from "../lib/accountEquipmentPlan";
 import {getRaidMeta} from "../lib/raidSelection";
-import {campaignGearProtection,campaignHelperProtection} from "../../src/domain/campaignGearProtection";
-import type {CampaignBattleDefinition} from "../../src/domain/campaigns";
 import type {EquipmentFocus} from "../../src/domain/equipmentFocus";
 import type {EquipmentDefinition} from "../../src/domain/equipmentCompatibility";
 import {equipmentReplacementMinimumLevel} from "../../src/domain/equipmentOptions";
@@ -15,10 +13,9 @@ import type {ReallocationProps} from "../reallocation/ReallocationPlanner";
 import type {Report} from "./report";
 
 export async function getGearTransferContext(account?:{report:Report;catalog:Awaited<ReturnType<typeof getCharacterCatalog>>;shops:Awaited<ReturnType<typeof getShopCatalog>>;plan:Awaited<ReturnType<typeof getAccountEquipmentPlan>>}){
- const [report,catalog,shops,meta,focus,battleText,guidance]=await Promise.all([
+ const [report,catalog,shops,meta,focus,guidance]=await Promise.all([
   account?.report??getReport(),account?.catalog??getCharacterCatalog(),account?account.shops:getShopCatalog(),getRaidMeta(),
   readFile("config/character_priorities.json","utf8").then(text=>JSON.parse(text) as Record<string,EquipmentFocus>),
-  readFile("data/game/campaign-battles.json","utf8"),
   getAbilityBreakpoints()
  ]);
  if(!report)return null;
@@ -33,10 +30,8 @@ export async function getGearTransferContext(account?:{report:Report;catalog:Awa
  const defenseTeams=lineups.defense.map(team=>({...gearTeam(team),tier:team.tier,slot:team.slot,rosterBuilt:"reasons" in team}));
  const offenseTeams=lineups.offense.map(gearTeam);
  const raidOptions=[...new Set(Object.values(meta.bosses).flatMap(teams=>Object.values(teams).flatMap(team=>[...team.core,...team.flex].filter(name=>!team.excluded?.includes(name)))))];
- const battles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
- const {campaignNames,campaignUnknown}=campaignGearProtection(catalog.characters,report.campaignProgress??[],battles);
- const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,focus);
- const campaignHelpers=[...new Set([...helpers.campaignNames,...helpers.campaignUnknown])].filter(name=>!campaignNames.includes(name)&&!campaignUnknown.includes(name));
+ const {requiredCampaignNames:campaignNames,requiredCampaignUnknown:campaignUnknown,campaignHelperNames}=plan.planning;
+ const campaignHelpers=campaignHelperNames.filter(name=>!campaignNames.includes(name)&&!campaignUnknown.includes(name));
  const protectedFocus=gearRoleFocus(focus,guidance);
  const targets=plan.tieredSlots.filter(slot=>slot.state!=="UNKNOWN"&&slot.state!=="LEVEL UP").flatMap(slot=>slot.characterId?slot.acquisition.flatMap(source=>{
   const unit=plan.unitByName.get(slot.character),current=unit?.items.find(item=>item.slotId===slot.slotId);

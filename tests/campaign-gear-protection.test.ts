@@ -6,6 +6,7 @@ import {gearRoles,planLegendaryReallocation} from "../src/domain/legendaryReallo
 import {gearRoleFocus} from "../src/domain/gearRoleFocus";
 import reviewed from "../config/ability_breakpoints.json";
 import catalog from "../data/character_catalog.json";
+import regularCampaigns from "../config/campaign_rosters.json";
 import {characterPlanningPriority,DEFAULT_PRIORITIES} from "../src/domain/playerPriorities";
 
 const characters=[{name:"Donor",campaignsRequiredIn:["Fall of Cadia"]}];
@@ -106,13 +107,15 @@ test("missing or invalid completion values stay unknown rather than claiming unf
 test("every catalog character obeys declared campaign requirements across full and different account rosters",()=>{
  const family=(name:string)=>campaignKey(name,"Standard").replace(/ Elite$/,"");
  const families=[...new Set(catalog.characters.flatMap(unit=>unit.campaignsRequiredIn.map(family)))];
+ // Even Campaign Events with battle or progress rows stay outside this planner.
  const nodes=families.flatMap(campaign=>[{campaign,campaignType:"Standard",nodeNumber:75},{campaign,campaignType:"Elite",nodeNumber:40}]);
  const complete=families.flatMap(name=>[{name,type:"Standard",highestCompletedBattle:75},{name,type:"Elite",highestCompletedBattle:40}]);
  assert.equal(catalog.characters.length,catalog.sourceCharacterCount);
  const future={name:"Future optional helper",faction:"Ultramarines",alliance:"Imperial",campaignsRequiredIn:[]};
  for(const active of families){
   const progress=complete.map(row=>row.name===active?{...row,highestCompletedBattle:1}:row);
-  const expected=catalog.characters.filter(unit=>unit.campaignsRequiredIn.some(name=>family(name)===active)).map(unit=>unit.name);
+  const expected=Object.hasOwn(regularCampaigns.campaigns,active)
+   ?catalog.characters.filter(unit=>unit.campaignsRequiredIn.some(name=>family(name)===active)).map(unit=>unit.name):[];
   for(const roster of [[...catalog.characters,future],[...catalog.characters].reverse()]){
    const result=campaignGearProtection(roster,progress,nodes);
    assert.deepEqual(new Set(result.campaignNames),new Set(expected),active);
@@ -124,7 +127,9 @@ test("every catalog character obeys declared campaign requirements across full a
    assert.deepEqual(result.campaignNames,expected.includes(character.name)?[character.name]:[],active+": "+character.name);
   }
  }
- const declared=catalog.characters.filter(unit=>unit.campaignsRequiredIn.length>0).map(unit=>unit.name);
+ const declared=catalog.characters.filter(unit=>unit.campaignsRequiredIn.some(name=>Object.hasOwn(regularCampaigns.campaigns,family(name)))).map(unit=>unit.name);
  assert.deepEqual(campaignGearProtection([...catalog.characters,future],complete,nodes),{campaignNames:[],campaignUnknown:[]});
  assert.deepEqual(new Set(campaignGearProtection([...catalog.characters,future],[],nodes).campaignUnknown),new Set(declared));
+ assert.ok(declared.includes("Certus"));
+ assert.ok(!declared.includes("Incisus"));
 });

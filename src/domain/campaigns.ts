@@ -1,3 +1,5 @@
+import rosters from "../../config/campaign_rosters.json";
+
 export type CampaignType = "Standard" | "Mirror" | "Elite" | "EliteMirror";
 export type Campaign = {
     id: string;
@@ -18,11 +20,17 @@ export function campaignKey(name: string, type: string): string
 
 }
 
-export function requiredCampaignName(campaign: Pick<Campaign, "name" | "type">): string
+export function requiredCampaignName(campaign: {name: string; type: string}): string
 {
 
     return campaignKey(campaign.name, campaign.type).replace(/ Elite$/, "");
 
+}
+
+/** The upstream character catalog also lists time-limited Campaign Events. */
+export function regularCampaignRequirements(names: readonly string[]): string[] {
+    return [...new Set(names.map(name => requiredCampaignName({name, type: "Standard"})))]
+        .filter(name => Object.hasOwn(rosters.campaigns, name));
 }
 
 export type CampaignBattleDefinition = { campaign: string; campaignType: string; nodeNumber: number };
@@ -40,10 +48,15 @@ export function finalCampaignBattle(campaignName: string, campaignType: string, 
 export function campaignIsComplete(campaign: { name: string; type: string; highestCompletedBattle?: number | null } | undefined, battles: Iterable<CampaignBattleDefinition>): boolean
 {
 
-    if (!campaign || campaign.highestCompletedBattle === null || campaign.highestCompletedBattle === undefined) return false;
-    const finalBattle = finalCampaignBattle(campaign.name, campaign.type, battles);
-    return finalBattle !== null && campaign.highestCompletedBattle >= finalBattle;
+    return !!campaign && campaignCompletionStatus(
+        campaign.highestCompletedBattle, finalCampaignBattle(campaign.name, campaign.type, battles),
+    ) === "complete";
 
+}
+
+export function campaignCompletionStatus(completed: number | null | undefined, final: number | null) {
+    if (completed == null || !Number.isInteger(completed) || completed < 0 || final === null) return "unknown";
+    return completed >= final ? "complete" : "unfinished";
 }
 
 export function campaignThreeStarComplete(highestThreeStarBattle: number | null | undefined, finalBattle: number | null): boolean
@@ -101,7 +114,7 @@ export function buildCampaignSnapshot(player: SnapshotPlayer, characters: Campai
             name: requiredCampaignName(c),
             type: c.type,
             ...campaignProgress(c),
-            requiredCharacters: characters.filter(ch => ch.campaignsRequiredIn.includes(requiredCampaignName(c))).map(ch =>
+            requiredCharacters: characters.filter(ch => regularCampaignRequirements(ch.campaignsRequiredIn).includes(requiredCampaignName(c))).map(ch =>
             {
 
                 const u = units.get(ch.id);

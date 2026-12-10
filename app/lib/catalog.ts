@@ -1,7 +1,13 @@
 import {fileCache} from "./fileCache";
+import {regularCampaignRequirements} from "../../src/domain/campaigns";
 export type CatalogCharacter={id:string;name:string;fullName:string;shortName:string;title:string;faction:string;alliance:string;initialRarity:string;icon:string;traits:string[];equipment:string[];requiredInCampaign:boolean;campaignsRequiredIn:string[];activeAbilityId?:string;passiveAbilityIds?:string;movement?:number|null};
 type Catalog={source:string;sourceCharacterCount:number;characters:CatalogCharacter[]};
-export const getCharacterCatalog=fileCache(["data/character_catalog.json"],([text])=>JSON.parse(text!) as Catalog);
+export const getCharacterCatalog=fileCache(["data/character_catalog.json"],([text])=>{
+ const catalog=JSON.parse(text!) as Catalog;
+ return {...catalog,characters:catalog.characters.map(character=>({
+  ...character,campaignsRequiredIn:regularCampaignRequirements(character.campaignsRequiredIn),
+ }))};
+});
 export async function getCatalogCharacter(value:string){const c=await getCharacterCatalog();const key=value.toLowerCase();return c.characters.find(x=>x.id.toLowerCase()===key||x.name.toLowerCase()===key||x.fullName.toLowerCase()===key||x.shortName.toLowerCase()===key);}
 
 export type AbilityBreakpoint={practical:string;high:string;priority:string;modes:string[];note:string};

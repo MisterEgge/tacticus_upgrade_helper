@@ -146,19 +146,47 @@ export function uniqueWarTeamIndexes(teams: WarTeamCandidate[], count: number, p
         }
         if(picks.length)return picks;
     }
+    const memberBits = new Map<string, bigint>();
+    const candidates = new Map<bigint | number, {index:number; mask:bigint; used:number; priority:number}>();
+    for (const [index, team] of teams.entries()) {
+        if (!hasDistinctMembers(team)) continue;
+        let mask = 0n;
+        for (const {name} of team.members) {
+            if (!memberBits.has(name)) memberBits.set(name, 1n << BigInt(memberBits.size));
+            mask |= memberBits.get(name)!;
+        }
+        const candidate = {index, mask, used: team.used, priority: team.priority ?? 0};
+        // Empty teams share no members and can coexist.
+        const key = mask === 0n ? index : mask;
+        const previous = candidates.get(key);
+        if (!previous || candidate.priority > previous.priority || candidate.priority === previous.priority && candidate.used > previous.used) {
+            candidates.set(key, candidate);
+        }
+    }
+    const available = [...candidates.values()].sort((a,b) => a.index-b.index);
+    const picks: number[] = [];
     let best: { picks: number[]; used: number; priority:number } = { picks: [], used: -1, priority:-1 };
-    const visit = (start: number, picks: number[], members: Set<string>, used: number,priority:number) =>
+    const visit = (remaining: typeof available, used: number, priority: number) =>
     {
-        if (picks.length > best.picks.length || picks.length === best.picks.length && (priority>best.priority||priority===best.priority&&used>best.used)) best = { picks, used,priority };
+        if (picks.length > best.picks.length || picks.length === best.picks.length && (priority>best.priority||priority===best.priority&&used>best.used)) best = { picks:[...picks], used,priority };
         if (picks.length === count) return;
-        for (let index = start; index < teams.length; index++)
+        const possible = Math.min(remaining.length, count-picks.length);
+        if (picks.length + possible < best.picks.length) return;
+        if (picks.length + possible === best.picks.length) {
+            // Ignoring conflicts gives an upper bound on the best remaining score.
+            const upper = [...remaining].sort((a,b) => b.priority-a.priority || b.used-a.used).slice(0, possible);
+            const upperPriority = upper.reduce((sum,team) => sum+team.priority, priority);
+            if (upperPriority < best.priority || upperPriority === best.priority
+                && upper.reduce((sum,team) => sum+team.used, used) <= best.used) return;
+        }
+        for (const [position, team] of remaining.entries())
         {
-            const team = teams[index]!;
-            if (!hasDistinctMembers(team) || team.members.some((member) => members.has(member.name))) continue;
-            visit(index + 1, [...picks, index], new Set([...members, ...team.members.map((member) => member.name)]), used + team.used,priority+(team.priority??0));
+            picks.push(team.index);
+            visit(remaining.slice(position+1).filter(candidate => (candidate.mask & team.mask) === 0n), used+team.used, priority+team.priority);
+            picks.pop();
         }
     };
-    visit(0, [], new Set(), 0,0);
+    visit(available, 0, 0);
     return best.picks;
 }
 
@@ -173,7 +201,7 @@ export const defaultDefenseSlots=(teams:DefenseSlotTeam[]):Array<number|null>=>{
    if(empty!==undefined){slots[empty]=index;used.add(index);}
   }
  }
- for(const index of uniqueWarTeamIndexes(teams,5))if(!used.has(index)){
+ if(slots.includes(null))for(const index of uniqueWarTeamIndexes(teams,5))if(!used.has(index)){
   const empty=slots.findIndex(slot=>slot===null);
   if(empty>=0){slots[empty]=index;used.add(index);}
  }

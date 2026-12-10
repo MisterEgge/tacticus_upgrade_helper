@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {createElement} from "react";
 import {JSDOM} from "jsdom";
-import WarUpgradePlanner from "../app/upgrades/WarUpgradePlanner";
+import WarUpgradePlanner from "../app/war-defense/WarUpgradePlanner";
 import type {WarUpgradeSource} from "../src/domain/warUpgrades";
 
 test("War upgrades group core and flex upgrades with rank icons and working side/target controls",async suite=>{

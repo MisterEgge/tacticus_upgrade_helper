@@ -20,7 +20,7 @@ export function rateCharacter(input:UtilityInputs):UtilityRating
     const lreFocus=input.priorityModes?.includes("LRE")??false;
     const tier:UtilityTier=input.mainRaidCore||(input.communityScore??0)>=3.5||input.accountPriority>=90?"Core":
         (input.communityScore??0)>=3||input.accountPriority>=80||input.raidCore?"Strong":
-        (input.communityScore??0)>=2.7||input.accountPriority>=68||input.mainRaidFlex||input.incompleteCampaign||input.campaignHelper||input.campaignProgressUnknown||lreFocus?"Useful":
+        (input.communityScore??0)>=2.7||input.accountPriority>=68||input.mainRaidFlex||input.incompleteCampaign||input.campaignHelper||lreFocus?"Useful":
         input.raidFlex||input.warOption||input.communityTeams?.length||(input.priorityModes??[]).length>0?"Situational":"Low priority";
     if(tier==="Low priority")signals.push("Low priority for this roster · leave at the current rank unless you enjoy using them or a current LRE track needs them.");
     return {...input,tier,signals};

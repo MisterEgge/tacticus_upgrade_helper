@@ -6,13 +6,14 @@ import {warTierMinimumRank} from "../../src/domain/warReadiness";
 import {readFile} from "node:fs/promises";
 import type {Report} from "./report";
 import type {CatalogCharacter} from "./catalog";
+import {cache} from "react";
 
 export type FullLineup={name:string;members:string[];core?:string[];flex?:Array<{name?:string;id?:string;used:number;win?:number;wins?:number}>;used:number;wins:number;defense?:number;win?:number;score:number;evidence?:"core-flex"|"observed-lineup"|undefined;metric?:"clear-rate"|"hold-rate"|undefined;machineId?:string|undefined;machineName?:string|undefined;sourceUrl?:string|undefined;reasons?:string[];priority?:number;tier?:"gold"|"silver";slot?:number};type Plan={teams?:OffenseCore[];validatedFullLineups?:FullLineup[]};
 type AssignedDefenseLineup=FullLineup&{tier:"gold"|"silver";slot:number};
 type Observation={name:string;members:string[];memberNames:string[];machineId:string;machineName:string;attempts:number;wins:number;rate:number};
 type ObservationPlan={importedAt:string;attack:{lineups:Observation[];edition:string;importedAt:string};defend:{lineups:Observation[];edition:string;importedAt:string}};
 
-export async function getWarLineups(report:Report,catalog:{characters:CatalogCharacter[]}){
+export const getWarLineups=cache(async (report:Report,catalog:{characters:CatalogCharacter[]})=>{
  const [offensePlan,defensePlan,observations]=await Promise.all([
   readFile("config/war_offense_teams.json","utf8").then(text=>JSON.parse(text) as Plan),
   readFile("config/war_defense_teams.json","utf8").then(text=>JSON.parse(text) as Plan),
@@ -97,4 +98,4 @@ export async function getWarLineups(report:Report,catalog:{characters:CatalogCha
   ...remainingObserved.filter(team=>team.members.every(name=>!fallbackOffenseNames.has(name)))
    .map(team=>({...team,flex:team.flex.filter(choice=>!protectedNames.has(choice.name))})),...offenseFallback];
  return {defense,defenseOptions:[...defense,...exactDefense],offense,offensePlan,observations};
-}
+});

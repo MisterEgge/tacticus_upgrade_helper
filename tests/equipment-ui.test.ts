@@ -37,7 +37,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.deepEqual(raidPlan.tieredSlots.filter(slot=>slot.allocatedItemId==="I_Crit_L001").map(slot=>slot.character),["Kariyan"]);
  assert.equal(rows.length,5);
  assert.equal(rows.find(row=>row.character==="Exitor-Rho")!.slots.find(slot=>slot.state==="EQUIP NOW")!.allocatedItemId,"I_Defensive_L004");
- const view=render(createElement(EquipmentTable,{transferContext,inventory:report.unequippedInventory,rows,raidNames:["Trajann","Kariyan","Exitor-Rho","Tyrith","Aleph-Null"],campaignNames:[],defenseTeams:[],offenseTeams:[]}));
+ const view=render(createElement(EquipmentTable,{transferContext:{...transferContext,raidNames:["Trajann","Kariyan","Exitor-Rho","Tyrith","Aleph-Null"]},inventory:report.unequippedInventory,rows}));
  const tasks=within(view.getByRole("tablist",{name:"Equipment tasks"}));
  assert.deepEqual(tasks.getAllByRole("tab").map(tab=>tab.textContent),["Equip now","Transfers","Refine","Shop upgrades"]);
  assert.equal(view.getAllByRole("tabpanel").length,1);
@@ -68,7 +68,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.match(ready.getByRole("table").textContent!,/Exitor-Rho/);
  fireEvent.change(view.getByLabelText("Search equipment upgrades"),{target:{value:"no equipment"}});
  assert.equal((ready.queryByRole("table"))===null,true);
- view.rerender(createElement(EquipmentTable,{transferContext,inventory:report.unequippedInventory,key:"raid-first",rows:raidPlan.rows,raidNames:["Kariyan"],campaignNames:[],defenseTeams:[{name:"Defense",used:1,members:[{name:"Trajann"}]}],offenseTeams:[{name:"Offense",used:1,members:[{name:"Exitor-Rho"}]}]}));
+ view.rerender(createElement(EquipmentTable,{transferContext:{...transferContext,raidNames:["Kariyan"],defenseTeams:[{name:"Defense",used:1,members:[{name:"Trajann"}]}],offenseTeams:[{name:"Offense",used:1,members:[{name:"Exitor-Rho"}]}]},inventory:report.unequippedInventory,key:"raid-first",rows:raidPlan.rows}));
  assert.equal((view.getByLabelText("Equipment upgrade focus") as HTMLSelectElement).value,"raid");
  const currentReady=()=>within(view.getByRole("region",{name:"Equip now"}));
  assert.match(currentReady().getByRole("table").textContent!,/Kariyan/);
@@ -96,15 +96,15 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  view.rerender(createElement(EquipmentTable,{key:"specific",transferContext:{
   ...transferContext,units:nubariRoster,characters:equipmentCharacters.characters,equipment:shops.equipment,
   raidNames:["Bellator"],campaignUnknown:["Bellator"],planningPreferences:{version:1,modes:["raid","campaign","war"],characters:[]},
- },rows:[],inventory:[],raidNames:[],campaignNames:[],defenseTeams:[],offenseTeams:[]}));
+ },rows:[],inventory:[]}));
  fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"character"}});
  fireEvent.change(view.getByRole("searchbox",{name:"Search owned characters"}),{target:{value:"nub"}});
  fireEvent.click(view.getByRole("button",{name:/Nubari/}));
  assert.match(view.getByRole("region",{name:"Nubari equipment upgrades"}).textContent!,/current gear.*Epic.*Level 1/s);
  const [,raidDonor,benchDonor]=within(view.getByRole("table",{name:/Swap options/})).getAllByRole("row");
  assert.match(raidDonor!.textContent!,/Bellator.*Level 9.*Priority 1 · Guild Raid.*Not Recommended/s);
- assert.match(raidDonor!.textContent!,/Priority 2 · Campaign progress unknown/);
- assert.doesNotMatch(raidDonor!.textContent!,/Unfinished campaigns/);
+ assert.match(raidDonor!.textContent!,/Campaign progress unknown/);
+ assert.doesNotMatch(raidDonor!.textContent!,/Priority 2|Unfinished campaigns/);
  assert.ok(raidDonor!.classList.contains("gearSwapCaution"));
  assert.match(benchDonor!.textContent!,/Tyrith.*Level 2.*No active priority/s);
  assert.doesNotMatch(benchDonor!.textContent!,/Not Recommended/);
@@ -114,7 +114,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  const transferReport={...report,roster:[unit("Bellator","I_Crit_E001","Old Knife"),unit("Maladus","I_Crit_L001","Grand Combat Knife")],unequippedInventory:[]};
  const transferPlan=buildEquipmentPlan(transferReport,catalog,shops,new Set(["Bellator"]));
  const liveContext:ReallocationProps={...transferContext,units:transferReport.roster,characters:catalog.characters,equipment:shops.equipment,raidNames:["Bellator"],targets:[{character:"Bellator",characterId:transferReport.roster[0]!.id,slotId:"Slot1",itemId:"I_Crit_L001",minimumLevel:1,inventoryReady:false}]};
- view.rerender(createElement(EquipmentTable,{key:"transfers",transferContext:liveContext,inventory:transferReport.unequippedInventory,rows:transferPlan.rows,raidNames:["Bellator"],campaignNames:[],defenseTeams:[],offenseTeams:[]}));
+ view.rerender(createElement(EquipmentTable,{key:"transfers",transferContext:liveContext,inventory:transferReport.unequippedInventory,rows:transferPlan.rows}));
  fireEvent.click(view.getByRole("tab",{name:"Transfers"}));
  const transferRegion=within(view.getByRole("region",{name:"Suggested gear transfers"}));
  assert.ok(transferRegion.getByText("Maladus"));
@@ -167,7 +167,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  const pauldronReport={...report,roster:[unit("Mataneo","I_Defensive_E003","Adorned Plated Greaves","BloodAngels")],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}};
  const pauldronPlan=buildEquipmentPlan(pauldronReport,catalog,shops,new Set(["Mataneo"]));
  assert.ok(pauldronPlan.rows[0]!.slots.some(slot=>slot.acquisition.some(source=>source.id==="I_Defensive_L002")));
- view.rerender(createElement(EquipmentTable,{key:"pauldron",transferContext,inventory:pauldronReport.unequippedInventory,rows:pauldronPlan.rows,raidNames:["Mataneo"],campaignNames:[],defenseTeams:[],offenseTeams:[]}));
+ view.rerender(createElement(EquipmentTable,{key:"pauldron",transferContext:{...transferContext,raidNames:["Mataneo"]},inventory:pauldronReport.unequippedInventory,rows:pauldronPlan.rows}));
  fireEvent.click(view.getByRole("tab",{name:"Shop upgrades"}));
  assert.ok(view.getByRole("link",{name:"Artificer MK X Pauldron"}));
  const equippedPlan=buildEquipmentPlan({...pauldronReport,roster:[unit("Mataneo","I_Defensive_L002","Artificer MK X Pauldron","BloodAngels")]},catalog,shops);
