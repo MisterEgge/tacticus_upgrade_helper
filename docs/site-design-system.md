@@ -25,11 +25,12 @@ Use this guide for every new page and when revising an existing one. The goal is
 ## Layout and interaction
 
 - Reuse the shared page shell, panels, tabs, filter controls, tables, badges, and character/resource components before adding new UI patterns.
-- Use a comparison table when columns genuinely need comparison. On small screens, render table rows as labeled cards rather than forcing horizontal scrolling.
+- Use a comparison table when columns need to be read together. Let cells wrap at phone widths and use labeled cards when the comparison cannot fit comfortably.
 - Use cards for independent opportunities or teams. Group related work into tabs or sections instead of appending every workflow vertically.
 - Give each disclosure a specific summary such as `Needs it (4)` rather than a generic `More` or `Who needs it`.
 - Make scroll regions bounded, keyboard reachable through their content, and limited to secondary detail; never put the primary task in a tiny scroll box.
 - Preserve semantic headings, table labels, keyboard behavior, visible focus, and descriptive accessible names.
+- Keep visible context when details close. For a list of alternatives, show the current choice and the number of options in the collapsed summary when that helps the next decision.
 
 ## Visual language
 

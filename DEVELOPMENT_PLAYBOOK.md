@@ -1,16 +1,26 @@
 # Development Playbook
 
-Portable working agreement for AI-assisted development. Copy this file into a new project and adapt the project settings at the end.
+Practical guidance for working on Tacticus Upgrade Helper. [AGENTS.md](AGENTS.md) holds Garrett's standing instructions and merge policy. [Interface design](docs/interface-design.md) holds current product and interaction decisions. Dated reviews are useful for context and investigation.
+
+## What to tell the assistant
+
+A short description in your own words is enough. The most useful details are the screen or mode, what happened or took too many steps, and what you want to see or do instead. An example character, screenshot, or edge case helps when the rule is hard to describe. For mode-specific rules, name the mode, such as regular campaign versus Campaign Event.
+
+- **Fix a result.** “In Equipment → Specific Character, a lower-level swap is green even though there's a higher-level donor with no priority. Fix the recommendation and keep the other options visible.”
+- **Improve a workflow.** “On the Raid page, I want to know what upgrade to do before the next battle. Put the next action first and tuck the research away.”
+- **Review an area.** “Go through the resource planners for repeated calculations or confusing totals. Fix the highest-impact overlap and tell me what is still worth tackling.”
+
+Mention constraints you care about, such as “review only,” “keep the current default,” or “stop before deployment.” The assistant handles tracing the code, reuse, testing, docs, and the approved GitHub workflow from the repo instructions.
 
 ## Autonomous delivery loop
 
-1. Inspect the current state and identify the highest-value, clearly justified improvement.
+1. Confirm the requested outcome and inspect the affected entry points, current branch, and working changes.
 2. Create a small branch from the approved baseline. Never edit `main` directly.
 3. Implement one coherent change.
 4. Test, typecheck, build, and exercise the affected behavior.
 5. Fix every failure found within scope.
 6. Commit the working milestone and merge according to the project's explicit merge policy.
-7. Verify the approved baseline, branch again, and continue.
+7. Verify the approved baseline and finish the requested scope.
 
 Do not stop at a plan, partial implementation, or passing unit test. A change is complete only after the validation gate and merge policy are satisfied.
 
@@ -33,7 +43,8 @@ Do not ask for routine approval. Ask only when blocked by missing access, an irr
 - Put reusable business rules in small, pure, strongly typed domain functions.
 - Separate ingestion, normalization, analysis, recommendation, and presentation.
 - Centralize shared mappings and terminology. Do not duplicate rank arrays, status definitions, or parsing rules across pages.
-- Add deterministic tests for business rules and every fixed regression.
+- Add deterministic regression coverage where existing tests would miss the failure. Check shared rules from the affected entry points and include previously saved state when the change can affect it.
+- Reproduce slow interactions with a representative roster before optimizing. Compare against the baseline and verify the resulting recommendations and selections still match the intended rules.
 - Never use a default value that looks verified when data is actually missing.
 
 ## Product and UI rules
@@ -50,7 +61,7 @@ Do not ask for routine approval. Ask only when blocked by missing access, an irr
 - Make collapsible sections a consistent pattern across every page. Preserve independent section/character expansion state, keep action summaries visible, and do not nest character links inside toggle buttons.
 - Show a concrete next equipment action for every character: a uniquely allocated inventory replacement, an eligible shop route with item/price/rotation, a level goal with resource eligibility unverified, or an explicit missing-target/source status. Do not promise one inventory copy to multiple slots or imply catalog stock is available now.
 - Equipment must show confirmed equip-now actions with the character and item directly, before planning filters. A count without the named action is insufficient. Keep inventory alternatives distinct from allocated copies; a shared copy cannot be promised to multiple characters.
-- Default equipment work to the selected main raid and saved active War teams. Respect defense reserves, independent offense selection and slot gear caps; War-only characters must not receive unnecessary Legendary goals once their capped stats are met. Keep a manual full-roster scope available.
+- Default Equipment to saved account priorities. Use the selected main Raid lineup and saved active War teams for their relevant scopes. Respect defense reserves, independent offense selection, and slot gear caps. Keep the full-roster scope available.
 - Choose defensive item types from verified stats and faction/unit restrictions. Names such as pauldron or greaves do not establish health/armor stats. Respect the user's Gravis exception and keep missing compatibility evidence explicit.
 - Badge summaries should show owned, goal cost and shortfall. Put useful XP/rarity gating beside each character as a concrete next step; do not add aggregate eligibility columns that fail to identify an action.
 - Character ability actions use the same practical first stop as Badge Budget, preserve planning/provisional confidence, and keep higher investment optional. Check the next level against shared XP/rarity caps and exported alliance badges. Missing stock is unknown; badge coverage does not prove coin affordability or reserve stock for multiple choices. Show combined demand for both abilities and keep stale report guidance behind a labelled reference.
@@ -75,7 +86,7 @@ Do not ask for routine approval. Ask only when blocked by missing access, an irr
 
 ## Git and merge discipline
 
-- Owner policy: publish changes on feature branches, open GitHub pull requests targeting `main`, wait for checks to pass, and merge on GitHub. Never push local `main` directly. Update local `main` from the remote after the GitHub merge. The owner has authorized continuing this PR-and-merge workflow for tested changes.
+- Follow the [repository workflow](AGENTS.md#autonomous-pr-workflow) for publishing, merging, and verifying the local baseline.
 - Start with `git status`, current branch, and recent history.
 - Preserve unrelated user changes. Never reset, force-push, delete, or overwrite broad targets to simplify work.
 - Use a new small branch for each task: `feature/...`, `fix/...`, or `docs/...`.
@@ -87,7 +98,7 @@ Do not ask for routine approval. Ask only when blocked by missing access, an irr
 
 ## Validation gate
 
-Adapt commands to the repository, but do not weaken the intent. For this Next.js project, every milestone requires:
+Use these checks for app behavior changes and run the checks that match the affected surface:
 
 ```bash
 npm run typecheck
@@ -99,7 +110,9 @@ git diff --check
 
 Also run focused validation where relevant: browser/route checks for UI interactions, tests for new domain logic and parsing, validation of displayed source data, and a final `git status --short` for unrelated changes.
 
-If any command fails, investigate and fix it before committing. A partial gate is not completion.
+For documentation-only changes, check the diff and touched links. Verify any described command, route, or product behavior against the repo. Follow the normal GitHub checks for the PR.
+
+When a check fails, identify the failing step and whether it reproduces on the baseline. Fix failures within scope, rerun the affected checks, and keep the PR open if required checks are still failing. Use deterministic fixtures for account-dependent behavior. Run hosted or live-data checks only when they are needed to verify the requested outcome.
 
 ## Communication
 
@@ -114,7 +127,7 @@ If any command fails, investigate and fix it before committing. A partial gate i
 | Setting | Value |
 | --- | --- |
 | Approved baseline | `main` |
-| Merge policy | Continuous authorization to publish feature branches, open PRs and merge tested coherent changes into `main` unless the owner says otherwise; reaffirmed 2026-10-08: “Approved now and forever” |
+| Merge policy | [Repository PR workflow](AGENTS.md#autonomous-pr-workflow) |
 | Validation commands | `npm run typecheck && npm test && npm run build && npm run test:smoke && git diff --check` |
 | Data rule | Never fabricate account, source, or recommendation data; label uncertainty clearly |
 | UI rule | Reuse established page patterns before creating new controls or layouts |
@@ -192,4 +205,4 @@ If any command fails, investigate and fix it before committing. A partial gate i
 
 - Resolve known Crusade Mythic roster locks from validated progression (Mythic begins at 16, blue-star Legendary is 15). Keep unresolved slot/relic fallback locks unknown. After a Mythic unit appears, ambiguous lower-tier Crusade equipment variants are references only, omitted from purchase advice across shared equipment and material sources; never claim a specific slot was permanently removed without verified evidence. Recalculate after account sync and retain alternate acquisition routes.
 
-- Owner equipment priority: the currently selected owned Raid lineup gets inventory upgrades before static account priorities, old report assignments, War teams, or bench characters. Equipment defaults to Raid focus; keep broader views available. Equipment, roster, character details and Cleanout must use the same selected-lineup allocation.
+- Equipment, roster, character details, and Cleanout share account-priority allocation. Use saved mode order, pins, and active teams when deciding where a shared copy goes. Scope and search control which results are visible.

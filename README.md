@@ -8,15 +8,22 @@ Start it with `npm ci` followed by `npm run dev`, then visit [http://localhost:3
 
 For Git Bash on Windows, see the [local startup instructions](output/RUN-LOCALLY.txt).
 
+## Working on the app
+
+- [AGENTS.md](AGENTS.md) has Garrett's standing instructions for changes, verification, and merges.
+- [Development playbook](DEVELOPMENT_PLAYBOOK.md#what-to-tell-the-assistant) has examples of useful requests and the checks behind a finished change.
+- [Interface design](docs/interface-design.md) records how each screen should behave and links to the shared [site design system](docs/site-design-system.md).
+- [TODO](TODO.md) tracks deferred work. [Project review](PROJECT_REVIEW.md) records past findings and decisions.
+
 ## Character upgrades
 
-The **Upgrades** page (`/upgrades`, also linked from Guild War) lists owned characters whose rank upgrades open source-backed defense or offense lineups. Choose Silver I or Gold I. Upgrades are grouped by team, with Current/Target icons, Core or Flex option roles, and material-planning links. Core trio names stay consistent across Upgrades and Guild War regardless of slot, tier, source ordering, or flex selection; exact five-character records use their full lineup. Guild War team cards link directly to that team?s upgrade view. Shared characters can appear in multiple team projects, but only once within a team. Suggested five-character lineups, flex alternatives, and reassignment notes stay collapsed.
+The **Upgrades** tab in Guild War (`/war-defense?view=upgrades`) lists owned characters whose rank upgrades open source-backed defense or offense lineups. Choose Silver I or Gold I. Upgrades are grouped by team, with Current/Target icons, Core or Flex option roles, and material-planning links. Core trio names stay consistent across Upgrades and Guild War regardless of slot, tier, source ordering, or flex selection; exact five-character records use their full lineup. Guild War team cards link directly to that team?s upgrade view. Shared characters can appear in multiple team projects, but only once within a team. Suggested five-character lineups, flex alternatives, and reassignment notes stay collapsed.
 
 Ranking balances sample-aware evidence against the whole lineup's remaining rank steps; it is not an energy estimate or a predicted win-rate increase. All five must be owned, and core/flex/exact cohorts need at least 100 attacks. Already-ready flex alternatives with equal or better evidence suppress redundant upgrade projects. Core/flex samples overlap and are never summed or presented as an exact five-character rate. Silver/Gold are rank planning thresholds, not source filters; source dates, scope and limits are disclosed on the page. Team membership and account priorities are unchanged until the player edits them.
 
 ## Your priorities
 
-Use **Set priorities** beside Sync Account (then **Update priorities** after saving), or visit `/priorities`. Reorder unfinished campaigns, Guild Raid and Guild War, turn off modes you do not want to invest in, and optionally pin up to 30 owned characters above the mode order. The default is unfinished campaigns, then Raid, then War. Completed campaigns stop contributing; unknown completion remains eligible until synced.
+Use **Set priorities** beside Sync Account (then **Update priorities** after saving), or visit `/priorities`. Reorder unfinished campaigns, Guild Raid and Guild War, turn off modes you do not want to invest in, and optionally pin up to 30 owned characters above the mode order. The default is unfinished campaigns, then Raid, then War. Campaign priority requires verified unfinished progress in a regular campaign variant, including Elite.
 
 These preferences guide dashboard actions, shared equipment reservations and transfers, orb allocations, the default badge budget and farming queue, and Onslaught ordering. Explicit mode and full-roster views remain available. Pins do not change team membership, compatibility, XP or rarity requirements. A pinned character without a mode goal contributes only its next orb milestone, not an assumed Legendary goal. Unknown campaign progress still protects donor gear.
 
@@ -199,6 +206,8 @@ See [PROJECT_REVIEW.md](PROJECT_REVIEW.md) for the targeted functionality and ef
 ### Equipment priority
 
 Equipment uses your saved account priorities to assign shared inventory. Equip now, Transfers, Refine, and Shop upgrades have separate tabs; Equip now also has a Minimize/Show control. Focus and search apply across the tabs. Equipment, character pages, roster actions and Cleanout use the same assignments.
+
+Choose **Specific Character** under Upgrade focus to inspect current gear and expand swaps for each slot. Compatible swaps are ordered by item level. The green **Recommended** label marks the highest-level options from donors with **No active priority**. Protected donors appear in amber. The donor's slot is shown when it differs from the receiving slot.
 
 Rank and rarity badges use local game artwork, including rank numerals and the exact progression stars. Their source commit and image hashes are recorded in `public/ranks/SOURCES.json`, `public/rarity/SOURCES.json`, and `public/progression/SOURCES.json`. Full names remain available to screen readers and on hover; failed or unverified images fall back to text. Native select options retain readable rank names.
 
