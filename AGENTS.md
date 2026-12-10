@@ -6,6 +6,15 @@
 
 - Apply game-rule corrections across the entire game character catalog, not just the current owned roster or named examples. Check every character and relevant campaign/mode, cover different user roster subsets, and include regressions that automatically cover newly added catalog entries. Named examples are regression cases, never an exception list.
 
+## Working with Garrett
+
+- Start from the player's intended outcome. A page name, screenshot, bug example, or rough description is enough to begin. Trace the behavior through the normal entry point and check neighboring views that share the same rule.
+- Make routine, reversible decisions within scope. Ask a focused question when a decision would materially change what the player can do, when evidence conflicts, or when access or authorization blocks progress. State meaningful assumptions in the handoff.
+- For broad cleanup, prioritize incorrect recommendations, confusing next actions, and duplicated rules that can drift. Reuse the existing domain calculation and shared UI when they fit. Keep each change small enough to review.
+- Record established product and UX decisions in [Interface design](docs/interface-design.md) or its linked page guide. Update obsolete instructions in the same change. Use the [Development playbook](DEVELOPMENT_PLAYBOOK.md) for verification and troubleshooting, and [TODO](TODO.md) for deferred work.
+- Exercise a user-facing change through its actual interaction. Check the affected default, empty or unknown states where relevant, and a narrow viewport for layout changes. Use synthetic fixtures for tests and demos. Keep account exports, credentials, and personal reports out of commits and diagnostic output.
+- Own the handoff. Report the visible result, checks that ran, and whether it merged. Distinguish a verified merge from a deployment or account refresh.
+
 # Code changes
 
 For any user-facing page or component, follow [Interface design](docs/interface-design.md).

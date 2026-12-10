@@ -1,6 +1,7 @@
 # Tacticus Upgrade Helper — TODO
 
 ## Working policy
+- Use this file for deferred work. Keep current implementation instructions in [AGENTS.md](AGENTS.md) and approved interaction decisions in [Interface design](docs/interface-design.md).
 - Finish existing correctness/data-completeness TODOs before expanding new feature concepts.
 - New feature ideas go to TODO; non-blocking cleanup/refactors go to Technical debt; fix hard correctness bugs immediately.
 - Store/equipment recommendations must never treat real-money or Blackstone purchases as actionable. Only recommend acquisition through other in-game currencies/sources.
