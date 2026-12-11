@@ -4,6 +4,7 @@ import {createElement} from "react";
 import {JSDOM} from "jsdom";
 import ReallocationPlanner,{type ReallocationProps} from "../app/reallocation/ReallocationPlanner";
 import {WAR_PLAN_STORAGE_KEY} from "../src/domain/warBadgeTargets";
+import {CAMPAIGN_THREE_STAR_EVENT,campaignThreeStarStorageKey} from "../src/domain/campaigns";
 
 test("gear transfers prefer the lower-priority donor and follow saved War selections when focus changes",async suite=>{
  const dom=new JSDOM("<!doctype html><html><body></body></html>",{url:"http://localhost/"});
@@ -43,4 +44,28 @@ test("gear transfers prefer the lower-priority donor and follow saved War select
  assert.ok(transfers().getByText("No gear transfers recommended."));
  view.rerender(createElement(ReallocationPlanner,props));
  assert.ok(transfers().getByRole("group",{name:"Transfer from Maladus to Raid"}));
+
+ const helperPlan: ReallocationProps = {
+  ...props,
+  units: [{...props.units[1]!,name:"Jain Zar"},props.units[2]!],
+  raidNames:[],
+  defenseTeams:[{name:"War team",used:1,members:[{name:"Raid"}]}],
+  planningPreferences:{version:1,modes:["campaign","war"],characters:[]},
+  campaignHelperGoals:{"Jain Zar":[{campaign:"Saim-Hann",finalBattle:40}]},
+ };
+ view.rerender(createElement(ReallocationPlanner,helperPlan));
+ assert.ok(transfers().getByText("No gear transfers recommended."));
+ for(const [mission, canDonate] of [[39,false],[40,true],[39,false]] as const){
+  await act(async()=>{
+   dom.window.localStorage.setItem(campaignThreeStarStorageKey("Saim-Hann"),String(mission));
+   dom.window.dispatchEvent(new dom.window.Event(CAMPAIGN_THREE_STAR_EVENT));
+  });
+  assert.equal(Boolean(transfers().queryByRole("group",{name:"Transfer from Jain Zar to Raid"})),canDonate);
+ }
+ dom.window.localStorage.setItem(campaignThreeStarStorageKey("Saim-Hann"),"40");
+ await act(async()=>{dom.window.dispatchEvent(new dom.window.Event("focus"));});
+ view.rerender(createElement(ReallocationPlanner,{
+  ...helperPlan,defenseTeams:[{name:"War team",used:1,members:[{name:"Raid"},{name:"Jain Zar"}]}],
+ }));
+ assert.ok(transfers().getByText("No gear transfers recommended."));
 });

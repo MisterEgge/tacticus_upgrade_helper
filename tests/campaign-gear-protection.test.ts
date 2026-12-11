@@ -1,7 +1,7 @@
 import {campaignKey} from "../src/domain/campaigns";
 import assert from "node:assert/strict";
 import test from "node:test";
-import {campaignGearProtection,campaignHelperProtection} from "../src/domain/campaignGearProtection";
+import {campaignGearProtection,campaignHelperAssignments,campaignHelperProtection} from "../src/domain/campaignGearProtection";
 import {gearRoles,planLegendaryReallocation} from "../src/domain/legendaryReallocation";
 import {gearRoleFocus} from "../src/domain/gearRoleFocus";
 import reviewed from "../config/ability_breakpoints.json";
@@ -132,4 +132,18 @@ test("every catalog character obeys declared campaign requirements across full a
  assert.deepEqual(new Set(campaignGearProtection([...catalog.characters,future],[],nodes).campaignUnknown),new Set(declared));
  assert.ok(declared.includes("Certus"));
  assert.ok(!declared.includes("Incisus"));
+});
+
+test("explicit Xenos helper assignments are checked across the catalog and roster subsets",()=>{
+ const campaigns=Object.entries(regularCampaigns.campaigns).filter(([,rule])=>!("helperAlliance" in rule));
+ const campaignNames=campaigns.map(([name])=>name);
+ const unplanned=Object.fromEntries(catalog.characters.map(character=>[character.name,{modes:["Campaign"]}]));
+ const explicit=Object.fromEntries(catalog.characters.map(character=>[character.name,{campaignHelpersFor:campaignNames}]));
+ for(const roster of [catalog.characters,catalog.characters.filter((_,index)=>index%2===0),catalog.characters.filter((_,index)=>index%2===1)]){
+  assert.equal(campaignHelperAssignments(roster,unplanned).size,0);
+  const assignments=campaignHelperAssignments(roster,explicit);
+  for(const character of roster){
+   assert.deepEqual(assignments.get(character.name)??[],campaigns.filter(([,rule])=>rule.faction===character.faction).map(([name])=>name),character.name);
+  }
+ }
 });

@@ -22,4 +22,5 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 ## Campaign priorities
 
 - Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.
+- Keep gear reserved for explicitly assigned helpers until Elite three-star completion is confirmed in account data or entered in the Campaigns page. A final battle clear alone leaves the reservation in place. Faction eligibility gives players a pool of possible helpers.
 - Leave Campaign Event requirements and completion out of regular campaign views and gear recommendations until there is a dedicated progress source for them.

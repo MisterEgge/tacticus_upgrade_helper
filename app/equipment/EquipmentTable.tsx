@@ -35,7 +35,7 @@ function UpgradeTable({slots,kind}:{slots:Slot[];kind:"ready"|"level"}){
 
 export default function EquipmentTable({rows:initialRows,inventory,transferContext,initialTab}:{initialTab?:string|undefined;transferContext:ReallocationProps;rows:Row[];inventory:ReadonlyArray<{id:string;amount:number;level:number}>})
 {
- const {transfers,planningRoles,planningScores,roles,warUnknown,war:warGoals}=useGearTransfers(transferContext);
+ const {transfers,planningRoles,planningScores,roles,warUnknown,war:warGoals,campaignHelpers}=useGearTransfers(transferContext);
  const transferredSlots=new Set(transfers.map(item=>`${item.recipient}:${item.recipientSlot}`));
  const [scope,setScope]=useState<EquipmentScope|"character">(planningScores?"priorities":"raid");
  const raid=new Set(transferContext.raidNames);
@@ -66,7 +66,7 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
  const shoppingItems=groupEquipmentShopping(shopUpgrades).filter(item=>matches(`${item.name} ${item.members.map(({slot})=>`${slot.character} ${slot.currentItem} ${equipmentSlotLabel(slot.slotId)}`).join(" ")} ${item.offers.map(offer=>`${offer.shop} ${offer.rotation}`).join(" ")}`));
  return <>
   <div className="abilityViews"><label>Upgrade focus<select aria-label="Equipment upgrade focus" value={scope} onChange={event=>setScope(event.target.value as EquipmentScope|"character")}><option value="priorities">Account priorities</option><option value="character">Specific Character</option><option value="raid">Main raid team</option><option value="teams">Raid first, then active War teams</option><option value="war">Active War teams</option><option value="campaign">Incomplete campaigns</option><option value="all">Full roster</option></select></label></div>
-  {scope==="character"?<SpecificCharacterEquipment context={transferContext} roles={planningRoles} protectedRoles={roles} warUnknown={warUnknown}/>:<>
+  {scope==="character"?<SpecificCharacterEquipment context={{...transferContext,campaignHelpers}} roles={planningRoles} protectedRoles={roles} warUnknown={warUnknown}/>:<>
   <input className="equipmentSearch" aria-label="Search equipment upgrades" placeholder="Search character, item, slot, or shop…" value={query} onChange={event=>setQuery(event.target.value)}/>
   {scope==="raid"&&!raid.size?<p className="sub">Choose your <Link className="sourceLink" href="/guild-raid">main Raid team</Link> to see its equipment upgrades.</p>:null}
   <ReferenceDetails label="Equipment goals and caps"><p>{goalScope?"Raid shows useful Epic and Legendary alternatives where compatible. Gold War minimum is Epic 9; Silver War minimum is Rare 7. These are minimum goals, not downgrade instructions. Higher tiers remain alternatives, not additional required copies. Defense reserves are excluded.":"Choose target rarities for this planning view."}</p><p>Your saved account priorities set the inventory order. Each copy is assigned once across the roster. Block replacements favor verified higher chance. The refinement threshold compares expected blocked damage over three hits using the equipped booster; it is general guidance, not a survival guarantee. Level-up affordability and current shop stock must be checked in-game.</p></ReferenceDetails>
