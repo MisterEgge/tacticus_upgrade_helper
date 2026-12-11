@@ -53,6 +53,7 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
     const preferredMachine = recommendedRaidMachine(team);
     const selectedMachine = RAID_MACHINES.find(option => option.name === machine);
     const machineUnit = roster.find(unit => unit.id === selectedMachine?.id);
+    const currentMachinePlan = raidMachinePlan(machine);
     const members = lineup.map(name => team.members.find(member => member.name === name)!).filter(Boolean);
     const flexSlot = lineup.findIndex(name=>!team.core.includes(name));
     useEffect(()=>{
@@ -124,7 +125,7 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
                     {RAID_MACHINES.filter(option => !team.excludedMachines?.includes(option.name)).map(option => <option key={option.id} value={option.name} disabled={!machineNames.has(option.name)}>{option.name}{option.name === automaticMachine ? " · recommended" : ""}{machineNames.has(option.name) ? "" : " · not owned"}</option>)}
                 </select></label>
             </div>
-            <p className="raidTeamMachineNote">{machineUnit?<small>Primary {machineUnit.abilities[0]?.level ?? "unknown"} · Secondary {machineUnit.abilities[1]?.level ?? "unknown"}</small>:null}{machine?<><strong>{machine}</strong> · </>:null}{raidMachinePlan(machine,boss)}</p>
+            <p className="raidTeamMachineNote">{machineUnit?<small>Primary {machineUnit.abilities[0]?.level ?? "unknown"} · Secondary {machineUnit.abilities[1]?.level ?? "unknown"}</small>:null}{machine?<><strong>{machine}</strong> · </>:null}{currentMachinePlan?.summary ?? "Choose a Machine of War to see its raid actions."}</p>
             {preferredMachine==="Plagueburst Crawler"&&automaticMachine!==preferredMachine&&machineNames.has(preferredMachine)?<p className="sub">The source suggests Plagueburst Crawler. Its damage support needs a Mythic Crawler and Mythic attackers.</p>:null}
             <div className="raidSave">
                 <button type="button" onClick={() => { setLineup(suggested); setAutoFlex(true); setAutoMachine(true); }} disabled={autoFlex && autoMachine && JSON.stringify(lineup) === JSON.stringify(suggested)}>Use recommended owned team</button>
