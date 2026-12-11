@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { campaignThreeStarComplete } from "../../src/domain/campaigns";
+import { CAMPAIGN_THREE_STAR_EVENT, campaignThreeStarComplete, campaignThreeStarStorageKey } from "../../src/domain/campaigns";
 
 type Props = {
     status: string;
@@ -17,7 +17,7 @@ export default function CampaignSection({ status, name, progressLabel, finalBatt
 
     const [open, setOpen] = useState(defaultOpen);
     const [threeStar, setThreeStar] = useState<number | null>(null);
-    const storageKey = `tacticus:campaign-three-star:${name}`;
+    const storageKey = campaignThreeStarStorageKey(name);
 
     useEffect(() =>
     {
@@ -34,8 +34,8 @@ export default function CampaignSection({ status, name, progressLabel, finalBatt
 
         }
 
-        window.addEventListener("tacticus:campaign-three-star", onProgress);
-        return () => window.removeEventListener("tacticus:campaign-three-star", onProgress);
+        window.addEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
+        return () => window.removeEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
 
     }, [name, storageKey]);
 

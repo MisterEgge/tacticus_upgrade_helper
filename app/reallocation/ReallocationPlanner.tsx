@@ -11,13 +11,35 @@ import {WAR_PLAN_STORAGE_KEY} from "../../src/domain/warBadgeTargets";
 import type {EquipmentCharacter,EquipmentDefinition} from "../../src/domain/equipmentCompatibility";
 import type {EquipmentFocus} from "../../src/domain/equipmentFocus";
 import {characterPlanningPriority,type PlayerPriorities,type PriorityMode} from "../../src/domain/playerPriorities";
+import {CAMPAIGN_THREE_STAR_EVENT,campaignThreeStarComplete,campaignThreeStarStorageKey} from "../../src/domain/campaigns";
 
-export type ReallocationProps={units:ReallocationUnit[];targets:ReallocationTarget[];characters:EquipmentCharacter[];equipment:Record<string,EquipmentDefinition>;raidNames:string[];raidOptions:string[];campaignNames:string[];campaignUnknown:string[];campaignHelpers?:string[];focus:Record<string,EquipmentFocus>;defenseTeams:EquipmentWarTeam[];offenseTeams:EquipmentWarTeam[];planningScores?:Record<string,number>;planningPreferences?:PlayerPriorities;planningRoles?:Record<string,PriorityMode[]>};
+export type ReallocationProps={units:ReallocationUnit[];targets:ReallocationTarget[];characters:EquipmentCharacter[];equipment:Record<string,EquipmentDefinition>;raidNames:string[];raidOptions:string[];campaignNames:string[];campaignUnknown:string[];campaignHelpers?:string[];campaignHelperGoals?:Record<string,{campaign:string;finalBattle:number|null}[]>;focus:Record<string,EquipmentFocus>;defenseTeams:EquipmentWarTeam[];offenseTeams:EquipmentWarTeam[];planningScores?:Record<string,number>;planningPreferences?:PlayerPriorities;planningRoles?:Record<string,PriorityMode[]>};
 function Holder({item}:{item:GearHolding}){return <Link className="characterLink" href={`/characters/${encodeURIComponent(item.characterId)}`}><CharacterName name={item.character} id={item.characterId}/></Link>;}
 
 export function useGearTransfers(props:ReallocationProps){
  const [saved,setSaved]=useState<unknown>(null),[ready,setReady]=useState(false),[warUnknown,setWarUnknown]=useState(false);
  useEffect(()=>{const read=()=>{try{const raw=localStorage.getItem(WAR_PLAN_STORAGE_KEY);setSaved(raw?JSON.parse(raw):null);setWarUnknown(false);}catch{setWarUnknown(true);}setReady(true);};read();window.addEventListener("storage",read);window.addEventListener("focus",read);return()=>{window.removeEventListener("storage",read);window.removeEventListener("focus",read);};},[]);
+ const helperGoals = props.campaignHelperGoals;
+ const [campaignStars, setCampaignStars] = useState<Record<string,number>>({});
+ useEffect(()=>{
+  if(!helperGoals)return;
+  const campaigns = [...new Set(Object.values(helperGoals).flatMap(goals=>goals.map(goal=>goal.campaign)))];
+  const read = ()=>{
+   try {
+    setCampaignStars(Object.fromEntries(campaigns.map(campaign=>[campaign, Number(localStorage.getItem(campaignThreeStarStorageKey(campaign)))])));
+   } catch {
+    setCampaignStars({});
+   }
+  };
+  read();
+  const events = ["storage","focus",CAMPAIGN_THREE_STAR_EVENT];
+  events.forEach(event=>window.addEventListener(event,read));
+  return ()=>events.forEach(event=>window.removeEventListener(event,read));
+ },[helperGoals]);
+ const campaignHelpers = [...new Set([
+  ...(props.campaignHelpers??[]),
+  ...Object.entries(helperGoals??{}).filter(([,goals])=>goals.some(goal=>!campaignThreeStarComplete(campaignStars[goal.campaign],goal.finalBattle))).map(([name])=>name),
+ ])];
  const war=selectedWarGearGoals(props.defenseTeams,props.offenseTeams,saved);
  const planningRoles = Object.fromEntries(props.units.map(unit => {
   const modes: PriorityMode[] = [];
@@ -27,9 +49,9 @@ export function useGearTransfers(props:ReallocationProps){
   return [unit.name, modes];
  }));
  const planningScores=props.planningPreferences?Object.fromEntries(props.units.map(unit=>[unit.name,characterPlanningPriority(props.planningPreferences!,unit.id,planningRoles[unit.name]??[])])):props.planningScores;
- const roles=gearRoles({...props,...(planningScores?{planningScores}:{}),warNames:[...war.keys()]});
+ const roles=gearRoles({...props,campaignHelpers,...(planningScores?{planningScores}:{}),warNames:[...war.keys()]});
  const {transfers}=planLegendaryReallocation({...props,roles,warUnknown});
- return {ready,transfers:ready?transfers:[],planningRoles,planningScores,roles,warUnknown,war};
+ return {ready,transfers:ready?transfers:[],planningRoles,planningScores,roles,warUnknown,war,campaignHelpers};
 }
 
 export default function ReallocationPlanner(props:ReallocationProps){

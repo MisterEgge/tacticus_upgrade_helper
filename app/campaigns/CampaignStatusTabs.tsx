@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { campaignThreeStarComplete } from "../../src/domain/campaigns";
+import { CAMPAIGN_THREE_STAR_EVENT, campaignThreeStarComplete, campaignThreeStarStorageKey } from "../../src/domain/campaigns";
 import ViewTabs from "../components/ViewTabs";
 
 type Props = {
@@ -20,7 +20,7 @@ export default function CampaignStatusTabs({ sections, inProgressContent }: Prop
         const progress = Object.fromEntries(sections.map(({ name }) =>
         {
 
-            const stored = window.localStorage.getItem(`tacticus:campaign-three-star:${name}`);
+            const stored = window.localStorage.getItem(campaignThreeStarStorageKey(name));
             const parsed = stored ? Number(stored) : NaN;
             return [name, Number.isInteger(parsed) && parsed > 0 ? parsed : null];
 
@@ -40,8 +40,8 @@ export default function CampaignStatusTabs({ sections, inProgressContent }: Prop
 
         }
 
-        window.addEventListener("tacticus:campaign-three-star", onProgress);
-        return () => window.removeEventListener("tacticus:campaign-three-star", onProgress);
+        window.addEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
+        return () => window.removeEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
 
     }, [sections]);
 

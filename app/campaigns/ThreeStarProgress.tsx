@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CAMPAIGN_THREE_STAR_EVENT, campaignThreeStarStorageKey } from "../../src/domain/campaigns";
 
 type Props = {
     campaign: string;
@@ -10,7 +11,7 @@ type Props = {
 export default function ThreeStarProgress({ campaign, finalBattle }: Props)
 {
 
-    const storageKey = `tacticus:campaign-three-star:${campaign}`;
+    const storageKey = campaignThreeStarStorageKey(campaign);
     const [value, setValue] = useState("");
 
     useEffect(() =>
@@ -26,7 +27,7 @@ export default function ThreeStarProgress({ campaign, finalBattle }: Props)
         setValue(next);
         if (next) window.localStorage.setItem(storageKey, next);
         else window.localStorage.removeItem(storageKey);
-        window.dispatchEvent(new CustomEvent("tacticus:campaign-three-star", { detail: { campaign, value: next ? Number(next) : null } }));
+        window.dispatchEvent(new CustomEvent(CAMPAIGN_THREE_STAR_EVENT, { detail: { campaign, value: next ? Number(next) : null } }));
 
     }
 

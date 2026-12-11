@@ -27,10 +27,10 @@ export async function getGearTransferContext(account?:{report:Report;catalog:Awa
   return {name:team.name,used:team.used,priority:team.priority??0,core:team.core??[],members:team.members.flatMap(name=>{const unit=unitFor(name);return unit?[{id:unit.id,name:unit.name}]:[];}),
    flex:(team.flex??[]).flatMap(choice=>{const unit=unitFor(choice.id??choice.name??"");return unit?[{id:unit.id,name:unit.name}]:[];})};
  };
- const defenseTeams=lineups.defense.map(team=>({...gearTeam(team),tier:team.tier,slot:team.slot,rosterBuilt:"reasons" in team}));
+ const defenseTeams=lineups.defenseOptions.map(team=>({...gearTeam(team),...(team.tier?{tier:team.tier}:{}),...(team.slot!==undefined?{slot:team.slot}:{}),rosterBuilt:"reasons" in team}));
  const offenseTeams=lineups.offense.map(gearTeam);
  const raidOptions=[...new Set(Object.values(meta.bosses).flatMap(teams=>Object.values(teams).flatMap(team=>[...team.core,...team.flex].filter(name=>!team.excluded?.includes(name)))))];
- const {requiredCampaignNames:campaignNames,requiredCampaignUnknown:campaignUnknown,campaignHelperNames}=plan.planning;
+ const {requiredCampaignNames:campaignNames,requiredCampaignUnknown:campaignUnknown,campaignHelperNames,campaignHelperGoals}=plan.planning;
  const campaignHelpers=campaignHelperNames.filter(name=>!campaignNames.includes(name)&&!campaignUnknown.includes(name));
  const protectedFocus=gearRoleFocus(focus,guidance);
  const targets=plan.tieredSlots.filter(slot=>slot.state!=="UNKNOWN"&&slot.state!=="LEVEL UP").flatMap(slot=>slot.characterId?slot.acquisition.flatMap(source=>{
@@ -43,5 +43,5 @@ export async function getGearTransferContext(account?:{report:Report;catalog:Awa
  }):[]);
  // The browser needs restrictions and names, not the full per-level stat tables.
  const equipment=Object.fromEntries(Object.entries(plan.catalogEquipment).map(([id,item])=>[id,{type:item.type,rarity:item.rarity,...(item.name?{name:item.name}:{}),...(item.allowedUnits?{allowedUnits:item.allowedUnits}:{}),...(item.allowedFactions?{allowedFactions:item.allowedFactions}:{})}])) as Record<string,EquipmentDefinition>;
- return {units:report.roster,targets,characters:catalog.characters.map(character=>({id:character.id,name:character.name,faction:plan.unitByName.get(character.name)?.faction??character.faction,equipment:character.equipment})),equipment,raidNames:plan.raidNames,raidOptions,campaignNames,campaignUnknown,campaignHelpers,focus:protectedFocus,defenseTeams,offenseTeams,planningScores:plan.planning.scores,planningPreferences:plan.planning.preferences,planningRoles:plan.planning.roles} satisfies ReallocationProps;
+ return {units:report.roster,targets,characters:catalog.characters.map(character=>({id:character.id,name:character.name,faction:plan.unitByName.get(character.name)?.faction??character.faction,equipment:character.equipment})),equipment,raidNames:plan.raidNames,raidOptions,campaignNames,campaignUnknown,campaignHelpers,campaignHelperGoals,focus:protectedFocus,defenseTeams,offenseTeams,planningScores:plan.planning.scores,planningPreferences:plan.planning.preferences,planningRoles:plan.planning.roles} satisfies ReallocationProps;
 }

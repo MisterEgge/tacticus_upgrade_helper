@@ -59,6 +59,9 @@ export function campaignCompletionStatus(completed: number | null | undefined, f
     return completed >= final ? "complete" : "unfinished";
 }
 
+export const CAMPAIGN_THREE_STAR_EVENT = "tacticus:campaign-three-star";
+export const campaignThreeStarStorageKey = (campaign: string) => `${CAMPAIGN_THREE_STAR_EVENT}:${campaign}`;
+
 export function campaignThreeStarComplete(highestThreeStarBattle: number | null | undefined, finalBattle: number | null): boolean
 {
 
