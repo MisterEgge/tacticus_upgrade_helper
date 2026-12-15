@@ -17,6 +17,6 @@ const tracks = [
 
 export const eventTracks = Object.entries(campaignEvents).flatMap(([event, required]) =>
     tracks.map(track => ({
-        ...track, required, name: `${event} · ${track.mode}`, finalBattle: 30,
+        ...track, event, required, name: `${event} · ${track.mode}`, finalBattle: 30,
     }))
 );

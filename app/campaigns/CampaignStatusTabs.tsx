@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CAMPAIGN_THREE_STAR_EVENT, campaignThreeStarComplete, campaignThreeStarStorageKey } from "../../src/domain/campaigns";
 import ViewTabs from "../components/ViewTabs";
 
-type EventTrack = {name: string; finalBattle: number; content: ReactNode};
+type EventTrack = {event: string; name: string; finalBattle: number; content: ReactNode};
 const eventKey = (name: string) => `tacticus:campaign-event:${name}`;
 
 function EventSection({track, value, update}: {
@@ -12,7 +12,7 @@ function EventSection({track, value, update}: {
     value: number;
     update: (value: number) => void;
 }) {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(true);
     return <section className="panel detailPanel campaignSection">
         <button type="button" className="campaignSectionToggle" aria-expanded={open} onClick={() => setOpen(!open)}>
             <div><p className="eyebrow">Campaign Event</p><h2>{track.name}</h2></div>
@@ -43,6 +43,21 @@ type Props = {
     inProgressContent: ReactNode;
 };
 
+function CampaignTabs({label, tabs, empty}: {
+    label: string;
+    tabs: Array<{label: string; content: ReactNode}>;
+    empty: string;
+}) {
+    const [selection, setSelection] = useState("");
+    const first = tabs[0];
+    if (!first) return <p className="empty">{empty}</p>;
+
+    // A clear or reset can move the selected campaign into the other status.
+    const active = tabs.some(tab => tab.label === selection) ? selection : first.label;
+    return <ViewTabs label={label} tabs={tabs} defaultTab={first.label}
+        selectedTab={active} onSelect={setSelection}/>;
+}
+
 export default function CampaignStatusTabs({ events, sections, inProgressContent }: Props)
 {
 
@@ -54,16 +69,6 @@ export default function CampaignStatusTabs({ events, sections, inProgressContent
         })));
     }, [events]);
 
-    function renderEvents(complete: boolean) {
-        return events.filter(track => (clears[track.name] === track.finalBattle) === complete)
-            .map(track => <EventSection key={track.name} track={track} value={clears[track.name] ?? 0}
-                update={value => {
-                    window.localStorage.setItem(eventKey(track.name), String(value));
-                    setClears(current => ({...current, [track.name]: value}));
-                }}/>);
-    }
-    const pendingEvents = renderEvents(false);
-    const completedEvents = renderEvents(true);
     const [threeStarProgress, setThreeStarProgress] = useState<Record<string, number | null>>({});
 
     useEffect(() =>
@@ -97,12 +102,28 @@ export default function CampaignStatusTabs({ events, sections, inProgressContent
 
     }, [sections]);
 
-    const completed = sections.filter(section => campaignThreeStarComplete(threeStarProgress[section.name], section.finalBattle));
-    const inProgress = sections.filter(section => !campaignThreeStarComplete(threeStarProgress[section.name], section.finalBattle));
+    function campaignTabs(complete: boolean) {
+        const tabs: Array<{label: string; content: ReactNode}> = [];
+        if (!complete && inProgressContent) tabs.push({label: "Priorities", content: inProgressContent});
+        for (const {name, finalBattle, content} of sections) {
+            if (campaignThreeStarComplete(threeStarProgress[name], finalBattle) === complete)
+                tabs.push({label: name, content});
+        }
+        const tracks = events.filter(track => (clears[track.name] === track.finalBattle) === complete);
+        for (const [label, group] of Object.entries(Object.groupBy(tracks, track => track.event))) {
+            tabs.push({label, content: group?.map(track =>
+                <EventSection key={track.name} track={track} value={clears[track.name] ?? 0}
+                    update={value => {
+                        window.localStorage.setItem(eventKey(track.name), String(value));
+                        setClears(current => ({...current, [track.name]: value}));
+                    }}/>)});
+        }
+        return tabs;
+    }
 
     return <ViewTabs label="Campaign status" defaultTab="In progress" tabs={[
-        { label: "In progress", content: <>{inProgressContent}{inProgress.map(section => <Fragment key={section.name}>{section.content}</Fragment>)}{pendingEvents}{!pendingEvents.length && inProgress.length === 0 ? <p className="empty">All tracked campaigns completed.</p> : null}</> },
-        { label: "Completed", content: <>{completed.map(section => <Fragment key={section.name}>{section.content}</Fragment>)}{completedEvents}{!completedEvents.length && completed.length === 0 ? <p className="empty">No completed campaigns yet.</p> : null}</> }
+        { label: "In progress", content: <CampaignTabs label="Campaigns in progress" tabs={campaignTabs(false)} empty="All tracked campaigns completed."/> },
+        { label: "Completed", content: <CampaignTabs label="Completed campaigns" tabs={campaignTabs(true)} empty="No completed campaigns yet."/> }
     ]}/>;
 
 }

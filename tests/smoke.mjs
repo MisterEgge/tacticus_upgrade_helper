@@ -229,6 +229,16 @@ try
     assert.doesNotMatch(campaigns, /Tyranids Elite/);
     const progressPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
     const campaignTabs=new JSDOM(campaigns);
+    const innerTabs = progressPanel(campaignTabs,'In progress').querySelector('[aria-label="Campaigns in progress"]');
+    assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Priorities');
+    const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
+    assert.equal(labels.length, new Set(labels).size);
+    assert.ok(labels.includes('Indomitus Mirror'));
+    const armageddon = progressPanel(campaignTabs,'Armageddon');
+    assert.equal(armageddon.hidden, true);
+    assert.match(armageddon.textContent, /Armageddon · Normal/);
+    assert.match(armageddon.textContent, /Armageddon · Extremis/);
+    assert.doesNotMatch(armageddon.textContent, /Tyranids · Normal|Account-specific campaign priorities/);
     assert.match(progressPanel(campaignTabs,'In progress').textContent,/Indomitus Mirror Elite/);
     assert.equal(progressPanel(campaignTabs,'Completed').hidden,true);
     assert.match(progressPanel(campaignTabs,'Completed').textContent,/No completed campaigns yet/);
