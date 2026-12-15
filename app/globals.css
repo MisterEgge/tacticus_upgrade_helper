@@ -526,8 +526,8 @@ th,td { padding:12px 14px; }
 @media(max-width:670px) { .campaignTabs > .viewTabs > .viewTabList { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .campaignTabs .viewTabPair { display:grid; grid-row:span 2; grid-template-rows:subgrid; min-width:0; }
 .campaignTabs [role=tab][data-group] {
- --accent:#abd3ff;
- --tint:#17283d;
+ --accent:#cbd5e1;
+ --tint:#202632;
  background:var(--tint);
  color:var(--accent);
  border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);
@@ -537,7 +537,19 @@ th,td { padding:12px 14px; }
  overflow-wrap:anywhere;
  text-wrap:balance;
 }
-.campaignTabs .viewTabPair:nth-child(even) [role=tab][data-group] { --accent:#d7bcff; --tint:#2a203d; }
+/* Required squad portrait colors, lightened for text against dark armor tones. */
+.campaignTabs [role=tab][data-faction="Ultramarines"] { --accent:#9acaff; --tint:#142f57; }
+.campaignTabs [role=tab][data-faction="Necrons"] { --accent:#69f8c0; --tint:#0c362c; }
+.campaignTabs [role=tab][data-faction="Black Legion"] { --accent:#ffcd71; --tint:#24201d; }
+.campaignTabs [role=tab][data-faction="Astra Militarum"] { --accent:#dfdeb1; --tint:#343823; }
+.campaignTabs [role=tab][data-faction="Orks"] { --accent:#bcf16f; --tint:#243b13; }
+.campaignTabs [role=tab][data-faction="Black Templars"] { --accent:#e7edf5; --tint:#131821; }
+.campaignTabs [role=tab][data-faction="Aeldari"] { --accent:#ffadbd; --tint:#501729; }
+.campaignTabs [role=tab][data-faction="Thousand Sons"] { --accent:#79e4ff; --tint:#063c53; }
+.campaignTabs [role=tab][data-faction="Death Guard" i] { --accent:#dece7f; --tint:#40391e; }
+.campaignTabs [role=tab][data-faction="Genestealer Cults"] { --accent:#deafff; --tint:#39234f; }
+.campaignTabs [role=tab][data-faction="Adepta Sororitas"] { --accent:#ffeacb; --tint:#442d32; }
+.campaignTabs [role=tab][data-faction="World Eaters"] { --accent:#ff9980; --tint:#541c13; }
 .campaignTabs [role=tab][data-group]:hover { border-color:var(--accent); }
 .campaignTabs [role=tab][data-group][aria-selected=true] {
  background:var(--accent);
