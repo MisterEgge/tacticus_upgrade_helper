@@ -1,13 +1,25 @@
 // Mandatory deployments only. https://tacticus.wiki.gg/wiki/Campaign_Event
+// Within a trio, use the investment order shown on the planner. This order
+// has no bearing on account-wide recommendations or eligibility.
 export const campaignEvents = {
-    "Adeptus Mechanicus": ["Maladus", "Pestillian", "Corrodius"],
+    "Adeptus Mechanicus": ["Maladus", "Corrodius", "Pestillian"],
     Tyranids: ["Bellator", "Incisus", "Titus"],
-    "T'au Empire": ["Hollan", "Xybia", "Judh"],
-    "Death Guard": ["Vindicta", "Isabella", "Roswitha"],
-    "Adepta Sororitas": ["Tarvakh", "Azkor", "Wrask"],
-    "Dark Angels": ["Thutmose", "Imospekh", "Aleph-Null"],
-    Armageddon: ["Tanksmasha", "Snotflogga", "Zapspitta"],
+    "T'au Empire": ["Judh", "Xybia", "Hollan"],
+    "Death Guard": ["Isabella", "Vindicta", "Roswitha"],
+    "Adepta Sororitas": ["Wrask", "Azkor", "Tarvakh"],
+    "Dark Angels": ["Aleph-Null", "Imospekh", "Thutmose"],
+    Armageddon: ["Snotflogga", "Zapspitta", "Tanksmasha"],
 } satisfies Record<string, [string, string, string]>;
+
+export const eventGuidance: Record<string, {guide: string; roles: Record<string,string>}> = {
+    "Adeptus Mechanicus": {guide:"admech", roles:{Maladus:"Frontline", Corrodius:"Summons", Pestillian:"Damage support"}},
+    Tyranids: {guide:"tyranids", roles:{Bellator:"Summons", Incisus:"Healing", Titus:"Melee damage"}},
+    "T'au Empire": {guide:"tau", roles:{Judh:"Ranged damage", Xybia:"Psychic support", Hollan:"Healing"}},
+    "Death Guard": {guide:"death-guard", roles:{Isabella:"Healing", Vindicta:"Area damage", Roswitha:"Boss damage"}},
+    "Adepta Sororitas": {guide:"sisters", roles:{Wrask:"Shields", Azkor:"Melee support", Tarvakh:"Cleanup"}},
+    "Dark Angels": {guide:"dark-angels", roles:{"Aleph-Null":"Summons", Imospekh:"Overwatch", Thutmose:"Ranged damage"}},
+    Armageddon: {guide:"blood-angels", roles:{Snotflogga:"Summons", Zapspitta:"Psychic damage", Tanksmasha:"Melee control"}},
+};
 
 // Final rarity caps, not minimum investments. https://tacticus.wiki.gg/wiki/Tournament_Arena
 const tracks = [

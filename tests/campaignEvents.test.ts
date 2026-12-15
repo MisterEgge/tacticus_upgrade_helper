@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFileSync} from "node:fs";
-import {campaignEvents, challenges, eventMissions, eventSummary, eventTracks, readEventProgress, setEventMission, trackMilestones} from "../src/domain/campaignEvents";
+import {campaignEvents, challenges, eventGuidance, eventMissions, eventSummary, eventTracks, readEventProgress, setEventMission, trackMilestones} from "../src/domain/campaignEvents";
 import {regularCampaignRequirements} from "../src/domain/campaigns";
 
 test("every event has two independent tracks and three mandatory characters outside regular priorities", () => {
@@ -30,6 +30,7 @@ test("every event has two independent tracks and three mandatory characters outs
     assert.equal(new Set(eventTracks.map(track => track.name)).size, Object.keys(campaignEvents).length * 2);
     for (const [event, trio] of Object.entries(campaignEvents)) {
         assert.equal(new Set(trio).size, 3);
+        assert.deepEqual(Object.keys(eventGuidance[event]!.roles),trio);
         for (const name of trio) {
             const id = units.get(name);
             assert.ok(id, name);

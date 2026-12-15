@@ -239,8 +239,19 @@ try
     for (const name of Object.keys(rosters.campaigns)) {
         const panel = progressPanel(campaignTabs,name);
         const base = panel.querySelector('.campaignSection');
-        assert.match(base.textContent,/3★ rank goal/);
+        assert.match(base.textContent,/3★ Rank Goal/);
         for (const section of panel.querySelectorAll('.campaignSection')) {
+            const table = section.querySelector('.campaignRoster');
+            assert.equal(table.caption.textContent,'Required Characters');
+            assert.deepEqual([...table.querySelectorAll('th')].map(th=>th.textContent),
+                ['Character','Current Rank','3★ Rank Goal','Active / Passive']);
+            assert.deepEqual([...table.querySelectorAll('.characterCell strong')].map(el=>el.textContent),
+                goals[name].buildOrder.map(row=>row.name));
+            assert.deepEqual([...table.querySelectorAll('.campaignRole')].map(el=>el.textContent),
+                goals[name].buildOrder.map(row=>row.role));
+            assert.equal(table.querySelectorAll('.abilityValue').length,6);
+            for (const badge of table.querySelectorAll('.abilityValue')) assert.match(badge.textContent,/\//);
+            assert.doesNotMatch(table.textContent,/Goal met|Rank met/i);
             assert.equal(section.querySelectorAll('.abilityIcon.active img').length,3);
             assert.equal(section.querySelectorAll('.abilityIcon.passive img').length,3);
             assert.doesNotMatch(section.textContent,/Target met/);
@@ -257,6 +268,16 @@ try
         assert.equal(panel.textContent.includes('Upgrade priorities'),name==='Indomitus Mirror');
     }
     const armageddon = progressPanel(campaignTabs,'Armageddon');
+    for (const label of labels.filter(label => !rosters.campaigns[label])) {
+        const tracks = [...progressPanel(campaignTabs,label).querySelectorAll('.campaignRoster')];
+        assert.equal(tracks.length,2);
+        const team = table => [...table.querySelectorAll('.characterCell strong')].map(el=>el.textContent);
+        assert.deepEqual(team(tracks[0]),team(tracks[1]));
+        for (const track of tracks) {
+            assert.match(track.querySelector('.campaignRole').textContent,/Build first/);
+            assert.equal(track.querySelectorAll('.campaignGoal').length,3);
+        }
+    }
     const zapRows = panel => [...panel.querySelectorAll('tbody tr')].filter(row=>row.textContent.includes('Zapspitta'));
     assert.equal(zapRows(armageddon).length,2);
     for (const row of zapRows(armageddon)) {
@@ -268,12 +289,31 @@ try
     assert.doesNotMatch(armageddon.textContent, /Tyranids · Normal|Upgrade priorities/);
     campaignTabs.window.close();
     const incompleteCampaign=report.campaignProgress[0];
+    const savedRoster = report.roster;
+    const trioCatalog = JSON.parse(await readFile(path.join(root,'data/character_catalog.json'),'utf8'));
+    const buildOrder = goals['Indomitus Mirror'].buildOrder.map(row=>row.name);
+    report.roster = [...buildOrder].reverse().map(name=>({
+        ...savedRoster[0], name, id:trioCatalog.characters.find(c=>c.name===name).id,
+        rank:name===buildOrder[0] ? 10 : 0
+    }));
+    report.campaignProgress.push({...incompleteCampaign,type:'Mirror',highestCompletedBattle:45});
+    await writeFile(reportPath,JSON.stringify(report));
+    const mixed = new JSDOM(await get('/campaigns'));
+    const priorities = [...progressPanel(mixed,'Indomitus Mirror').querySelectorAll('.campaignPriorities')];
+    const priorityNames = list => [...list.querySelectorAll('.characterCell strong')].map(el=>el.textContent);
+    assert.deepEqual(priorityNames(priorities[0]),buildOrder.slice(1));
+    assert.deepEqual(priorityNames(priorities[1]),buildOrder);
+    mixed.window.close();
+    report.campaignProgress.pop();
+    report.roster = savedRoster;
     report.roster.push({...report.roster[0],id:'orksWeirdboy',name:'Zapspitta',rank:9});
     report.campaignProgress[0]={...incompleteCampaign,highestCompletedBattle:40,highestUnlockedBattle:40};
     await writeFile(reportPath,JSON.stringify(report));
     const completedTabs=new JSDOM(await get('/campaigns'));
     const ownedZap = zapRows(progressPanel(completedTabs,'Armageddon'));
     assert.equal(ownedZap.length,2);
+    assert.ok(ownedZap[0].querySelector('.campaignGoal.reached .campaignCheck'));
+    assert.equal(ownedZap[1].querySelector('.campaignGoal.reached'),null);
     for (const row of ownedZap) assert.equal(row.cells[1].textContent,'Silver I');
     report.roster.pop();
     const cleared = progressPanel(completedTabs,'Indomitus Mirror');

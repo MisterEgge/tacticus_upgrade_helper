@@ -2,6 +2,11 @@
   "reviewedOn": "2026-12-15",
   "campaigns": {
     "Indomitus": {
+      "buildOrder": [
+        {"name": "Bellator", "role": "Carry · Summons", "active": "26+", "passive": "17+"},
+        {"name": "Tigurius", "role": "Area damage", "active": "17+", "passive": "8+", "eliteActive": "26+", "elitePassive": "17+"},
+        {"name": "Certus", "role": "Ranged cleanup", "active": "8+", "passive": "1", "eliteActive": "17+", "elitePassive": "8+"}
+      ],
       "ranks": {
         "Tigurius": "Bronze I",
         "Certus": "Bronze I",
@@ -15,6 +20,11 @@
       ]
     },
     "Indomitus Mirror": {
+      "buildOrder": [
+        {"name": "Aleph-Null", "role": "Carry · Summons", "active": "26", "passive": "17+"},
+        {"name": "Imospekh", "role": "Overwatch", "active": "8+", "passive": "17+", "eliteActive": "17+"},
+        {"name": "Makhotep", "role": "Repairs", "active": "1", "passive": "8+", "eliteActive": "1", "elitePassive": "17+"}
+      ],
       "ranks": {
         "Makhotep": "Bronze III",
         "Imospekh": "Bronze III",
@@ -28,19 +38,30 @@
       ]
     },
     "Fall of Cadia": {
+      "buildOrder": [
+        {"name": "Archimatos", "role": "Carry · Summons", "active": "26", "passive": "8+"},
+        {"name": "Angrax", "role": "Co-carry · Frontline", "active": "1", "passive": "8+"},
+        {"name": "Haarken", "role": "Cleanup", "active": "1", "passive": "17+"}
+      ],
       "ranks": {
         "Angrax": "Silver I",
         "Archimatos": "Silver II",
         "Haarken": "Silver I"
       },
-      "note": "Players report clears with low Silver teams and extra support. Compared with the guide, these goals give Archimatos and Haarken another rank step for the last battles. Use summons to protect the team.",
+      "note": "Archimatos and Angrax share carry duties. We favor early summons while the guide starts with Angrax. Players report clears with low Silver teams and extra support. Compared with the guide, these goals give Archimatos and Haarken another rank step for the last battles. Use summons to protect the team.",
       "guide": "https://www.terminusmaximus.com/campaigns/fall-of-cadia/",
       "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1iuxme3",
         "https://www.reddit.com/r/WH40KTacticus/comments/12o0txe/fall_of_cadia_75/",
         "https://www.reddit.com/r/WH40KTacticus/comments/1eorcxr"
       ]
     },
     "Fall of Cadia Mirror": {
+      "buildOrder": [
+        {"name": "Thaddeus", "role": "Carry · Artillery", "active": "26", "passive": "17"},
+        {"name": "Kut", "role": "Frontline", "active": "17+", "passive": "8+"},
+        {"name": "Sibyll", "role": "Psychic support", "active": "17+", "passive": "17+"}
+      ],
       "ranks": {
         "Sibyll": "Silver I",
         "Kut": "Silver I",
@@ -54,6 +75,11 @@
       ]
     },
     "Octarius": {
+      "buildOrder": [
+        {"name": "Gulgortz", "role": "Carry · Assault", "active": "26", "passive": "8+"},
+        {"name": "Gibbascrapz", "role": "Tank & repairs", "active": "17", "passive": "8+", "eliteActive": "26+", "elitePassive": "17+"},
+        {"name": "Snappawrecka", "role": "Ranged cleanup", "active": "1", "passive": "1", "eliteActive": "1", "elitePassive": "8+"}
+      ],
       "ranks": {
         "Gibbascrapz": "Bronze II",
         "Snappawrecka": "Bronze II",
@@ -67,6 +93,11 @@
       ]
     },
     "Octarius Mirror": {
+      "buildOrder": [
+        {"name": "Burchard", "role": "Carry · Area damage", "active": "26", "passive": "26", "eliteActive": "26+", "elitePassive": "26+"},
+        {"name": "Godswyl", "role": "Melee control", "active": "8+", "passive": "17+", "eliteActive": "17+", "elitePassive": "26+"},
+        {"name": "Thoread", "role": "Support", "active": "9+", "passive": "17", "eliteActive": "17", "elitePassive": "17"}
+      ],
       "ranks": {
         "Godswyl": "Silver I",
         "Burchard": "Silver I",
@@ -80,6 +111,11 @@
       ]
     },
     "Saim-Hann": {
+      "buildOrder": [
+        {"name": "Eldryon", "role": "Carry · Damage boost", "active": "1", "passive": "26", "eliteActive": "1"},
+        {"name": "Aethana", "role": "Critical hits", "active": "1", "passive": "26", "eliteActive": "1", "elitePassive": "35+"},
+        {"name": "Calandis", "role": "Ranged damage", "active": "8+", "passive": "17+", "eliteActive": "17+", "elitePassive": "26+"}
+      ],
       "ranks": {
         "Calandis": "Silver I",
         "Aethana": "Silver I",
@@ -93,6 +129,11 @@
       ]
     },
     "Saim-Hann Mirror": {
+      "buildOrder": [
+        {"name": "Abraxas", "role": "Carry · Summons", "active": "26", "passive": "26", "elitePassive": "35+"},
+        {"name": "Toth", "role": "Frontline", "active": "8+", "passive": "17", "eliteActive": "8+", "elitePassive": "17"},
+        {"name": "Yazaghor", "role": "Repositioning", "active": "1", "passive": "1", "eliteActive": "1", "elitePassive": "1"}
+      ],
       "ranks": {
         "Yazaghor": "Bronze I",
         "Toth": "Bronze I",

@@ -165,8 +165,8 @@ export function advancedCampaigns(current: CampaignSnapshot, history: CampaignSn
 
 }
 
-import { RANK_NAMES } from "./ranks";
-export const campaignRankNames = RANK_NAMES;
+import { DISPLAY_RANKS } from "./ranks";
+export const campaignRankNames = DISPLAY_RANKS;
 
 export function campaignRankIndex(rank?: string): number | null
 {

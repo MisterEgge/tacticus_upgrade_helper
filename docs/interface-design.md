@@ -2,6 +2,8 @@
 
 ## Design for every player's progression
 
+- Before shipping a change, compare related views side by side, especially different modes on the same page. Check the information included, labels, column order, icons, spacing, goal states and missing data at desktop and phone widths. Use one shared component when the player is making the same decision.
+
 - Help players organize their roster and choose upgrades at any stage, from unlocking the first campaign to completing advanced modes. Use the player's roster, recorded progress and chosen goals. Never assume a particular account, endgame focus or completed prerequisite.
 - Name the page for the full task. Reserve difficulty names, star targets and other qualifiers for the rows or modes they describe, unless a narrower page was explicitly requested. Make the starting path visible even when the current account has moved past it.
 - Keep the player's choices distinct from suggested investments and game requirements. Show missing characters, unknown progress and unavailable targets honestly. Research missing recommendations before adding controls. Leave unverified targets under review. Never use a higher difficulty's target as a prerequisite for an earlier one.
@@ -30,6 +32,9 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Use amber with **Not Recommended** for protected donor gear. For each receiving slot, use green with **Recommended** only for the highest available item level among donors marked **No active priority**. Equally high options can share the label. Keep text labels visible alongside color.
 
 ## Campaign priorities
+
+- Use the same Required Characters table for both difficulties and mirrors. Show the role under each name, then Current Rank, 3★ Rank Goal and Active / Passive. Mark reached rank goals with a green outline and check. Keep evidence and longer notes in a disclosure. Events follow the same layout with Rank Cap for the event ceiling.
+- Sort each mandatory trio by campaign investment order with the carry first. Keep the order stable across roster subsets and difficulties. Filter already met or unavailable upgrades out of actionable priorities without reshuffling the remaining characters. Event ordering applies only within that event.
 
 - Wrap campaign tabs onto additional rows without horizontal scrolling. Use blue for standard campaigns, purple for mirrors and teal for events. Give the selected tab a solid fill and keep keyboard focus visible. Show both difficulties together. Use the campaign name alone for the base version and append “Elite” only to its Elite counterpart. Keep upgrade priorities in the matching campaign and difficulty. Show a 3★ rank goal for each mandatory character, including unowned characters. Keep the recommendation visible when met. Do not substitute a personal goal selector.
 - Review campaign-specific guides alongside independent player reports. Use practical full-medal targets, explain differences from low-investment clears and disclose extra teammates or high ability levels. Keep the evidence links beside the recommendations. Rank goals are estimates, never a guarantee or an unlock requirement.

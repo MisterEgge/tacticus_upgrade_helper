@@ -102,6 +102,9 @@ test("community goals cover exactly the mandatory catalog characters for each ca
     for (const name of Object.keys(rosters)) {
         const {ranks, guide, reports, note} = campaigns[name];
         const required = characters.filter(c => c.campaignsRequiredIn.includes(name)).map(c => c.name);
+        const order = campaigns[name].buildOrder;
+        assert.deepEqual(order.map((row:{name:string})=>row.name).sort(), [...required].sort());
+        assert.match(order[0].role,/^Carry/);
         assert.deepEqual(Object.keys(ranks).sort(), required.sort(), name);
         for (const character of required) {
             assert.notEqual(campaignRankGap(0, ranks[character]), null, name + " / " + character);

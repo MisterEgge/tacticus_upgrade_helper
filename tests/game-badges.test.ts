@@ -7,7 +7,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {JSDOM} from "jsdom";
 import RankBadge from "../app/components/RankBadge";
 import RarityBadge from "../app/components/RarityBadge";
-import {RANK_NAMES} from "../src/domain/ranks";
+import {DISPLAY_RANKS} from "../src/domain/ranks";
 import RankSelect from "../app/components/RankSelect";
 import AbilityIcon from "../app/components/AbilityIcon";
 import manifest from "../public/abilities/manifest.json";
@@ -39,7 +39,7 @@ test("unknown artwork preserves the ability kind, current level and goal", () =>
 });
 
 test("every supported rank uses its exact pinned artwork and retains its accessible name",()=>{
- for(const [index,name] of RANK_NAMES.entries()){
+ for(const [index,name] of DISPLAY_RANKS.entries()){
   for(const rank of [index,name]){
    const dom=new JSDOM(renderToStaticMarkup(createElement(RankBadge,{rank})));
    const badge=dom.window.document.querySelector('[role="img"]')!;
@@ -50,7 +50,7 @@ test("every supported rank uses its exact pinned artwork and retains its accessi
    dom.window.close();
   }
  }
- for(const rank of [-1,20,NaN,1.5,"RESEARCHING","Legendary II",undefined]){
+ for(const rank of [-1,DISPLAY_RANKS.length,NaN,1.5,"RESEARCHING","Legendary II",undefined]){
   const html=renderToStaticMarkup(createElement(RankBadge,{rank}));
   assert.doesNotMatch(html,/<img/);
   assert.match(html,/<span>.+<\/span>/);
@@ -61,7 +61,7 @@ test("all rank and rarity assets match the pinned source manifests",()=>{
  for(const folder of ["ranks","rarity"]){
   const manifest=JSON.parse(readFileSync(`public/${folder}/SOURCES.json`,"utf8")) as {commit:string;assets:Record<string,{sha256:string;blob:string}>};
   assert.match(manifest.commit,/^[a-f0-9]{40}$/);
-  assert.equal(Object.keys(manifest.assets).length,folder==="ranks"?20:6);
+  assert.equal(Object.keys(manifest.assets).length,folder==="ranks"?DISPLAY_RANKS.length:6);
   for(const [file,source] of Object.entries(manifest.assets)){
    const bytes=readFileSync(`public/${folder}/${file}`);
    assert.equal(bytes.subarray(1,4).toString(),"PNG");
