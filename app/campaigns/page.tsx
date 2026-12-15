@@ -28,7 +28,7 @@ export default async function Campaigns()
             </li>)}</ol>
         </div> : null;
         return {label: name, group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
-            <CampaignSection defaultOpen mode="Regular" name={name} finalBattle={regularFinal}
+            <CampaignSection mode="Regular" name={name} finalBattle={regularFinal}
                 confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
                 progressLabel={<>{regular?.highestCompletedBattle ?? "Unknown"}<strong> of {regularFinal ?? "?"} missions cleared</strong></>}>
                 <div className="tableWrap"><table>
@@ -53,7 +53,7 @@ export default async function Campaigns()
                     {goals.reports.map((url, i) => <span key={url}> · <a href={url} target="_blank" rel="noreferrer">Community discussion {i + 1}</a></span>)}
                 </ReferenceDetails>}
             </CampaignSection>
-            <CampaignSection defaultOpen mode="Elite" name={name} finalBattle={finalBattle}
+            <CampaignSection mode="Elite" name={name} finalBattle={finalBattle}
                 confirmed={progress?.highestConfirmedThreeStarBattle ?? null} priorities={priorities}
                 progressLabel={<>{progress?.highestCompletedBattle ?? "Unknown"}<strong> of {finalBattle ?? "?"} missions cleared</strong></>}>
                 <div className="tableWrap"><table><thead><tr><th>Character</th><th>Rank</th><th>Elite target</th><th>Abilities</th><th>Role</th></tr></thead>
