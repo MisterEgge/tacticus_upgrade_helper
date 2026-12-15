@@ -29,7 +29,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Campaign priorities
 
-- Use one scrollable row of campaign tabs. Show Regular and Elite together for each campaign and mirror. Keep upgrade priorities in the matching campaign and difficulty. Regular rank goals are personal and saved in this browser.
+- Wrap campaign tabs onto additional rows without horizontal scrolling. Use blue for standard campaigns, purple for mirrors and teal for events. Give the selected tab a solid fill and keep keyboard focus visible. Show Regular and Elite together for each campaign and mirror. Keep upgrade priorities in the matching campaign and difficulty. Regular rank goals are personal and saved in this browser.
 - Keep completed rows in place. Show a green “✓ 100% complete” label on each completed difficulty and suppress its recommendations. For regular and Elite campaigns, require confirmed three-star progress through the final mission. A final mission clear alone only confirms clears.
 
 - Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.
