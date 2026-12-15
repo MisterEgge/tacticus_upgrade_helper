@@ -1,6 +1,6 @@
 import Nav from "./components/Nav";
 import DashboardUpgradeTabs from "./DashboardUpgradeTabs";
-import {getReport} from "./lib/report";
+import {getReport,planningProgress} from "./lib/report";
 import {getAccountActions} from "./lib/accountActions";
 import {getCharacterCatalog,getAbilityBreakpoints} from "./lib/catalog";
 import {getUtilityRatings} from "./lib/utilityRatings";
@@ -28,6 +28,7 @@ export default async function Home(){
  const ratingByName=new Map(ratings.map(row=>[row.name,row]));
  const campaignTargets=await getCampaignTargets();
  const campaignBattles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
+ const progress=planningProgress(report,campaignBattles);
  const nextRows=rankAccountActions(rows,new Set(equipment.raidNames),equipment.planning.scores).slice(0,6);
  const owned=new Set(report.roster.map(unit=>unit.name));
  const defenseTeams:WarBadgeTeam[]=getAccountWarDefense(report).map(team=>({name:team.name,tier:team.tier,used:team.used,members:team.members.map(name=>({name}))}));
@@ -42,7 +43,7 @@ export default async function Home(){
   return [{id:unit.id,name:guide.character,alliance:unit.grandAlliance,rank:unit.rank,progressionIndex:unit.progressionIndex,
    shards:Number.isSafeInteger(unit.shards)&&unit.shards>=0?unit.shards:null,
    mythicShards:Number.isSafeInteger(unit.mythicShards)&&unit.mythicShards>=0?unit.mythicShards:null,
-   utility,campaignGoals:campaignOrbGoals(guide.character,campaignTargets,report.campaignProgress,campaignBattles),xpLevel:unit.xpLevel,activeLevel:guide.activeLevel,passiveLevel:guide.passiveLevel,
+   utility,campaignGoals:campaignOrbGoals(guide.character,campaignTargets,progress,campaignBattles),xpLevel:unit.xpLevel,activeLevel:guide.activeLevel,passiveLevel:guide.passiveLevel,
    activeTarget:guide.activeTargetLevel,passiveTarget:guide.passiveTargetLevel,targetsReviewed:guide.reviewed,
    campaignShardSource:shardSources.has(`shards_${unit.id}`)}];
  });

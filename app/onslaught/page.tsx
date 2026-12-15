@@ -1,7 +1,7 @@
 import {getAccountWarDefense} from "../lib/warDefensePlan";
 import {readFile} from "node:fs/promises";
 import Nav from "../components/Nav";
-import {getReport} from "../lib/report";
+import {getReport,planningProgress} from "../lib/report";
 import {getCampaignTargets} from "../lib/catalog";
 import {campaignOrbGoals} from "../../src/domain/orbCampaignGoals";
 import type {CampaignBattleDefinition} from "../../src/domain/campaigns";
@@ -25,6 +25,7 @@ export default async function Onslaught() {
  const ratings=new Map((await getUtilityRatings(report)).map(row=>[row.name,row]));
  const campaignTargets=await getCampaignTargets();
  const campaignBattles=Object.values(battles);
+ const progress=planningProgress(report,campaignBattles);
  const guides=new Map(abilityGuideRows(catalog.characters,report.roster,guidance,{}).map(row=>[row.id,row]));
  const shardSources=new Set(Object.values(battles).flatMap(battle=>battle.rewards?.potential?.filter(reward=>(reward.effective_rate??reward.chance_numerator??0)>0).map(reward=>reward.id)??[]));
  const candidates:OnslaughtCandidate[]=report.roster.flatMap(unit=>{
@@ -33,7 +34,7 @@ export default async function Onslaught() {
   return [{id:unit.id,name:guide.character,alliance:unit.grandAlliance,rank:unit.rank,progressionIndex:unit.progressionIndex,
    shards:Number.isSafeInteger(unit.shards)&&unit.shards>=0?unit.shards:null,
    mythicShards:Number.isSafeInteger(unit.mythicShards)&&unit.mythicShards>=0?unit.mythicShards:null,
-   utility,campaignGoals:campaignOrbGoals(guide.character,campaignTargets,report.campaignProgress,campaignBattles),xpLevel:unit.xpLevel,activeLevel:guide.activeLevel,passiveLevel:guide.passiveLevel,
+   utility,campaignGoals:campaignOrbGoals(guide.character,campaignTargets,progress,campaignBattles),xpLevel:unit.xpLevel,activeLevel:guide.activeLevel,passiveLevel:guide.passiveLevel,
    activeTarget:guide.activeTargetLevel,passiveTarget:guide.passiveTargetLevel,targetsReviewed:guide.reviewed,
    campaignShardSource:shardSources.has(`shards_${unit.id}`)}];
  });

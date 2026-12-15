@@ -89,7 +89,7 @@ export default function ShopBrowser({ catalog, labels, initialItem, powerLevel, 
         {
 
             localStorage.setItem(storageKey, JSON.stringify({ version: 1, records: next }));
-            setRecords(next); setMessage("Saved in this browser. Official inventory remains unchanged.");
+            setRecords(next); setMessage("Shop history updated. Official inventory remains unchanged.");
 
         }
         catch { setMessage("Could not save shop history. Browser storage may be full or disabled."); }
