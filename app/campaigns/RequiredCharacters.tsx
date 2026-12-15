@@ -1,7 +1,7 @@
 import type {RosterUnit} from "../lib/report";
 import {campaignRankGap} from "../../src/domain/campaigns";
 import AbilityIcon from "../components/AbilityIcon";
-import CharacterName from "../components/CharacterName";
+import CharacterName, {CharacterPortrait} from "../components/CharacterName";
 import RankBadge from "../components/RankBadge";
 
 type Member = {
@@ -14,10 +14,10 @@ type Member = {
     passive: string | number | undefined;
 };
 
-export function RequiredSummary({members}: {members: Pick<Member,"name" | "role">[]}) {
+export function RequiredSummary({members}: {members: Pick<Member,"name" | "id" | "role">[]}) {
     return <div className="campaignSummary">
         <strong>Required Characters</strong>
-        {members.map(({name,role}) => <span key={name}>{name} <small className="campaignRole">{role}</small></span>)}
+        {members.map(({name,id,role}) => <span key={name}><CharacterPortrait name={name} id={id}/><small className="campaignRole">{role}</small></span>)}
     </div>;
 }
 

@@ -231,6 +231,12 @@ try
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes('Campaign Event') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
         assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
+        const summary = panel.querySelector('.campaignSummary');
+        const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
+        assert.deepEqual([...summary.querySelectorAll('img.portrait')].map(img=>img.alt),names);
+        for (const member of summary.querySelectorAll(':scope > span')) {
+            assert.equal(member.textContent.trim(),member.querySelector('.campaignRole').textContent.trim());
+        }
         assert.equal(panel.firstElementChild.querySelector('strong').textContent,'Required Characters');
         assert.equal(panel.querySelectorAll('.campaignSection .campaignRole').length,0);
         assert.doesNotMatch(panel.textContent,/steps? left/i);
