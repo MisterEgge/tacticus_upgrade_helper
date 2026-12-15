@@ -39,7 +39,7 @@ test("counter guide shows all roster units and qualifies similar-team results", 
     const knowledge = JSON.parse(readFileSync("config/guild_war_counters.json", "utf8")) as GuildWarCounterKnowledge;
     const view = render(createElement(GuildWarCounterGuide, { characters, knowledge }));
     fireEvent.click(view.getByRole("tab", { name: "By unit" }));
-    assert.equal(view.getByLabelText("Defending units").querySelectorAll("button").length, 112);
+    assert.equal(view.getByLabelText("Defending units").querySelectorAll("button").length, characters.length);
     fireEvent.click(view.getByRole("tab", { name: "Build counter plan" }));
     const fullTeam = within(view.getByRole("tabpanel", { name: "Build counter plan" }));
     for (const [index, id] of ["blackTerminator", "deathBlightlord", "worldKharn", "deathRotbone", "deathTyphus"].entries())

@@ -1,8 +1,13 @@
 {
   "source": "svehera/tacticusplanner",
-  "saved": 128,
+  "saved": 129,
   "missing": 0,
   "characters": {
+    "orksWeirdboy": {
+      "name": "Zapspitta",
+      "file": "/characters/orksWeirdboy.png",
+      "source": "https://raw.githubusercontent.com/svehera/tacticusplanner/a0a798010b4e36464504f7b74ff4d0824550e56a/src/assets/images/snowprint_assets/characters/ui_image_RoundPortrait_orkss_weirdboy_01.png"
+    },
     "ultraTigurius": {
       "name": "Tigurius",
       "file": "/characters/ultraTigurius.png",

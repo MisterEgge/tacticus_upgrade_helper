@@ -257,14 +257,25 @@ try
         assert.equal(panel.textContent.includes('Upgrade priorities'),name==='Indomitus Mirror');
     }
     const armageddon = progressPanel(campaignTabs,'Armageddon');
+    const zapRows = panel => [...panel.querySelectorAll('tbody tr')].filter(row=>row.textContent.includes('Zapspitta'));
+    assert.equal(zapRows(armageddon).length,2);
+    for (const row of zapRows(armageddon)) {
+        assert.equal(row.querySelector('.portrait').getAttribute('src'),'/characters/orksWeirdboy.png');
+        assert.match(row.textContent,/Not owned/);
+    }
     assert.match(armageddon.textContent, /Armageddon · Normal/);
     assert.match(armageddon.textContent, /Armageddon · Extremis/);
     assert.doesNotMatch(armageddon.textContent, /Tyranids · Normal|Upgrade priorities/);
     campaignTabs.window.close();
     const incompleteCampaign=report.campaignProgress[0];
+    report.roster.push({...report.roster[0],id:'orksWeirdboy',name:'Zapspitta',rank:9});
     report.campaignProgress[0]={...incompleteCampaign,highestCompletedBattle:40,highestUnlockedBattle:40};
     await writeFile(reportPath,JSON.stringify(report));
     const completedTabs=new JSDOM(await get('/campaigns'));
+    const ownedZap = zapRows(progressPanel(completedTabs,'Armageddon'));
+    assert.equal(ownedZap.length,2);
+    for (const row of ownedZap) assert.equal(row.cells[1].textContent,'Silver I');
+    report.roster.pop();
     const cleared = progressPanel(completedTabs,'Indomitus Mirror');
     assert.match(cleared.textContent,/40 of 40 missions cleared/);
     assert.doesNotMatch(cleared.textContent,/100% complete|Upgrade priorities/);
