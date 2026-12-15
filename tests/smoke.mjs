@@ -233,7 +233,8 @@ try
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes('Campaign Event') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
         assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
-        const summary = panel.querySelector('.campaignSummary');
+        assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tab.textContent);
+        const summary = panel.querySelector(':scope > .campaignSummary');
         const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
         const factions = new Set(names.map(name=>trioCatalog.characters.find(c=>c.name===name)?.faction));
         const faction = factions.size === 1 ? [...factions][0] : undefined;
