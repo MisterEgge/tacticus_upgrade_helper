@@ -14,26 +14,26 @@ type Member = {
     passive: string | number | undefined;
 };
 
+export function RequiredSummary({members}: {members: Pick<Member,"name" | "role">[]}) {
+    return <div className="campaignSummary">
+        <strong>Required Characters</strong>
+        {members.map(({name,role}) => <span key={name}>{name} <small className="campaignRole">{role}</small></span>)}
+    </div>;
+}
+
 export default function RequiredCharacters({members, event = false}: {members: Member[]; event?: boolean}) {
     const goal = event ? "Rank Cap" : "3★ Rank Goal";
     return <table className="campaignRoster">
-        <caption>Required Characters</caption>
         <thead><tr><th>Character</th><th>Current Rank</th><th>{goal}</th><th>Active / Passive</th></tr></thead>
-        <tbody>{members.map(({name,id,unit,role,rank,active,passive}) => {
+        <tbody>{members.map(({name,id,unit,rank,active,passive}) => {
             const gap = campaignRankGap(unit?.rank,rank);
             return <tr key={name}>
-                <td>
-                    <CharacterName name={name} id={id}/>
-                    <small className="campaignRole">{role}</small>
-                </td>
-                <td data-label="Current Rank">{unit ? <RankBadge rank={unit.rank}/> : id ? "Not owned" : "Unknown"}</td>
-                <td data-label={goal}>
-                    {rank ? <span className={gap === 0 ? "campaignGoal reached" : "campaignGoal"}>
-                        <RankBadge rank={rank}/>
-                        {gap === 0 && <span className="campaignCheck" role="img" aria-label="Goal reached">✓</span>}
-                    </span> : "Under review"}
-                    {!event && gap !== null && gap > 0 && <small>{gap} step{gap === 1 ? "" : "s"} left</small>}
-                </td>
+                <td><CharacterName name={name} id={id}/></td>
+                <td data-label="Current Rank">{unit ? <span className={gap === 0 ? "campaignCurrent reached" : "campaignCurrent"}>
+                    <RankBadge rank={unit.rank}/>
+                    {gap === 0 && <span className="campaignCheck" role="img" aria-label="Goal reached"/>}
+                </span> : id ? "Not owned" : "Unknown"}</td>
+                <td data-label={goal}>{rank ? <RankBadge rank={rank}/> : "Under review"}</td>
                 <td data-label="Active / Passive"><span className="abilityPair">
                     <AbilityIcon id={id} name={name} kind="active" level={unit?.abilities[0]?.level} target={active}/>
                     <AbilityIcon id={id} name={name} kind="passive" level={unit?.abilities[1]?.level} target={passive}/>
