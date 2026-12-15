@@ -24,7 +24,7 @@ export default async function Campaigns()
     const recommendations=plan.flatMap(campaign=>campaign.recommendations).sort((a,b)=>a.campaign.localeCompare(b.campaign)||b.recommendationPriority-a.recommendationPriority);
     const sections = plan.map(({name,campaign,progress,finalBattle,characters}) => {
             const progressLabel = <>{progress?.highestCompletedBattle ?? "Unknown"}<strong> of {finalBattle ?? "?"} missions cleared</strong></>;
-            return {name, finalBattle, content:<CampaignSection key={name} status={campaign.status} name={name} progressLabel={progressLabel} finalBattle={finalBattle}>
+            return {name, finalBattle, content:<CampaignSection defaultOpen key={name} status={campaign.status} name={name} progressLabel={progressLabel} finalBattle={finalBattle}>
                 <ThreeStarProgress campaign={name} finalBattle={finalBattle}/>
                 <div className="tableWrap"><table><thead><tr><th>Character</th><th>Rank</th><th>Elite target</th><th>Abilities</th><th>Role</th></tr></thead>
                     <tbody>{characters.map(({character,unit,target}) =>
@@ -44,8 +44,8 @@ export default async function Campaigns()
             </CampaignSection>};
 
         });
-    const eventSections = eventTracks.map(({name, required, finalBattle, rank, rarity, ability}) => ({
-        name, finalBattle,
+    const eventSections = eventTracks.map(({event, name, required, finalBattle, rank, rarity, ability}) => ({
+        event, name, finalBattle,
         content: <>
             <p>Final cap · {rarity} · {rank} · {ability}/{ability}</p>
             <div className="tableWrap"><table>

@@ -21,6 +21,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Campaign priorities
 
+- Within each status, show one campaign at a time using a scrollable tab row. Keep both event difficulties under the event name when they share a status. Give account priorities their own tab under In progress when available.
+
 - Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.
 - Keep gear reserved for explicitly assigned helpers until Elite three-star completion is confirmed in account data or entered in the Campaigns page. A final battle clear alone leaves the reservation in place. Faction eligibility gives players a pool of possible helpers.
 - Show Campaign Events after Elite campaigns in both status tabs. Save Normal and Extremis clears separately in this browser. Mission 30 completes a track regardless of stars or optional B missions. Show verified mandatory trios and final rarity caps as goals only. Keep events out of priority, farming and gear recommendations.
