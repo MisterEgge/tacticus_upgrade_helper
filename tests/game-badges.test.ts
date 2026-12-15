@@ -9,6 +9,34 @@ import RankBadge from "../app/components/RankBadge";
 import RarityBadge from "../app/components/RarityBadge";
 import {RANK_NAMES} from "../src/domain/ranks";
 import RankSelect from "../app/components/RankSelect";
+import AbilityIcon from "../app/components/AbilityIcon";
+import manifest from "../public/abilities/manifest.json";
+import {campaignEvents} from "../src/domain/campaignEvents";
+
+test("every catalog character and required event character has both ability icons", () => {
+ const catalog = JSON.parse(readFileSync("data/character_catalog.json","utf8"));
+ const pairs = new Map(Object.entries(manifest.characters));
+ for (const {id,name} of catalog.characters) assert.equal(pairs.get(id)?.name,name,id);
+ const names = new Set([...pairs.values()].map(pair => pair.name));
+ for (const name of Object.values(campaignEvents).flat()) assert.ok(names.has(name),name);
+ for (const [id,pair] of pairs) {
+  assert.notEqual(pair.active,pair.passive,id);
+  for (const kind of ["active","passive"] as const) {
+   const path = "/abilities/"+pair[kind]+".png";
+   assert.equal(readFileSync("public"+path).toString("ascii",1,4),"PNG",path);
+   const icon = renderToStaticMarkup(createElement(AbilityIcon,{id,kind,level:26,target:26}));
+   assert.ok(icon.includes('src="'+path+'"'),id);
+   assert.match(icon,/>26\/26</);
+  }
+ }
+});
+
+test("unknown artwork preserves the ability kind, current level and goal", () => {
+ const icon = renderToStaticMarkup(createElement(AbilityIcon,{id:"synthetic",kind:"passive",level:30,target:26}));
+ assert.match(icon,/aria-label="Passive · 30\/26"/);
+ assert.match(icon,/>P</);
+ assert.doesNotMatch(icon,/<img/);
+});
 
 test("every supported rank uses its exact pinned artwork and retains its accessible name",()=>{
  for(const [index,name] of RANK_NAMES.entries()){

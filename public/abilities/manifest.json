@@ -1,0 +1,680 @@
+{
+  "source": "https://raw.githubusercontent.com/svehera/tacticusplanner/a0a798010b4e36464504f7b74ff4d0824550e56a/src/assets/images/snowprint_assets/abilities/",
+  "characters": {
+    "ultraTigurius": {
+      "name": "Tigurius",
+      "active": "StormOfWrath",
+      "passive": "PsychicFortress"
+    },
+    "ultraEliminatorSgt": {
+      "name": "Certus",
+      "active": "MortisRound",
+      "passive": "CamoCloak"
+    },
+    "ultraInceptorSgt": {
+      "name": "Bellator",
+      "active": "DeathFromAbove",
+      "passive": "ShockAssault"
+    },
+    "ultraApothecary": {
+      "name": "Incisus",
+      "active": "CombatRestoratives",
+      "passive": "Narthecium"
+    },
+    "ultraCalgar": {
+      "name": "Calgar",
+      "active": "GauntletsOfUltramar",
+      "passive": "RitesOfBattle"
+    },
+    "ultraTitus": {
+      "name": "Titus",
+      "active": "TacticalPrecision",
+      "passive": "FuelledByFury"
+    },
+    "adeptRetributor": {
+      "name": "Vindicta",
+      "active": "ArmoriumCherub",
+      "passive": "FireOfAbsolution"
+    },
+    "adeptHospitaller": {
+      "name": "Isabella",
+      "active": "RitesOfRestoration",
+      "passive": "MedicusMinistorum"
+    },
+    "adeptMorvenn": {
+      "name": "Morvenn Vahl",
+      "active": "SanctorumMissile",
+      "passive": "RighteousRepugnance"
+    },
+    "adeptCanoness": {
+      "name": "Roswitha",
+      "active": "BrazierOfHolyFire",
+      "passive": "CondemnorStake"
+    },
+    "adeptCelestine": {
+      "name": "Celestine",
+      "active": "SkyStrike",
+      "passive": "GeminaeSuperia"
+    },
+    "necroWarden": {
+      "name": "Makhotep",
+      "active": "AdaptiveStrategy",
+      "passive": "RelentlessMarch"
+    },
+    "necroDestroyer": {
+      "name": "Imospekh",
+      "active": "MultiThreatEliminator",
+      "passive": "InescapableDeath"
+    },
+    "necroSpyder": {
+      "name": "Aleph-Null",
+      "active": "ScarabHive",
+      "passive": "FabricatorClawArray"
+    },
+    "necroPlasmancer": {
+      "name": "Thutmose",
+      "active": "HarbingerOfDestruction",
+      "passive": "LivingLightning"
+    },
+    "necroOverlord": {
+      "name": "Anuphet",
+      "active": "ResurrectionOrb",
+      "passive": "MyWillBeDoneOverlord"
+    },
+    "necroChronomancer": {
+      "name": "Thothmek",
+      "active": "Chronometron",
+      "passive": "TimesplinterMantle"
+    },
+    "astraPrimarisPsy": {
+      "name": "Sibyll",
+      "active": "PsychicMaelstrom",
+      "passive": "Nightshroud"
+    },
+    "astraYarrick": {
+      "name": "Yarrick",
+      "active": "SendInTheNextWave",
+      "passive": "SummaryExecution"
+    },
+    "astraBullgryn": {
+      "name": "Kut",
+      "active": "FragBomb",
+      "passive": "AvalancheOfMuscle"
+    },
+    "astraOrdnance": {
+      "name": "Thaddeus",
+      "active": "BasiliskBarrage",
+      "passive": "SpotterReworked"
+    },
+    "astraCreed": {
+      "name": "Creed",
+      "active": "SupremeCommander",
+      "passive": "SwornProtector"
+    },
+    "astraDreir": {
+      "name": "Dreir",
+      "active": "LeadingTheCharge",
+      "passive": "ToughToKill"
+    },
+    "blackTerminator": {
+      "name": "Angrax",
+      "active": "BringerOfDespair",
+      "passive": "HatefulAssault"
+    },
+    "blackObliterator": {
+      "name": "Volk",
+      "active": "FrenziedFiring",
+      "passive": "FleshmetalGuns"
+    },
+    "blackPossession": {
+      "name": "Archimatos",
+      "active": "Incursion",
+      "passive": "Possession"
+    },
+    "blackHaarken": {
+      "name": "Haarken",
+      "active": "HeraldOfTheApocalypse",
+      "passive": "HeadClaimer"
+    },
+    "blackAbaddon": {
+      "name": "Abaddon",
+      "active": "Drachnyen",
+      "passive": "FirstAmongTraitors"
+    },
+    "deathTyphus": {
+      "name": "Typhus",
+      "active": "PlagueWind",
+      "passive": "DestroyerHive"
+    },
+    "deathBlightlord": {
+      "name": "Maladus",
+      "active": "FlailSwing",
+      "passive": "HazeOfCorruption"
+    },
+    "deathRotbone": {
+      "name": "Nauseous",
+      "active": "RevitalizingMalignancy",
+      "passive": "TaintedNarthecium"
+    },
+    "deathPutrifier": {
+      "name": "Pestillian",
+      "active": "FoulInfusion",
+      "passive": "ExplosiveMaladies"
+    },
+    "deathBlightbringer": {
+      "name": "Corrodius",
+      "active": "Poxwalkers",
+      "passive": "CursedPlagueBell"
+    },
+    "orksRuntherd": {
+      "name": "Snotflogga",
+      "active": "GetEmRuntz",
+      "passive": "SquigHound"
+    },
+    "orksBigMek": {
+      "name": "Gibbascrapz",
+      "active": "GrotTank",
+      "passive": "KustomForceFieldReworked"
+    },
+    "orksKillaKan": {
+      "name": "Snappawrecka",
+      "active": "DakkaDakkaDakka",
+      "passive": "PowerTrip"
+    },
+    "orksNob": {
+      "name": "Tanksmasha",
+      "active": "UnstoppableMomentumReworked",
+      "passive": "SmashaEad"
+    },
+    "orksWarboss": {
+      "name": "Gulgortz",
+      "active": "Waaagh",
+      "passive": "LightImUp"
+    },
+    "orksWeirdboy": {
+      "name": "Zapspitta",
+      "active": "PowerVomit",
+      "passive": "WaaaghEnergy"
+    },
+    "templSwordBrother": {
+      "name": "Godswyl",
+      "active": "ThunderousAssault",
+      "passive": "ChampionOfTheFeast"
+    },
+    "templAggressor": {
+      "name": "Burchard",
+      "active": "FragstormGrenadeLauncher",
+      "passive": "Boltstorm"
+    },
+    "templAncient": {
+      "name": "Thoread",
+      "active": "UnbreakableDuty",
+      "passive": "AstartesBanner"
+    },
+    "templChampion": {
+      "name": "Jaeger",
+      "active": "HolyDuel",
+      "passive": "MartialSuperiority"
+    },
+    "templHelbrecht": {
+      "name": "Helbrecht",
+      "active": "CrusadeOfWrath",
+      "passive": "DestroyTheWitch"
+    },
+    "templGrimaldus": {
+      "name": "Grimaldus",
+      "active": "PsalmOfRemorselessPersecution",
+      "passive": "LitaniesOfTheDevout"
+    },
+    "eldarRanger": {
+      "name": "Calandis",
+      "active": "FireAndReposition",
+      "passive": "WireweaveNet"
+    },
+    "eldarAutarch": {
+      "name": "Aethana",
+      "active": "Loki_SwoopingHawk",
+      "passive": "PathOfCommand"
+    },
+    "eldarFarseer": {
+      "name": "Eldryon",
+      "active": "Executioner",
+      "passive": "Doom"
+    },
+    "eldarMauganRa": {
+      "name": "Maugan Ra",
+      "active": "HarvesterOfSouls",
+      "passive": "InescapableAccuracy"
+    },
+    "eldarJainZar": {
+      "name": "Jain Zar",
+      "active": "SilentDeath",
+      "passive": "TerrorsLament"
+    },
+    "eldarLhykhis": {
+      "name": "Lhykhis",
+      "active": "EmpyricAmbush",
+      "passive": "WhisperingWeb"
+    },
+    "tauMarksman": {
+      "name": "Sho'syl",
+      "active": "SeekerMissileFrequencyLock",
+      "passive": "MV71SniperDroneSquad"
+    },
+    "tauCrisis": {
+      "name": "Re'vas",
+      "active": "EarlyWarningOverride",
+      "passive": "CyclicIonBlaster"
+    },
+    "tauDarkstrider": {
+      "name": "Darkstrider",
+      "active": "FightingRetreat",
+      "passive": "StructuralAnalyser"
+    },
+    "tauAunShi": {
+      "name": "Aun'Shi",
+      "active": "InspiredToGreatness",
+      "passive": "SereneUnifier"
+    },
+    "tauShadowsun": {
+      "name": "Shadowsun",
+      "active": "ExemplarOfTheKauyon",
+      "passive": "DefenderOfTheGreaterGood"
+    },
+    "tauFarsight": {
+      "name": "Farsight",
+      "active": "ExemplarOfTheMontka",
+      "passive": "WayOfTheShortBlade"
+    },
+    "spaceWulfen": {
+      "name": "Ulf",
+      "active": "GreatFrostAxe",
+      "passive": "SavageKiller"
+    },
+    "spaceHound": {
+      "name": "Tjark",
+      "active": "GrapnelLauncher",
+      "passive": "HuntersBeyondDeath"
+    },
+    "spaceRockfist": {
+      "name": "Arjac",
+      "active": "Foehammer",
+      "passive": "AnvilShield"
+    },
+    "spaceStormcaller": {
+      "name": "Njal",
+      "active": "Stormcaller",
+      "passive": "LordOfTempests"
+    },
+    "spaceBlackmane": {
+      "name": "Ragnar",
+      "active": "WarHowl",
+      "passive": "SagaOfTheWarriorBorn"
+    },
+    "spaceWolfPriest": {
+      "name": "Baldr",
+      "active": "RitesOfMorkai",
+      "passive": "HealingBalms"
+    },
+    "thousTzaangor": {
+      "name": "Yazaghor",
+      "active": "SorcerousFacade",
+      "passive": "RealityUnbound"
+    },
+    "thousTerminator": {
+      "name": "Toth",
+      "active": "HellfyreMissileRack",
+      "passive": "TimeFlux"
+    },
+    "thousInfernalMaster": {
+      "name": "Abraxas",
+      "active": "MasterOfTheTutelaries",
+      "passive": "InfernalPacts"
+    },
+    "thousSorcerer": {
+      "name": "Thaumachus",
+      "active": "AttemptedPossession",
+      "passive": "ArcaneShield"
+    },
+    "thousAhriman": {
+      "name": "Ahriman",
+      "active": "Doombolt",
+      "passive": "PsychicStalk"
+    },
+    "thousSekhetar": {
+      "name": "Sekhetar Robot",
+      "active": "HeavyWarpFlamer",
+      "passive": "PropheticSentinel"
+    },
+    "darkaHellblaster": {
+      "name": "Sarquael",
+      "active": "Supercharge",
+      "passive": "GrimRetribution"
+    },
+    "darkaTerminator": {
+      "name": "Baraqiel",
+      "active": "PlasmaCannon",
+      "passive": "Deathwing"
+    },
+    "darkaCompanion": {
+      "name": "Forcas",
+      "active": "CalibaniteGreatsword",
+      "passive": "EnmityForTheUnworthy"
+    },
+    "darkaAsmodai": {
+      "name": "Asmodai",
+      "active": "ExemplarOfHate",
+      "passive": "FearedInterrogator"
+    },
+    "darkaAzrael": {
+      "name": "Azrael",
+      "active": "DarkTalonStrike",
+      "passive": "MasterfulTactician"
+    },
+    "darkaSternguard": {
+      "name": "Ramus",
+      "active": "SternguardFocus",
+      "passive": "SpecialIssueCombiMelta"
+    },
+    "tyranNeurothrope": {
+      "name": "Neurothrope",
+      "active": "SpiritLeech",
+      "passive": "Neuroparasite"
+    },
+    "tyranTyrantGuard": {
+      "name": "Tyrant Guard",
+      "active": "CrushingClaws",
+      "passive": "GuardianOrganism"
+    },
+    "tyranWingedPrime": {
+      "name": "Winged Prime",
+      "active": "AlphaWarrior",
+      "passive": "SynapticLinchpin"
+    },
+    "tyranDeathleaper": {
+      "name": "Deathleaper",
+      "active": "FearOfTheUnseen",
+      "passive": "FeederTendrils"
+    },
+    "tyranParasite": {
+      "name": "Parasite of Mortrex",
+      "active": "ItItches",
+      "passive": "BarbedOvipositor"
+    },
+    "admecDominus": {
+      "name": "Vitruvius",
+      "active": "RadBombardment",
+      "passive": "MasterAnnihilator"
+    },
+    "admecManipulus": {
+      "name": "Actus",
+      "active": "DefendTheDivineWork",
+      "passive": "GalvanicField"
+    },
+    "admecMarshall": {
+      "name": "Tan Gi'da",
+      "active": "DoctrinaImperatives",
+      "passive": "ControlEdict"
+    },
+    "admecRuststalker": {
+      "name": "Exitor-Rho",
+      "active": "CordClaw",
+      "passive": "OptimizedGait"
+    },
+    "admecDestroyer": {
+      "name": "Sy-gex",
+      "active": "SentinelDirectives",
+      "passive": "HeavyGravCannon"
+    },
+    "worldTerminator": {
+      "name": "Wrask",
+      "active": "BloodyFury",
+      "passive": "WrathfulDevotion"
+    },
+    "worldJakhal": {
+      "name": "Macer",
+      "active": "JakhalStimms",
+      "passive": "Skullsmasher"
+    },
+    "worldEightbound": {
+      "name": "Azkor",
+      "active": "OverwhelmingWrath",
+      "passive": "BeaconOfRage"
+    },
+    "worldExecutions": {
+      "name": "Tarvakh",
+      "active": "MurderousSwing",
+      "passive": "TrophyTaker"
+    },
+    "worldKharn": {
+      "name": "Kharn",
+      "active": "KillMaimBurn",
+      "passive": "TheBetrayer"
+    },
+    "bloodIntercessor": {
+      "name": "Mataneo",
+      "active": "HammerOfWrath",
+      "passive": "AggressiveOnslaught"
+    },
+    "bloodDeathCompany": {
+      "name": "Lucien",
+      "active": "BlackRage",
+      "passive": "VisionsOfHeresy"
+    },
+    "bloodSanguinary": {
+      "name": "Nicodemus",
+      "active": "BloodChalice",
+      "passive": "SanguinaryPriest"
+    },
+    "bloodMephiston": {
+      "name": "Mephiston",
+      "active": "TheQuickening",
+      "passive": "FuryOfTheAncients"
+    },
+    "bloodDante": {
+      "name": "Dante",
+      "active": "LightOfSanguinius",
+      "passive": "LordOfTheHost"
+    },
+    "bloodTerminator": {
+      "name": "Cezare",
+      "active": "SavageEchoes",
+      "passive": "RedRampage"
+    },
+    "genesBiophagus": {
+      "name": "Hollan",
+      "active": "AberrantHypermorph",
+      "passive": "TwistedScience"
+    },
+    "genesMagus": {
+      "name": "Xybia",
+      "active": "MindControl",
+      "passive": "SpiritualLeader"
+    },
+    "genesPrimus": {
+      "name": "Isaak",
+      "active": "CultDemagogue",
+      "passive": "DecoysAndMisdirection"
+    },
+    "genesKelermorph": {
+      "name": "Judh",
+      "active": "HeroicFusillade",
+      "passive": "HypersensoryAbilities"
+    },
+    "genesPatriarch": {
+      "name": "The Patermine",
+      "active": "MightFromBelow",
+      "passive": "CosmicHorror"
+    },
+    "custoVexilusPraetor": {
+      "name": "Aesoth",
+      "active": "VexillaMagnifica",
+      "passive": "StandVigil"
+    },
+    "custoAtlacoya": {
+      "name": "Atlacoya",
+      "active": "TalonsOfTheEmperor",
+      "passive": "DaughterOfTheAbyss"
+    },
+    "custoKyrus": {
+      "name": "Tyrith",
+      "active": "VigilanceEternal",
+      "passive": "UnwaveringSentinel"
+    },
+    "custoBladeChampion": {
+      "name": "Kariyan",
+      "active": "MartialInspiration",
+      "passive": "LegacyOfCombat"
+    },
+    "custoTrajann": {
+      "name": "Trajann",
+      "active": "MomentShackle",
+      "passive": "LegendaryCommander"
+    },
+    "emperNoiseMarine": {
+      "name": "Shiron",
+      "active": "ExcruciatingFrequencies",
+      "passive": "TerrifyingCrescendo"
+    },
+    "emperFlawlessBlade": {
+      "name": "Hascule",
+      "active": "DaemonicPatrons",
+      "passive": "EcstaticSlaughter"
+    },
+    "emperKakophonist": {
+      "name": "Adamatar",
+      "active": "DoomSiren",
+      "passive": "ObsessiveAnnunciation"
+    },
+    "emperExultant": {
+      "name": "Laviscus",
+      "active": "EuphoricStrikes",
+      "passive": "RefusalToBeOutdone"
+    },
+    "emperLucius": {
+      "name": "Lucius",
+      "active": "LashOfTorment",
+      "passive": "ArmourOfShriekingSouls"
+    },
+    "votanBeserk": {
+      "name": "Havyr",
+      "active": "AugmentedAssault",
+      "passive": "FuryFromTheDelve"
+    },
+    "votanIronmaster": {
+      "name": "Vynn",
+      "active": "GravitonRifle",
+      "passive": "EcogSupport"
+    },
+    "votanMemnyr": {
+      "name": "Ammuk",
+      "active": "IronkinSteeljack",
+      "passive": "PredictiveGuidance"
+    },
+    "votanChampion": {
+      "name": "Kimm",
+      "active": "MassDriverAccelerator",
+      "passive": "ModifiedExoarmour"
+    },
+    "votanUthar": {
+      "name": "Uthar",
+      "active": "AncestralFortune",
+      "passive": "GrimEfficiency"
+    },
+    "astarCyrus": {
+      "name": "Cyrus",
+      "active": "StrikeFromTheShadows",
+      "passive": "HaywireMine"
+    },
+    "astarLysander": {
+      "name": "Lysander",
+      "active": "TitanhammerSquad",
+      "passive": "IconOfObstinacy"
+    },
+    "astarEradicator": {
+      "name": "Nubari",
+      "active": "TotalObliteration",
+      "passive": "CrucibleOfBattle"
+    },
+    "astarTerminator": {
+      "name": "Obael",
+      "active": "DeathwatchTactics",
+      "passive": "FeastOfTheUltimateWarrior"
+    },
+    "astarLibrarian": {
+      "name": "Reszan",
+      "active": "EnvelopingDarkness",
+      "passive": "Shrouding"
+    },
+    "lostaFearmonger": {
+      "name": "Daras",
+      "active": "ProclivityForMurder",
+      "passive": "TerrorchemPoison"
+    },
+    "lostaBile": {
+      "name": "Fabius Bile",
+      "active": "PrimeTestSubject",
+      "passive": "DiabolicRegeneration"
+    },
+    "ultraDreadnought": {
+      "name": "Galatian",
+      "active": "DutyEternal",
+      "passive": "MacroPlasmaIncinerator"
+    },
+    "adeptExorcist": {
+      "name": "Exorcist",
+      "active": "ThriceBlessedConflagration",
+      "passive": "DevastatingRefrain"
+    },
+    "necroReanimator": {
+      "name": "Reanimator",
+      "active": "ReanimationBeam",
+      "passive": "NanoscarabRepairProtocols"
+    },
+    "astraOrdnanceBattery": {
+      "name": "Malleus Rocket Launcher",
+      "active": "MalleusRocketLauncher",
+      "passive": "ForwardSpotter"
+    },
+    "blackForgefiend": {
+      "name": "Forgefiend",
+      "active": "HadesAutocannons",
+      "passive": "DaemonicOrdnance"
+    },
+    "deathCrawler": {
+      "name": "Plagueburst Crawler",
+      "active": "EntropyCannons",
+      "passive": "PlagueburstMortar"
+    },
+    "orksRukkatrukk": {
+      "name": "Rukkatrukk",
+      "active": "SquigLaunchas",
+      "passive": "SquigMine"
+    },
+    "tauBroadside": {
+      "name": "Tson'ji",
+      "active": "HeavyRailRifle",
+      "passive": "TwinSmartMissileSystem"
+    },
+    "thousDaemonPrince": {
+      "name": "Z'Kar",
+      "active": "AetherStride",
+      "passive": "InfernalCannon"
+    },
+    "darkaStormSpeeder": {
+      "name": "Storm Speeder",
+      "active": "DeathOnTheWind",
+      "passive": "Hailstrike"
+    },
+    "tyranBiovore": {
+      "name": "Biovore",
+      "active": "BioMinefield",
+      "passive": "SporeMineLauncher"
+    },
+    "custoDreadnought": {
+      "name": "Boudicari",
+      "active": "WrathfulAdvance",
+      "passive": "RelentlessPersecution"
+    }
+  }
+}

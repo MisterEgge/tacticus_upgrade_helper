@@ -1,3 +1,4 @@
+import AbilityIcon from "../components/AbilityIcon";
 import RankBadge from "../components/RankBadge";
 import ProgressionBadge from "../components/ProgressionBadge";
 import RarityBadge from "../components/RarityBadge";
@@ -8,6 +9,7 @@ import {warGearStatus,type WarGearCap} from "../../src/domain/warGear";
 import {progressionLabel} from "../../src/domain/characterProgression";
 
 type WarUnit = {
+    id?:string | undefined;
     rank:number|null;
     rarity?:string|undefined;
     progressionIndex?:number|undefined;
@@ -16,18 +18,12 @@ type WarUnit = {
     items:Array<{slotId:string;id:string;rarity?:string;level:number;name?:string}>;
 };
 
-function AbilityLevel({kind,level,cap,tier}:{kind:"active"|"passive";level:number|null;cap:number|null;tier:WarGearCap})
+function AbilityLevel({id,kind,level,cap,tier}:{id:string|undefined;kind:"active"|"passive";level:number|null;cap:number|null;tier:WarGearCap})
 {
     const maxed=cap!==null&&level!==null&&level>=cap;
 
-    return <span className={`warAbilityLevel ${kind}${maxed?" maxed":" needs-upgrade"}`} role="img" aria-label={`${kind} ability level ${level??"unknown"} of ${tier} lineup cap ${cap??"unknown"}${maxed?", cap met":""}`} title={`${kind} ability`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">{kind==="active"
-            ? <path d="M14.4 2.5 6 13h5l-1 8.5L18 11h-5l1.4-8.5Z"/>
-            : <><path d="M12 2.5 20 7v7l-8 7.5L4 14V7l8-4.5Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></>
-        }</svg>
-        <strong>{level??"?"}<small>/{cap??"?"}</small></strong>
-        {maxed?<span className="warAbilityMaxed" aria-hidden="true">✓</span>:null}
-    </span>;
+    return <AbilityIcon id={id} kind={kind} level={level} target={cap}
+        label={`${kind} ability level ${level??"unknown"} of ${tier} lineup cap ${cap??"unknown"}${maxed?", cap met":""}`}/>;
 }
 
 export default function WarUnitReadiness({unit,tier="gold"}:{unit:WarUnit;tier?:WarGearCap})
@@ -54,8 +50,8 @@ export default function WarUnitReadiness({unit,tier="gold"}:{unit:WarUnit;tier?:
                 : <span className="warProgressionUnknown">{unit.rarity??"Unknown"}</span>}
         </div>
         <div className="warAbilityLevels">
-            <AbilityLevel kind="active" level={unit.activeLevel===null||abilityCap===null?unit.activeLevel:Math.min(unit.activeLevel,abilityCap)} cap={abilityCap} tier={tier}/>
-            <AbilityLevel kind="passive" level={unit.passiveLevel===null||abilityCap===null?unit.passiveLevel:Math.min(unit.passiveLevel,abilityCap)} cap={abilityCap} tier={tier}/>
+            <AbilityLevel id={unit.id} kind="active" level={unit.activeLevel===null||abilityCap===null?unit.activeLevel:Math.min(unit.activeLevel,abilityCap)} cap={abilityCap} tier={tier}/>
+            <AbilityLevel id={unit.id} kind="passive" level={unit.passiveLevel===null||abilityCap===null?unit.passiveLevel:Math.min(unit.passiveLevel,abilityCap)} cap={abilityCap} tier={tier}/>
         </div>
         <div className="warUnitGear" aria-label="Equipped gear">
             {equipped.map((item,index)=>{

@@ -13,7 +13,8 @@ import type { RaidTeam } from "../../src/domain/raidMeta";
 import { raidCandidates, suggestedRaidLineup } from "../../src/domain/raidLineup";
 import { RAID_MACHINES, raidMachinePlan, raidMythicNames, recommendedRaidMachine, suggestedRaidMachine } from "../../src/domain/raidMachine";
 import { raidAbilityStep } from "../../src/domain/raidAbilityStep";
-import { abilityTargetMet, formatAbilityTarget } from "../../src/domain/targetDisplay";
+import {abilityTargetMet} from "../../src/domain/targetDisplay";
+import AbilityIcon from "../components/AbilityIcon";
 import { selectedRaidNames, type RaidSelection } from "../../src/domain/raidSelection";
 import type { RosterUnit } from "../lib/report";
 import LaviscusRoadmap from "./LaviscusRoadmap";
@@ -124,7 +125,7 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
                     {RAID_MACHINES.filter(option => !team.excludedMachines?.includes(option.name)).map(option => <option key={option.id} value={option.name} disabled={!machineNames.has(option.name)}>{option.name}{option.name === automaticMachine ? " · recommended" : ""}{machineNames.has(option.name) ? "" : " · not owned"}</option>)}
                 </select></label>
             </div>
-            <p className="raidTeamMachineNote">{machineUnit?<small>Primary {machineUnit.abilities[0]?.level ?? "unknown"} · Secondary {machineUnit.abilities[1]?.level ?? "unknown"}</small>:null}{machine?<><strong>{machine}</strong> · </>:null}{raidMachinePlan(machine,boss)}</p>
+            <p className="raidTeamMachineNote">{machineUnit?<span className="abilityPair"><AbilityIcon id={machineUnit.id} kind="active" level={machineUnit.abilities[0]?.level}/><AbilityIcon id={machineUnit.id} kind="passive" level={machineUnit.abilities[1]?.level}/></span>:null}{machine?<><strong>{machine}</strong> · </>:null}{raidMachinePlan(machine,boss)}</p>
             {preferredMachine==="Plagueburst Crawler"&&automaticMachine!==preferredMachine&&machineNames.has(preferredMachine)?<p className="sub">The source suggests Plagueburst Crawler. Its damage support needs a Mythic Crawler and Mythic attackers.</p>:null}
             <div className="raidSave">
                 <button type="button" onClick={() => { setLineup(suggested); setAutoFlex(true); setAutoMachine(true); }} disabled={autoFlex && autoMachine && JSON.stringify(lineup) === JSON.stringify(suggested)}>Use recommended owned team</button>
@@ -148,8 +149,8 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
             <div className="tableWrap"><table aria-label="Raid ability targets"><thead><tr><th>Character</th><th>Rank / level</th><th>Ability steps and targets</th></tr></thead><tbody>{members.map(member => <tr key={member.name}>
                 <td><Link className="characterLink" href={`/characters/${member.id}`}><CharacterName name={member.name} id={member.id} icon={member.icon}/></Link><small>{team.core.includes(member.name) ? "Core" : team.flex.includes(member.name) ? "Flex" : "Substitute"}</small></td>
                 <td>{member.rank === null ? "—" : <RankBadge rank={member.rank}/>}<small>Level {member.xpLevel ?? "—"}</small></td>
-                <td><strong>Active {formatAbilityTarget(member.activeLevel, member.activeTarget)}</strong><small>{abilityTargetMet(member.activeLevel, member.activeTarget) ? null : raidAbilityStep(member.activeLevel, member.activeTarget, member.xpLevel, member.rarity)}</small>
-                    <strong>Passive {formatAbilityTarget(member.passiveLevel, member.passiveTarget)}</strong><small>{abilityTargetMet(member.passiveLevel, member.passiveTarget) ? null : raidAbilityStep(member.passiveLevel, member.passiveTarget, member.xpLevel, member.rarity)}</small>
+                <td><strong>Active <AbilityIcon id={member.id} kind="active" level={member.activeLevel} target={member.activeTarget}/></strong><small>{abilityTargetMet(member.activeLevel, member.activeTarget) ? null : raidAbilityStep(member.activeLevel, member.activeTarget, member.xpLevel, member.rarity)}</small>
+                    <strong>Passive <AbilityIcon id={member.id} kind="passive" level={member.passiveLevel} target={member.passiveTarget}/></strong><small>{abilityTargetMet(member.passiveLevel, member.passiveTarget) ? null : raidAbilityStep(member.passiveLevel, member.passiveTarget, member.xpLevel, member.rarity)}</small>
                     <ReferenceDetails label="Ability target basis"><p>Active: {member.activeBasis}</p><p>Passive: {member.passiveBasis}</p></ReferenceDetails></td>
             </tr>)}</tbody></table></div>
         </CollapsibleSection>

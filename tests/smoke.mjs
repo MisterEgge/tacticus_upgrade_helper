@@ -240,6 +240,11 @@ try
         const panel = progressPanel(campaignTabs,name);
         const base = panel.querySelector('.campaignSection');
         assert.match(base.textContent,/3★ rank goal/);
+        for (const section of panel.querySelectorAll('.campaignSection')) {
+            assert.equal(section.querySelectorAll('.abilityIcon.active img').length,3);
+            assert.equal(section.querySelectorAll('.abilityIcon.passive img').length,3);
+            assert.doesNotMatch(section.textContent,/Target met/);
+        }
         assert.equal(base.querySelectorAll('tbody select').length,0);
         for (const row of base.querySelectorAll('tbody tr')) {
             const character = row.querySelector('.characterCell strong').textContent;
@@ -547,7 +552,7 @@ try
     const gatedAbility=await get('/characters/'+bellator.id);
     assert.match(gatedAbility,/Ability upgrades/);
     assert.match(gatedAbility,/Level character to 42/);
-    assert.match(gatedAbility,/Target met/);
+    assert.match(gatedAbility,/35\/35/);
     assert.match(gatedAbility,/Badges to reach targets/);
     abilityUnit.xpLevel=44;
     await writeFile(reportPath,JSON.stringify(report));

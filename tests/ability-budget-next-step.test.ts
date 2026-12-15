@@ -7,5 +7,5 @@ test("next step names the next character level when XP blocks abilities",()=>ass
 test("next step identifies rarity gating and missing data",()=>{
  assert.equal(abilityBudgetNextStep({...row,activeLevel:35,activeTarget:44,passiveLevel:44,passiveTarget:44,xpLevel:41,rarity:"Epic"}),"Ascend to Legendary");
  assert.equal(abilityBudgetNextStep({...row,activeLevel:null}),"Sync ability levels");
- assert.equal(abilityBudgetNextStep({...row,passiveLevel:20}),"Target met");
+ assert.equal(abilityBudgetNextStep({...row,passiveLevel:20}),"No upgrade needed");
 });

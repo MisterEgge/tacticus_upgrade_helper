@@ -3,7 +3,7 @@ export function abilityBudgetNextStep(row:{activeLevel:number|null;passiveLevel:
 {
  if(row.activeLevel===null||row.passiveLevel===null)return "Sync ability levels";
  const remaining=[{name:"Active",current:row.activeLevel,target:row.activeTarget},{name:"Passive",current:row.passiveLevel,target:row.passiveTarget}].filter(ability=>ability.current<ability.target);
- if(!remaining.length)return "Target met";
+ if(!remaining.length)return "No upgrade needed";
  const cap=abilityLevelCap(row.rarity);if(!cap)return "Rarity needs review";
  const reachable=Math.min(row.xpLevel,cap);
  const steps=remaining.filter(ability=>ability.current<Math.min(reachable,ability.target)).map(ability=>`${ability.name} to ${Math.min(reachable,ability.target)}`);

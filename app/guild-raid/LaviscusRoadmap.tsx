@@ -1,3 +1,4 @@
+import AbilityIcon from "../components/AbilityIcon";
 import RankText from "../components/RankText";
 import RaidRarityPlan from "./RaidRarityPlan";
 import type {OrbInventory} from "../../src/domain/orbPlanner";
@@ -10,21 +11,24 @@ import { selectedRaidRoadmap, type RaidUpgradeMember } from "../../src/domain/ra
 import { raidAbilityStep } from "../../src/domain/raidAbilityStep";
 import type { RosterUnit } from "../lib/report";
 
-function targetDetails(target: RoadmapTarget, unit: RosterUnit | undefined): string[]
+function TargetDetails({target,unit}: {target: RoadmapTarget; unit: RosterUnit | undefined})
 {
-    if (!unit) return ["Not owned · cannot build this checkpoint yet"];
+    if (!unit) return <span>Not owned · cannot build this checkpoint yet</span>;
     const lines: string[] = [];
     if (target.rank !== undefined) lines.push(unit.rank >= target.rank ? `${rankName(target.rank)} target met` : `${rankName(unit.rank)} → ${rankName(target.rank)}`);
     if (target.rarity) lines.push(unit.rarity === target.rarity ? `${target.rarity} target met` : `${unit.rarity} → ${target.rarity}`);
     const abilities = [["active", 0, target.name === "Biovore" ? "Primary" : "Active"], ["passive", 1, target.name === "Biovore" ? "Secondary" : "Passive"]] as const;
-    for (const [key, index, label] of ["Kariyan", "Gulgortz", "Kharn"].includes(target.name) ? [...abilities].reverse() : abilities)
-    {
+    const ordered = ["Kariyan", "Gulgortz", "Kharn"].includes(target.name) ? [...abilities].reverse() : abilities;
+    return <span><RankText text={lines.join(" · ")}/>{ordered.map(([key,index,label]) => {
         const goal = target[key];
-        if (goal === undefined) continue;
-        const current = unit.abilities[index]?.level ?? 0;
-        lines.push(current >= goal ? `${label} ${goal} target met` : `${label} ${current} → ${goal}${target.name === "Biovore" ? "" : ` · ${raidAbilityStep(current, String(goal), unit.xpLevel, unit.rarity)}`}`);
-    }
-    return lines;
+        if (goal === undefined) return null;
+        const current = unit.abilities[index]?.level;
+        return <span className="roadmapAbility" key={key}>
+            <AbilityIcon id={unit.id} name={unit.name} kind={key} level={current} target={goal}/>
+            {current != null && current < goal && target.name !== "Biovore" &&
+                <small>{label} · {raidAbilityStep(current, String(goal), unit.xpLevel, unit.rarity)}</small>}
+        </span>;
+    })}</span>;
 }
 
 export default function LaviscusRoadmap({ roster, members, machine, orbInventory }: { roster: RosterUnit[]; members: RaidUpgradeMember[]; machine?: string | undefined;orbInventory?:OrbInventory|null|undefined })
@@ -41,7 +45,7 @@ export default function LaviscusRoadmap({ roster, members, machine, orbInventory
         <div className="roadmapNow"><h3>Do next · checkpoint {next ?? (hasWork ? "complete" : "unlock lineup")}</h3>{work?.targets.length ? <><div className="roadmapNowGrid">{work.targets.map(target =>
         {
             const unit = units.get(target.name);
-            return <div className="roadmapNowItem" key={target.name}><strong>{target.name}</strong><span><RankText text={targetDetails(target, unit).join(" · ")}/></span></div>;
+            return <div className="roadmapNowItem" key={target.name}><strong>{target.name}</strong><TargetDetails target={target} unit={unit}/></div>;
         })}</div></> : <p>{hasWork ? "All selected lineup checkpoints are met." : "Unlock selected characters to begin their upgrade plan."}</p>}</div>
         <RaidRarityPlan roster={roster} members={members} checkpoints={checkpoints} inventory={orbInventory}/>
         <div className="roadmapList">{checkpoints.map(checkpoint =>
@@ -50,7 +54,7 @@ export default function LaviscusRoadmap({ roster, members, machine, orbInventory
             return <details className="roadmapCheckpoint" key={checkpoint.number}><summary><span className="campaignChevron" aria-hidden="true">⌄</span><span><strong>Checkpoint {checkpoint.number}: <RankText text={checkpoint.title}/></strong><small>{complete ? "Target met" : checkpoint.number === next ? "Work on this next" : "Later goal"}</small></span></summary><div className="roadmapTargets">{checkpoint.targets.length ? checkpoint.targets.map(target =>
                 {
                     const unit = units.get(target.name);
-                    return <div className="roadmapTarget" key={target.name}><strong>{unit && target.name !== "Biovore" ? <Link href={`/characters/${encodeURIComponent(unit.id)}`}>{target.name}</Link> : target.name}</strong><span><RankText text={targetDetails(target, unit).join(" · ")}/></span></div>;
+                    return <div className="roadmapTarget" key={target.name}><strong>{unit && target.name !== "Biovore" ? <Link href={`/characters/${encodeURIComponent(unit.id)}`}>{target.name}</Link> : target.name}</strong><TargetDetails target={target} unit={unit}/></div>;
                 }) : <p>Choose an owned buffer to see account-specific targets.</p>}</div></details>;
         })}</div>
         <div className="roadmapIntro"><ReferenceDetails label="Roadmap source and ability order"><p>This is an account plan adapted from <a href={LAVISCUS_ROADMAP_SOURCE} target="_blank" rel="noreferrer">the Laviscus source roadmap</a>. Selected source characters keep their documented checkpoints. Other selected characters use Gold I → Diamond I → Diamond III → Adamantine II planning stages and their own ability guidance. These ranks are planning goals, not verified boss minimums; the ability targets below retain each target's evidence. Unselected and unowned characters are excluded from current upgrade work.</p><p>Kariyan, Boss, and Khârn passive before active; Biovore primary before secondary. Biovore is a separate machine of war, not a sixth lineup character. Mine placement can help at low levels. The Biovore checkpoints appear when your selected Mythic Biovore and at least one Mythic attacker can use its damage bonus. {machine ? `The selected machine is ${machine}; upgrade targets for other machines need research.` : "No owned machine selected."}</p></ReferenceDetails></div>
