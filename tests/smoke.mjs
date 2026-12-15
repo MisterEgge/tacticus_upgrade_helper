@@ -231,7 +231,9 @@ try
     const campaignTabs=new JSDOM(campaigns);
     assert.match(progressPanel(campaignTabs,'In progress').textContent,/Indomitus Mirror Elite/);
     assert.equal(progressPanel(campaignTabs,'Completed').hidden,true);
-    assert.match(progressPanel(campaignTabs,'Completed').textContent,/No fully 3★ completed campaigns yet/);
+    assert.match(progressPanel(campaignTabs,'Completed').textContent,/No completed campaigns yet/);
+    assert.match(progressPanel(campaignTabs,'In progress').textContent,/Armageddon · Normal/);
+    assert.match(progressPanel(campaignTabs,'In progress').textContent,/Tyranids · Extremis/);
     campaignTabs.window.close();
     const incompleteCampaign=report.campaignProgress[0];
     report.campaignProgress[0]={...incompleteCampaign,highestCompletedBattle:40,highestUnlockedBattle:40};

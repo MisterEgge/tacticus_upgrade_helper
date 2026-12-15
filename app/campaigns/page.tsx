@@ -1,3 +1,4 @@
+import { eventTracks } from "../../src/domain/campaignEvents";
 import RankBadge from "../components/RankBadge";
 import CampaignRecommendationGroup from "./CampaignRecommendationGroup";
 import CampaignRecommendations from "./CampaignRecommendations";
@@ -43,14 +44,33 @@ export default async function Campaigns()
             </CampaignSection>};
 
         });
+    const eventSections = eventTracks.map(({name, required, finalBattle, rank, rarity, ability}) => ({
+        name, finalBattle,
+        content: <>
+            <p>Final cap · {rarity} · {rank} · {ability}/{ability}</p>
+            <div className="tableWrap"><table>
+                <thead><tr><th>Required character</th><th>Rank</th><th>Active → goal</th><th>Passive → goal</th></tr></thead>
+                <tbody>{required.map(characterName => {
+                    const character = catalog.characters.find(row => row.name === characterName);
+                    const unit = report.roster.find(row => row.id === character?.id);
+                    return <tr key={characterName}>
+                        <td><CharacterName name={characterName} id={character?.id}/></td>
+                        <td>{unit ? <RankBadge rank={unit.rank}/> : character ? "Not owned" : "Unknown"}</td>
+                        <td>{formatAbilityTarget(unit?.abilities[0]?.level, ability)}</td>
+                        <td>{formatAbilityTarget(unit?.abilities[1]?.level, ability)}</td>
+                    </tr>;
+                })}</tbody>
+            </table></div>
+        </>,
+    }));
     return <main>
         <Nav/>
         <header><div><p className="eyebrow">CAMPAIGNS</p><h1>Elite 3★ Upgrade Planner</h1>
-            <p className="sub">Upgrades for your next Elite clears.</p>
+            <p className="sub">Plan Elite upgrades and track Campaign Events. Event goals do not affect priorities.</p>
             {recommendations.length ? <Link className="sourceLink" href="/farming?plan=campaign">Farm materials for these upgrades</Link> : null}
             <ReferenceDetails label="About campaign targets"><p>Targets marked RESEARCHING still need campaign-specific evidence.</p><p>Current ranks do not show which upgrades were used for earlier clears. Campaign history records progress alongside roster changes; it cannot prove which upgrade caused a clear.</p></ReferenceDetails>
         </div></header>
-        <CampaignStatusTabs sections={sections} inProgressContent={recommendations.length ? <CampaignRecommendations key="campaign-recommendations" count={recommendations.length}>{Object.entries(Object.groupBy(recommendations.slice(0, 12), row => row.campaign)).map(([campaignName, rows]) => <CampaignRecommendationGroup key={campaignName} name={campaignName} count={rows?.length??0}><div className="tableWrap"><table><thead><tr><th>Character</th><th>Current</th><th>Target</th><th>Why</th></tr></thead><tbody>{rows?.map(row => <tr key={row.campaign + row.characterId}><td><CharacterName name={row.characterName} id={row.characterId}/></td><td><RankBadge rank={row.currentRank??undefined}/></td><td><RankBadge rank={row.targetRank}/></td><td><strong>{row.reason}</strong></td></tr>)}</tbody></table></div></CampaignRecommendationGroup>)}</CampaignRecommendations> : null}/>
+        <CampaignStatusTabs sections={sections} events={eventSections} inProgressContent={recommendations.length ? <CampaignRecommendations key="campaign-recommendations" count={recommendations.length}>{Object.entries(Object.groupBy(recommendations.slice(0, 12), row => row.campaign)).map(([campaignName, rows]) => <CampaignRecommendationGroup key={campaignName} name={campaignName} count={rows?.length??0}><div className="tableWrap"><table><thead><tr><th>Character</th><th>Current</th><th>Target</th><th>Why</th></tr></thead><tbody>{rows?.map(row => <tr key={row.campaign + row.characterId}><td><CharacterName name={row.characterName} id={row.characterId}/></td><td><RankBadge rank={row.currentRank??undefined}/></td><td><RankBadge rank={row.targetRank}/></td><td><strong>{row.reason}</strong></td></tr>)}</tbody></table></div></CampaignRecommendationGroup>)}</CampaignRecommendations> : null}/>
 
     </main>;
 
