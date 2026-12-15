@@ -90,7 +90,7 @@ export default async function Campaigns()
         <Nav/>
         <header><div><h1>Campaign Planner</h1>
             <p className="sub">Choose a campaign to track missions and plan character upgrades.</p>
-            <ReferenceDetails label="About campaign goals"><p>Regular goals are yours to set. Elite suggestions use reviewed targets where available. Event caps are reference goals and do not affect priorities.</p></ReferenceDetails>
+            <ReferenceDetails label="About campaign goals"><p>You can set your own rank goals. Elite suggestions use reviewed targets where available. Event caps are reference goals and do not affect priorities.</p></ReferenceDetails>
         </div></header>
         {tabs[0] && <div className="campaignTabs"><ViewTabs label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/></div>}
     </main>;

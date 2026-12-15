@@ -52,7 +52,7 @@ export default function CampaignSection({ mode, confirmed, priorities, name, pro
 
     return <section className="panel detailPanel campaignSection">
         <button type="button" className="campaignSectionToggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-            <div><p className="eyebrow">Campaign · {mode}</p><h2>{name} {mode}</h2>
+            <div><p className="eyebrow">Campaign</p><h2>{mode === "Elite" ? `${name} Elite` : name}</h2>
                 {threeStarComplete && <strong className="campaignComplete">✓ 100% complete</strong>}{objective ? <small className="campaignObjective">{objective}</small> : null}</div>
             <div className="campaignSectionStatus">
                 {displayed !== null && finalBattle !== null ? <div className="campaignStarSummary"><strong>{displayed}/{finalBattle} 3★</strong><span><i style={{ width: `${percent}%` }}/></span></div> : null}
