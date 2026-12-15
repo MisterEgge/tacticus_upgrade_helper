@@ -237,8 +237,8 @@ try
     const rosters = JSON.parse(await readFile(path.join(root, 'config/campaign_rosters.json'), 'utf8'));
     for (const name of Object.keys(rosters.campaigns)) {
         const panel = progressPanel(campaignTabs,name);
-        assert.ok(panel.textContent.includes(name+' Regular'));
-        assert.ok(panel.textContent.includes(name+' Elite'));
+        assert.deepEqual([...panel.querySelectorAll('.campaignSectionToggle h2')].map(el=>el.textContent),[name,name+' Elite']);
+        assert.doesNotMatch(panel.textContent,/\bRegular\b/);
         assert.deepEqual([...panel.querySelectorAll('.campaignThreeStar select')].map(el=>el.options.length),[76,41]);
         assert.equal(panel.textContent.includes('Upgrade priorities'),name==='Indomitus Mirror');
     }
