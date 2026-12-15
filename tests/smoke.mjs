@@ -269,6 +269,8 @@ try
     const verified = new JSDOM(await get('/campaigns'));
     const modes = progressPanel(verified,'Indomitus Mirror').querySelectorAll('.campaignSection');
     assert.match(modes[0].textContent,/100% complete/);
+    assert.equal(modes[0].querySelector('button').getAttribute('aria-expanded'),'false');
+    assert.equal(modes[1].querySelector('button').getAttribute('aria-expanded'),'true');
     assert.doesNotMatch(modes[1].textContent,/100% complete/);
     verified.window.close();
     report.campaignProgress.pop();

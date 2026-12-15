@@ -13,13 +13,13 @@ type Props = {
     progressLabel: ReactNode;
     finalBattle: number | null;
     children: ReactNode;
-    defaultOpen?: boolean;
 };
 
-export default function CampaignSection({ mode, confirmed, priorities, name, progressLabel, finalBattle, children, defaultOpen = false }: Props)
+export default function CampaignSection({ mode, confirmed, priorities, name, progressLabel, finalBattle, children }: Props)
 {
 
-    const [open, setOpen] = useState(defaultOpen);
+    const confirmedComplete = campaignThreeStarComplete(confirmed, finalBattle);
+    const [open, setOpen] = useState(!confirmedComplete);
     const [threeStar, setThreeStar] = useState<number | null>(null);
     // Keep the original Elite key shared with gear and reallocation.
     const campaign = mode === "Elite" ? name : `${name} Regular`;
@@ -31,6 +31,7 @@ export default function CampaignSection({ mode, confirmed, priorities, name, pro
         const stored = window.localStorage.getItem(storageKey);
         const parsed = stored ? Number(stored) : NaN;
         setThreeStar(Number.isInteger(parsed) && parsed > 0 && finalBattle && parsed <= finalBattle ? parsed : null);
+        setOpen(!confirmedComplete && !campaignThreeStarComplete(parsed, finalBattle));
 
         function onProgress(event: Event)
         {
@@ -43,9 +44,9 @@ export default function CampaignSection({ mode, confirmed, priorities, name, pro
         window.addEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
         return () => window.removeEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
 
-    }, [campaign, storageKey, finalBattle]);
+    }, [campaign, storageKey, finalBattle, confirmedComplete]);
 
-    const threeStarComplete = campaignThreeStarComplete(confirmed, finalBattle) || campaignThreeStarComplete(threeStar, finalBattle);
+    const threeStarComplete = confirmedComplete || campaignThreeStarComplete(threeStar, finalBattle);
     const displayed = threeStarComplete ? finalBattle : threeStar;
     const objective = threeStarComplete ? null : threeStar !== null ? `3★ through ${threeStar} · Next: ${threeStar + 1}` : null;
     const percent = displayed !== null && finalBattle ? Math.min(100, Math.round((displayed / finalBattle) * 100)) : 0;
@@ -61,7 +62,7 @@ export default function CampaignSection({ mode, confirmed, priorities, name, pro
             </div>
         </button>
         {open ? <div className="campaignSectionBody">
-            {!campaignThreeStarComplete(confirmed, finalBattle) && <ThreeStarProgress campaign={campaign} finalBattle={finalBattle}/> }
+            {!confirmedComplete && <ThreeStarProgress campaign={campaign} finalBattle={finalBattle}/>}
             {!threeStarComplete && priorities}
             {children}</div> : null}
     </section>;
