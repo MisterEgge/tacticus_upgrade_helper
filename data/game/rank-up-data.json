@@ -1,4 +1,26 @@
 {
+    "orksWeirdboy": {
+        "Stone I": ["upgHpC015", "upgHpC008", "upgDmgC009", "upgDmgC014", "upgArmC004", "upgArmC012"],
+        "Stone II": ["upgHpC001", "upgHpC015", "upgDmgU012", "upgDmgU016C", "upgArmC012", "upgArmC006"],
+        "Stone III": ["upgHpU001", "upgHpU018C", "upgDmgC013", "upgDmgC003", "upgArmU008", "upgArmU002"],
+        "Iron I": ["upgHpU018C", "upgHpU016", "upgDmgU012", "upgDmgU014", "upgArmU002", "upgArmU003C"],
+        "Iron II": ["upgHpU001", "upgHpR016C", "upgDmgU018C", "upgDmgU019", "upgArmR006", "upgArmU013"],
+        "Iron III": ["upgHpR003C", "upgHpU007", "upgDmgR026", "upgDmgR012C", "upgArmU003C", "upgArmR010"],
+        "Bronze I": ["upgHpR010", "upgHpR014", "upgDmgR13C", "upgDmgR006", "upgArmR007C", "upgArmR008C"],
+        "Bronze II": ["upgHpE005C", "upgHpR013C", "upgDmgR006", "upgDmgE009C", "upgArmR026", "upgArmR013C"],
+        "Bronze III": ["upgHpR019", "upgHpE007C", "upgDmgE026C", "upgDmgR016C", "upgArmE026C", "upgArmE009"],
+        "Silver I": ["upgHpE005C", "upgHpE015", "upgDmgE026C", "upgDmgE011", "upgArmE026C", "upgArmE002C"],
+        "Silver II": ["upgHpL106", "upgHpE014C", "upgDmgL026C", "upgDmgE009C", "upgArmE026C", "upgArmE012C"],
+        "Silver III": ["upgHpE005C", "upgHpL011C", "upgDmgE026C", "upgDmgL016C", "upgArmL202", "upgArmL002C"],
+        "Gold I": ["upgHpL006C", "upgHpL009C", "upgDmgL202", "upgDmgL009C", "upgArmL026C", "upgArmL008C"],
+        "Gold II": ["upgHpL126C", "upgHpL014C", "upgDmgL026C", "upgDmgL016C", "upgArmL026C", "upgArmL011C"],
+        "Gold III": ["upgHpL006C", "upgHpL009C", "upgDmgL126C", "upgDmgL008C", "upgArmL126C", "upgArmL008C"],
+        "Diamond I": ["upgHpL126C", "upgHpL017C", "upgDmgL126C", "upgDmgL006C", "upgArmL126C", "upgArmL002C"],
+        "Diamond II": ["upgHpL126C", "upgHpL211C", "upgDmgL126C", "upgDmgL211C", "upgArmL126C", "upgArmL211C"],
+        "Diamond III": ["upgHpL126C", "upgHpL211C", "upgDmgM211C", "upgDmgL211C", "upgArmM213C", "upgArmL211C"],
+        "Adamantine I": ["upgHpM126C", "upgHpL211C", "upgDmgM211C", "upgDmgL211C", "upgArmM214C", "upgArmL211C"],
+        "Adamantine II": ["upgHpECS", "upgHpCS", "upgDmgECS", "upgDmgCS", "upgArmECS", "upgArmCS"]
+    },
     "ultraTigurius": {
         "Stone I": ["upgHpC003", "upgHpU001", "upgDmgC010", "upgDmgC009", "upgArmC001", "upgArmC002"],
         "Stone II": ["upgHpC001", "upgHpU002", "upgDmgC005", "upgDmgU006", "upgArmC002", "upgArmU002"],

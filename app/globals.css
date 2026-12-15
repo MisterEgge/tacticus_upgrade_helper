@@ -95,6 +95,25 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .campaignStarSummary{min-width:120px;text-align:right}.campaignStarSummary strong{display:block;font-size:13px}.campaignStarSummary span{display:block;width:120px;height:5px;margin-top:6px;border-radius:999px;background:#27303d;overflow:hidden}.campaignStarSummary i{display:block;height:100%;background:currentColor;border-radius:inherit}
 .campaignInvestmentGroup{border-top:1px solid #27303d}.campaignInvestmentGroup h3{margin:0;padding:14px 18px;background:#0c1118;font-size:14px;letter-spacing:.02em}.campaignInvestmentGroup:last-child table tr:last-child td{border-bottom:0}
 .campaignComplete { display:inline-block; margin-top:8px; padding:4px 10px; border:1px solid #34765c; border-radius:12px; background:#102e25; color:#8be6b3; font-size:14px; }
+.eventTracker > details, .eventMissionGrid { width:100%; min-width:0; }
+.eventTracker summary { color:#acd6ff; cursor:pointer; padding:8px 0; }
+.eventTracker > button { color:#0c1924; background:#95ddd1; border:0; border-radius:7px; padding:10px 18px; font-weight:700; cursor:pointer; }
+.eventTracker label { display:flex; align-items:center; gap:8px; }
+.eventTracker select { min-width:0; min-height:40px; }
+.eventTracker [role=status]:empty { display:none; }
+.eventMissionGrid { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); }
+.eventMission strong { min-width:3ch; color:#cfdaea; text-align:right; }
+.eventMission select { flex:1; width:100%; }
+.eventTracker select[data-award=Gold] { color:#ffdc82; border-color:#bd9241; }
+.eventTracker select[data-award=Silver] { color:#dce6f3; border-color:#9eafc4; }
+.eventTracker select[data-award=Bronze] { color:#f6b388; border-color:#aa704d; }
+.eventTracker select[data-award=Cleared] { color:#98dbed; }
+.campaignSectionStatus .power small { display:block; font-size:12px; margin-top:4px; color:#b8c8db; }
+@media(max-width:600px) {
+ .eventTracker > label { width:100%; justify-content:space-between; }
+ .eventTracker > button { width:100%; }
+ .eventSection .campaignSectionToggle { flex-wrap:wrap; gap:8px; }
+}
 .campaignPriorities { padding:14px 18px; background:#101822; }
 .campaignPriorities h3 { margin:0; font-size:16px; }
 .campaignPriorities ol { margin:8px 0 0; padding-left:22px; }

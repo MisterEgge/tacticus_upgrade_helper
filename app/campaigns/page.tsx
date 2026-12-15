@@ -80,8 +80,8 @@ export default async function Campaigns()
             </CampaignSection>
         </>};
     });
-    const eventSections = eventTracks.map(({event, name, required, finalBattle, rank, rarity, ability}) => ({
-        event, name, finalBattle,
+    const eventSections = eventTracks.map(({event, name, mode, required, rank, rarity, ability}) => ({
+        event, name, mode,
         content: <>
             <p>Final cap · {rarity} · {rank} · {ability}/{ability}</p>
             <div className="tableWrap"><table>

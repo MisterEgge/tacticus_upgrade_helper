@@ -1,6 +1,6 @@
 {
-  "source": "unrstuart/datamine_tacticus new-character-data2.json (current 112-character game dataset); legacy characters.data.json used only for display metadata/icons where available",
-  "sourceCharacterCount": 112,
+  "source": "unrstuart/datamine_tacticus new-character-data2.json plus Zapspitta from svehera/tacticusplanner a0a7980 new-character-data.json; legacy characters.data.json used only for display metadata/icons where available",
+  "sourceCharacterCount": 113,
   "characters": [
     {
       "id": "ultraTigurius",
@@ -991,6 +991,24 @@
       ],
       "activeAbilityId": "DakkaDakkaDakka",
       "passiveAbilityIds": "PowerTrip",
+      "movement": 3
+    },
+    {
+      "id": "orksWeirdboy",
+      "name": "Zapspitta",
+      "fullName": "Grubak Zapspitta",
+      "shortName": "Zapspitta",
+      "title": "Weirdboy",
+      "faction": "Orks",
+      "alliance": "Xenos",
+      "initialRarity": "Rare",
+      "icon": "/characters/orksWeirdboy.png",
+      "traits": ["Hero", "GetStuckIn", "Psyker", "Explodes"],
+      "equipment": ["I_Crit", "I_Defensive", "I_Booster_Crit"],
+      "requiredInCampaign": false,
+      "campaignsRequiredIn": [],
+      "activeAbilityId": "PowerVomit",
+      "passiveAbilityIds": "WaaaghEnergy",
       "movement": 3
     },
     {
