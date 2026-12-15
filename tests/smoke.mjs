@@ -230,6 +230,10 @@ try
     for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes('Campaign Event') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
+        assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
+        assert.equal(panel.firstElementChild.querySelector('strong').textContent,'Required Characters');
+        assert.equal(panel.querySelectorAll('.campaignSection .campaignRole').length,0);
+        assert.doesNotMatch(panel.textContent,/steps? left/i);
         assert.equal(tab.dataset.group, group, tab.textContent);
     }
     assert.equal(labels.length, new Set(labels).size);
@@ -242,12 +246,12 @@ try
         assert.match(base.textContent,/3★ Rank Goal/);
         for (const section of panel.querySelectorAll('.campaignSection')) {
             const table = section.querySelector('.campaignRoster');
-            assert.equal(table.caption.textContent,'Required Characters');
+            assert.equal(table.caption,null);
             assert.deepEqual([...table.querySelectorAll('th')].map(th=>th.textContent),
                 ['Character','Current Rank','3★ Rank Goal','Active / Passive']);
             assert.deepEqual([...table.querySelectorAll('.characterCell strong')].map(el=>el.textContent),
                 goals[name].buildOrder.map(row=>row.name));
-            assert.deepEqual([...table.querySelectorAll('.campaignRole')].map(el=>el.textContent),
+            assert.deepEqual([...panel.querySelectorAll('.campaignRole')].map(el=>el.textContent),
                 goals[name].buildOrder.map(row=>row.role));
             assert.equal(table.querySelectorAll('.abilityValue').length,6);
             for (const badge of table.querySelectorAll('.abilityValue')) assert.match(badge.textContent,/\//);
@@ -274,8 +278,8 @@ try
         const team = table => [...table.querySelectorAll('.characterCell strong')].map(el=>el.textContent);
         assert.deepEqual(team(tracks[0]),team(tracks[1]));
         for (const track of tracks) {
-            assert.match(track.querySelector('.campaignRole').textContent,/Build first/);
-            assert.equal(track.querySelectorAll('.campaignGoal').length,3);
+            assert.match(progressPanel(campaignTabs,label).querySelector('.campaignRole').textContent,/Build first/);
+            assert.equal(track.querySelectorAll('td[data-label="Rank Cap"]').length,3);
         }
     }
     const zapRows = panel => [...panel.querySelectorAll('tbody tr')].filter(row=>row.textContent.includes('Zapspitta'));
@@ -312,8 +316,9 @@ try
     const completedTabs=new JSDOM(await get('/campaigns'));
     const ownedZap = zapRows(progressPanel(completedTabs,'Armageddon'));
     assert.equal(ownedZap.length,2);
-    assert.ok(ownedZap[0].querySelector('.campaignGoal.reached .campaignCheck'));
-    assert.equal(ownedZap[1].querySelector('.campaignGoal.reached'),null);
+    assert.ok(ownedZap[0].cells[1].querySelector('.campaignCurrent.reached .campaignCheck'));
+    assert.equal(ownedZap[0].cells[2].querySelector('.reached'),null);
+    assert.equal(ownedZap[1].querySelector('.reached'),null);
     for (const row of ownedZap) assert.equal(row.cells[1].textContent,'Silver I');
     report.roster.pop();
     const cleared = progressPanel(completedTabs,'Indomitus Mirror');

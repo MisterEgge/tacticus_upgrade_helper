@@ -7,7 +7,7 @@ import CampaignSection from "./CampaignSection";
 import EventSection from "./EventSection";
 import { getReport } from "../lib/report";
 import { getCampaignEvidence, getCharacterCatalog } from "../lib/catalog";
-import RequiredCharacters from "./RequiredCharacters";
+import RequiredCharacters, {RequiredSummary} from "./RequiredCharacters";
 import {getCampaignPlan} from "../lib/campaignPlan";
 import ViewTabs from "../components/ViewTabs";
 
@@ -31,6 +31,7 @@ export default async function Campaigns()
             name: character.name, id: character.id, unit, role: guide?.role, guide, target
         }));
         return {label: name, group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
+            <RequiredSummary members={roster}/>
             <CampaignSection mode="Regular" name={name} priorities={priorities(basePriorities)} finalBattle={regularFinal}
                 confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
                 progressLabel={<>{regular?.highestCompletedBattle ?? "Unknown"}<strong> of {regularFinal ?? "?"} missions cleared</strong></>}>
@@ -65,24 +66,24 @@ export default async function Campaigns()
             </CampaignSection>
         </>};
     });
-    const eventSections = eventTracks.map(({event, name, mode, required, rank, rarity, ability}) => ({
-        event, name, mode,
-        content: <>
-            <RequiredCharacters event members={required.map((name,index) => {
-                const character = catalog.characters.find(row => row.name === name);
-                const unit = report.roster.find(row => row.id === character?.id);
-                const role = eventGuidance[event]?.roles[name];
-                return {name,id:character?.id,unit,rank,active:ability,passive:ability,
-                    role:index === 0 ? `Build first · ${role}` : role};
-            })}/>
-            <ReferenceDetails label={`${rarity} cap · ${rank} · ${ability}/${ability}`}>
-                <p>The order is a suggested starting point among the required trio. The caps are ceilings, not minimums for Gold.</p>
-                <a href={`https://www.terminusmaximus.com/campaign-event/${eventGuidance[event]?.guide}/`} target="_blank" rel="noreferrer">Campaign Event guide</a>
-            </ReferenceDetails>
-        </>,
-    }));
-    for (const [label, tracks] of Object.entries(Object.groupBy(eventSections, track => track.event))) {
-        tabs.push({label, group: "event", content: <>{tracks?.map(track => <EventSection key={track.name} track={track}/>)}</>});
+    for (const [event, tracks] of Object.entries(Object.groupBy(eventTracks, track => track.event))) {
+        if (!tracks?.[0]) continue;
+        const roster = tracks[0].required.map((name,index) => {
+            const character = catalog.characters.find(row => row.name === name);
+            const unit = report.roster.find(row => row.id === character?.id);
+            const role = eventGuidance[event]?.roles[name];
+            return {name,id:character?.id,unit,role:index === 0 ? `Build first · ${role}` : role};
+        });
+        tabs.push({label:event, group:"event", content:<>
+            <RequiredSummary members={roster}/>
+            {tracks.map(({name,mode,rank,rarity,ability}) => <EventSection key={name} track={{name,mode,content:<>
+                <RequiredCharacters event members={roster.map(row => ({...row,rank,active:ability,passive:ability}))}/>
+                <ReferenceDetails label={`${rarity} cap · ${rank} · ${ability}/${ability}`}>
+                    <p>Caps are ceilings. You may earn Gold at lower levels.</p>
+                    <a href={`https://www.terminusmaximus.com/campaign-event/${eventGuidance[event]?.guide}/`} target="_blank" rel="noreferrer">Campaign Event guide</a>
+                </ReferenceDetails>
+            </>}}/>)}
+        </>});
     }
     return <main>
         <Nav/>
@@ -90,6 +91,6 @@ export default async function Campaigns()
             <p className="sub">Choose a campaign to track missions and plan character upgrades.</p>
             <ReferenceDetails label="About campaign goals"><p>Ability icons show the current level and, when available, the goal after the slash. Gold marks active abilities and blue marks passives.</p><p>3★ rank goals combine campaign guides and player reports. You may clear earlier depending on abilities, gear, positioning and teammates. Elite has separate targets. Event caps do not affect priorities.</p></ReferenceDetails>
         </div></header>
-        {tabs[0] && <div className="campaignTabs"><ViewTabs label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/></div>}
+        {tabs[0] && <div className="campaignTabs"><ViewTabs paired label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/></div>}
     </main>;
 }
