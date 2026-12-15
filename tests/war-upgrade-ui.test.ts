@@ -21,7 +21,7 @@ test("War upgrades group core and flex upgrades with rank icons and working side
     assert.ok(region.getAllByRole("img",{name:"Rare"}).length>0);
     assert.ok(region.getByRole("article",{name:"A / B / C"}));
     assert.ok(view.getByText(/Group core upgrades together/));
-    assert.equal(region.getByRole("link",{name:"Plan materials"}).getAttribute("href"),"/farming?character=A&target=9");
+    assert.equal(region.queryByRole("link",{name:"Plan materials"}),null);
     assert.equal(view.container.querySelector<HTMLDetailsElement>("details")!.open,false);
     fireEvent.click(region.getByText("Suggested five & alternatives"));
     assert.equal(view.container.querySelector<HTMLDetailsElement>("details")!.open,true);

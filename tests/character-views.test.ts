@@ -74,7 +74,7 @@ test("compact roster filters and character controls retain useful actions and hi
  assert.equal(view.queryByText("Legendary star upgrade"),null);
  fireEvent.click(view.getByRole("checkbox",{name:"Show optional star upgrade"}));
  assert.ok(view.getByText("Legendary star upgrade"));assert.match(view.container.textContent!,/11 Chaos Legendary orbs short/);
- assert.equal(view.getByRole("link",{name:"Farm Gold II upgrades"}).getAttribute("href"),`/farming?character=${unit.id}&target=13`);
+ assert.equal(view.container.querySelector('a[href^="/farming"]'),null);
  fireEvent.click(view.getByRole("checkbox",{name:"Show optional star upgrade"}));
  assert.equal(view.queryByText("Legendary star upgrade"),null);
  const meta=catalogData.characters.find(character=>character.name==="Exitor-Rho")!;

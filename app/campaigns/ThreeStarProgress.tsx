@@ -31,14 +31,15 @@ export default function ThreeStarProgress({ campaign, finalBattle }: Props)
 
     }
 
-    const max = finalBattle ?? 40;
+    if (!finalBattle) return <p>Mission count unavailable.</p>;
+    const max = finalBattle;
     return <div className="campaignThreeStar">
-        <label htmlFor={`three-star-${campaign}`}><strong>Highest 3★ mission</strong></label>
+        <label htmlFor={`three-star-${campaign}`}><strong>3★ through mission</strong></label>
         <select id={`three-star-${campaign}`} value={value} onChange={event => update(event.target.value)}>
             <option value="">Not entered</option>
             {Array.from({ length: max }, (_, index) => index + 1).map(mission => <option key={mission} value={mission}>{mission === max ? `${mission} — Complete` : mission}</option>)}
         </select>
-        <small>The game API does not report mission stars, so this value is saved in this browser.</small>
+        <small>Choose the last mission in a consecutive run of 3★ clears from mission 1. Saved in this browser.</small>
     </div>;
 
 }

@@ -1,18 +1,16 @@
 import { eventTracks } from "../../src/domain/campaignEvents";
 import RankBadge from "../components/RankBadge";
-import CampaignRecommendationGroup from "./CampaignRecommendationGroup";
-import CampaignRecommendations from "./CampaignRecommendations";
 import Nav from "../components/Nav";
 import ReferenceDetails from "../components/ReferenceDetails";
 import CharacterName from "../components/CharacterName";
 import CampaignSection from "./CampaignSection";
-import CampaignStatusTabs from "./CampaignStatusTabs";
-import ThreeStarProgress from "./ThreeStarProgress";
+import EventSection from "./EventSection";
+import RankGoal from "./RankGoal";
 import { getReport } from "../lib/report";
 import { getCampaignEvidence, getCharacterCatalog } from "../lib/catalog";
 import {campaignRankGap} from "../../src/domain/campaigns";
 import {getCampaignPlan} from "../lib/campaignPlan";
-import Link from "next/link";
+import ViewTabs from "../components/ViewTabs";
 import { formatAbilityTarget } from "../../src/domain/targetDisplay";
 
 export default async function Campaigns()
@@ -21,11 +19,33 @@ export default async function Campaigns()
     const [report,catalog,evidence]=await Promise.all([getReport(),getCharacterCatalog(),getCampaignEvidence()]);
     if (!report) return <main><Nav/><div className="empty">Account data unavailable. Run <code>npm run refresh</code>.</div></main>;
     const plan=await getCampaignPlan(report,catalog);
-    const recommendations=plan.flatMap(campaign=>campaign.recommendations).sort((a,b)=>a.campaign.localeCompare(b.campaign)||b.recommendationPriority-a.recommendationPriority);
-    const sections = plan.map(({name,campaign,progress,finalBattle,characters}) => {
-            const progressLabel = <>{progress?.highestCompletedBattle ?? "Unknown"}<strong> of {finalBattle ?? "?"} missions cleared</strong></>;
-            return {name, finalBattle, content:<CampaignSection defaultOpen key={name} status={campaign.status} name={name} progressLabel={progressLabel} finalBattle={finalBattle}>
-                <ThreeStarProgress campaign={name} finalBattle={finalBattle}/>
+    const tabs = plan.map(({name, regular, regularFinal, progress, finalBattle, characters, recommendations}) => {
+        const priorities = recommendations.length ? <div className="campaignPriorities">
+            <h3>Upgrade priorities</h3>
+            <ol>{recommendations.map(row => <li key={row.characterId}>
+                <CharacterName name={row.characterName} id={row.characterId}/>
+                <span>{row.currentRank != null && <RankBadge rank={row.currentRank}/>} → <RankBadge rank={row.targetRank}/></span>
+                <span>{row.reason}</span>
+            </li>)}</ol>
+        </div> : null;
+        return {label: name, content: <>
+            <CampaignSection defaultOpen mode="Regular" name={name} finalBattle={regularFinal}
+                confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
+                progressLabel={<>{regular?.highestCompletedBattle ?? "Unknown"}<strong> of {regularFinal ?? "?"} missions cleared</strong></>}>
+                <p>Set your own rank goals for this campaign. Goals stay in this browser.</p>
+                <div className="tableWrap"><table>
+                    <thead><tr><th>Required character</th><th>Rank</th><th>Active / Passive</th><th>My rank goal</th></tr></thead>
+                    <tbody>{characters.map(({character,unit}) => <tr key={character.id}>
+                        <td><CharacterName name={character.name} id={character.id}/></td>
+                        <td>{unit ? <RankBadge rank={unit.rank}/> : "Not owned"}</td>
+                        <td>{unit ? `${unit.abilities[0]?.level ?? "?"} / ${unit.abilities[1]?.level ?? "?"}` : "—"}</td>
+                        <td>{unit ? <RankGoal campaign={name} character={character.name} current={unit.rank}/> : "Unlock first"}</td>
+                    </tr>)}</tbody>
+                </table></div>
+            </CampaignSection>
+            <CampaignSection defaultOpen mode="Elite" name={name} finalBattle={finalBattle}
+                confirmed={progress?.highestConfirmedThreeStarBattle ?? null} priorities={priorities}
+                progressLabel={<>{progress?.highestCompletedBattle ?? "Unknown"}<strong> of {finalBattle ?? "?"} missions cleared</strong></>}>
                 <div className="tableWrap"><table><thead><tr><th>Character</th><th>Rank</th><th>Elite target</th><th>Abilities</th><th>Role</th></tr></thead>
                     <tbody>{characters.map(({character,unit,target}) =>
                     {
@@ -41,9 +61,9 @@ export default async function Campaigns()
 
                     })}</tbody>
                 </table></div>
-            </CampaignSection>};
-
-        });
+            </CampaignSection>
+        </>};
+    });
     const eventSections = eventTracks.map(({event, name, required, finalBattle, rank, rarity, ability}) => ({
         event, name, finalBattle,
         content: <>
@@ -63,15 +83,15 @@ export default async function Campaigns()
             </table></div>
         </>,
     }));
+    for (const [label, tracks] of Object.entries(Object.groupBy(eventSections, track => track.event))) {
+        tabs.push({label, content: <>{tracks?.map(track => <EventSection key={track.name} track={track}/>)}</>});
+    }
     return <main>
         <Nav/>
-        <header><div><p className="eyebrow">CAMPAIGNS</p><h1>Elite 3★ Upgrade Planner</h1>
-            <p className="sub">Plan Elite upgrades and track Campaign Events. Event goals do not affect priorities.</p>
-            {recommendations.length ? <Link className="sourceLink" href="/farming?plan=campaign">Farm materials for these upgrades</Link> : null}
-            <ReferenceDetails label="About campaign targets"><p>Targets marked RESEARCHING still need campaign-specific evidence.</p><p>Current ranks do not show which upgrades were used for earlier clears. Campaign history records progress alongside roster changes; it cannot prove which upgrade caused a clear.</p></ReferenceDetails>
+        <header><div><h1>Campaign Planner</h1>
+            <p className="sub">Choose a campaign to track missions and plan character upgrades.</p>
+            <ReferenceDetails label="About campaign goals"><p>Regular goals are yours to set. Elite suggestions use reviewed targets where available. Event caps are reference goals and do not affect priorities.</p></ReferenceDetails>
         </div></header>
-        <CampaignStatusTabs sections={sections} events={eventSections} inProgressContent={recommendations.length ? <CampaignRecommendations key="campaign-recommendations" count={recommendations.length}>{Object.entries(Object.groupBy(recommendations.slice(0, 12), row => row.campaign)).map(([campaignName, rows]) => <CampaignRecommendationGroup key={campaignName} name={campaignName} count={rows?.length??0}><div className="tableWrap"><table><thead><tr><th>Character</th><th>Current</th><th>Target</th><th>Why</th></tr></thead><tbody>{rows?.map(row => <tr key={row.campaign + row.characterId}><td><CharacterName name={row.characterName} id={row.characterId}/></td><td><RankBadge rank={row.currentRank??undefined}/></td><td><RankBadge rank={row.targetRank}/></td><td><strong>{row.reason}</strong></td></tr>)}</tbody></table></div></CampaignRecommendationGroup>)}</CampaignRecommendations> : null}/>
-
+        {tabs[0] && <ViewTabs label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/>}
     </main>;
-
 }

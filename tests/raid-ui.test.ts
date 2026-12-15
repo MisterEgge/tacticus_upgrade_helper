@@ -84,7 +84,7 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.ok(upgradeTable().getByRole("link", { name: /^Atlacoya(?: Atlacoya)?$/ }));
     assert.equal(upgradeTable().queryByRole("link", { name: /^Aesoth(?: Aesoth)?$/ }), null);
     assert.match(now().getByText("Atlacoya").parentElement!.textContent!, /Active 1 → 35/);
-    assert.ok(now().getAllByRole("link", { name: "Plan rank materials →" }).some(link => link.getAttribute("href") === "/farming?character=synthetic-Atlacoya&target=12"));
+    assert.equal(now().queryByRole("link", {name:/Plan rank materials/}), null);
 
     const guide = () => {show("Battle guide");return within(view.getByRole("region", { name: "Raid battle guide" }));};
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Rogal Dorn" } });
@@ -177,7 +177,7 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.equal(upgradeTable().queryByRole("link", { name: /^Trajann(?: Trajann)?$/ }), null);
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
     assert.ok(now().getByText("Anuphet"));
-    assert.ok(now().getAllByRole("link", { name: "Plan rank materials →" }).some(link => link.getAttribute("href") === "/farming?character=synthetic-Anuphet&target=12"));
+    assert.equal(now().queryByRole("link", {name:/Plan rank materials/}), null);
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Reanimator");
     assert.match(guide().getByRole("region",{name:"Machine of War tactics"}).textContent!,/Reanimator.*marked summons/);
     assert.ok(guide().getByRole("region",{name:"Positioning guidance"}));

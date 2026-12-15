@@ -94,6 +94,12 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .warTeamToggle{flex-wrap:wrap}.warTeamHeaderMain{flex:1 1 560px;min-width:0}.warTeamTitle{width:100%;white-space:nowrap;overflow:hidden;font-size:20px;line-height:1.25}.warTeamPortraits{display:flex;align-items:center;gap:6px;margin-top:10px}.warTeamPortraits .portrait{width:38px;height:38px;border-radius:9px}.warTeamStatus{flex:0 1 400px;max-width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-end}.warTeamStatus select{max-width:calc(100% - 44px);min-width:0}.warTeamStatus select:first-child{width:min(320px,100%)}@media(max-width:700px){.warTeamStatus{flex:1 1 100%;justify-content:flex-start}.warTeamTitle{line-height:1.35}}
 .campaignStarSummary{min-width:120px;text-align:right}.campaignStarSummary strong{display:block;font-size:13px}.campaignStarSummary span{display:block;width:120px;height:5px;margin-top:6px;border-radius:999px;background:#27303d;overflow:hidden}.campaignStarSummary i{display:block;height:100%;background:currentColor;border-radius:inherit}
 .campaignInvestmentGroup{border-top:1px solid #27303d}.campaignInvestmentGroup h3{margin:0;padding:14px 18px;background:#0c1118;font-size:14px;letter-spacing:.02em}.campaignInvestmentGroup:last-child table tr:last-child td{border-bottom:0}
+.campaignComplete { display:inline-block; margin-top:8px; padding:4px 10px; border:1px solid #34765c; border-radius:12px; background:#102e25; color:#8be6b3; font-size:14px; }
+.campaignPriorities { padding:14px 18px; background:#101822; }
+.campaignPriorities h3 { margin:0; font-size:16px; }
+.campaignPriorities ol { margin:8px 0 0; padding-left:22px; }
+.campaignPriorities li { padding:6px 0; }
+.campaignPriorities li > span { margin-right:12px; vertical-align:middle; }
 @media(max-width:700px){.campaignSectionStatus{flex-wrap:wrap;justify-content:flex-end}.campaignStarSummary{order:2;width:100%}.campaignStarSummary span{margin-left:auto}.campaignObjective{display:block}}
 .shopCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-top:24px}.shopCard,.shopSection{padding:20px}.shopCard h2{font-size:20px;margin-bottom:8px}.shopCard dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.shopCard dt{color:#9da9ba}.shopCard dd{margin:0}.shopCard a,.shopSection a,.sourceLink{color:#9ccaff}.shopSection{margin-top:24px}.shopSection table{min-width:850px}.shopSection td{max-width:260px;overflow-wrap:anywhere}.shopControls{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0;align-items:end}.shopControls label{display:flex;flex-direction:column;gap:6px;font-size:13px;max-width:100%}.shopControls input,.shopControls select,.shopControls button,.shopSection button{font:inherit;color:#edf1f7;background:#1b2330;border:1px solid #65758b;border-radius:8px;padding:9px;max-width:100%}.shopControls button{cursor:pointer}.shopControls button:disabled{opacity:.5}.shopControls .checkLabel{flex-direction:row;align-items:center}.shopSection details small{max-width:230px}.shopSection :focus-visible{outline:2px solid #9ccaff;outline-offset:3px}
 @media(max-width:600px){.shopCard,.shopSection{padding:14px}.shopControls{align-items:stretch;flex-direction:column}.shopSection table{min-width:850px}}
@@ -135,6 +141,7 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 
 .equipmentSources { margin-top: 8px; font-size: 12px; line-height: 1.5; }
 .equipmentSources > div + div { margin-top: 10px; }
+
 
 .campaignInvestmentGroup > .campaignSectionToggle h3 { padding: 0; background: transparent; }
 .campaignInvestmentGroup > .campaignSectionToggle small { margin: 0; }
@@ -467,11 +474,6 @@ th,td { padding:12px 14px; }
 .equipmentOpportunityCard>header { margin:0; }
 .equipmentShopSummary .empty { margin:12px 0 0; padding:18px; }
 
-.materialRecipientGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; max-height:250px; overflow:auto; overscroll-behavior:contain; margin:8px 0; padding:2px; list-style:none; }
-.materialRecipientGrid li { min-width:0; padding:8px; border:1px solid #27303d; border-radius:8px; background:#101720; }
-.materialRecipientGrid a { color:var(--link); text-decoration:none; }
-.materialRecipientGrid a:hover { text-decoration:underline; }
-.materialRecipientGrid small { margin:3px 0 0; font-size:11px; }
 
 .badgeBudgetLayout { display:grid; grid-template-columns:minmax(260px,.7fr) minmax(0,1.8fr); gap:18px; align-items:start; }
 .badgeBudgetLayout>section { min-width:0; }
@@ -506,7 +508,6 @@ th,td { padding:12px 14px; }
  .sectionTitle { padding:16px; }
  .equipmentOpportunityGrid { grid-template-columns:minmax(0,1fr); }
  .equipmentOpportunityRecipients ul { grid-template-columns:minmax(0,1fr); max-height:220px; }
- .materialRecipientGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .responsiveDataTable tbody tr { grid-template-columns:minmax(0,1fr); }
  .responsiveDataTable tbody td:first-child { grid-column:auto; }
  .responsiveDataTable tbody td:first-child::before { content:attr(data-label); }

@@ -1,5 +1,13 @@
 # Interface design
 
+## Design for every player's progression
+
+- Help players organize their roster and choose upgrades at any stage, from unlocking the first campaign to completing advanced modes. Use the player's roster, recorded progress and chosen goals. Never assume a particular account, endgame focus or completed prerequisite.
+- Name the page for the full task. Reserve difficulty names, star targets and other qualifiers for the rows or modes they describe, unless a narrower page was explicitly requested. Make the starting path visible even when the current account has moved past it.
+- Keep the player's choices distinct from suggested investments and game requirements. Show missing characters, unknown progress and unavailable targets honestly. Offer manual planning when a recommendation lacks evidence. Never use a higher difficulty's target as a prerequisite for an earlier one.
+- Keep recommendations beside the goal they serve. Cover new, partial and advanced rosters in tests. Check that changing progress preserves the player's place and leaves other modes intact.
+- Help players decide who to upgrade and what rank to aim for. Leave energy-based rank material tracking out of all player-facing views, including campaign nodes, recipes, farming queues, shortages, lifetime demand and links from character, raid or war plans. Keep orb, badge and ascension planning available. Internal data can support other calculations without exposing a material tracker.
+
 Use this file for decisions specific to this app and its pages. Follow the [site design system](./site-design-system.md) for shared layout, responsive behavior, and visual styles. Record new interaction and display rules here as they are agreed.
 
 Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for the selected team, shows each character's immediate target, and links to the place where the player can act. Later checkpoints, full costs, and sources open on demand.
@@ -21,8 +29,9 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Campaign priorities
 
-- Within each status, show one campaign at a time using a scrollable tab row. Keep both event difficulties under the event name when they share a status. Give account priorities their own tab under In progress when available.
+- Use one scrollable row of campaign tabs. Show Regular and Elite together for each campaign and mirror. Keep upgrade priorities in the matching campaign and difficulty. Regular rank goals are personal and saved in this browser.
+- Keep completed rows in place. Show a green “✓ 100% complete” label on each completed difficulty and suppress its recommendations. For regular and Elite campaigns, require confirmed three-star progress through the final mission. A final mission clear alone only confirms clears.
 
 - Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.
 - Keep gear reserved for explicitly assigned helpers until Elite three-star completion is confirmed in account data or entered in the Campaigns page. A final battle clear alone leaves the reservation in place. Faction eligibility gives players a pool of possible helpers.
-- Show Campaign Events after Elite campaigns in both status tabs. Save Normal and Extremis clears separately in this browser. Mission 30 completes a track regardless of stars or optional B missions. Show verified mandatory trios and final rarity caps as goals only. Keep events out of priority, farming and gear recommendations.
+- Group Normal and Extremis under each Campaign Event tab. Save clears separately in this browser. Mission 30 completes a track regardless of stars or optional B missions. Show verified mandatory trios and final rarity caps as goals only. Keep events out of priority and gear recommendations.
