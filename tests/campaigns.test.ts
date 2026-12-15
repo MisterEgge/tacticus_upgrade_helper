@@ -95,6 +95,25 @@ test("actual synced Mirror Elite nodes match API unlocks without double suffixes
 
 });
 
+test("community goals cover exactly the mandatory catalog characters for each campaign", () => {
+    const {campaigns} = JSON.parse(readFileSync("config/campaign_rank_goals.json", "utf8"));
+    const rosters = JSON.parse(readFileSync("config/campaign_rosters.json", "utf8")).campaigns;
+    assert.deepEqual(Object.keys(campaigns).sort(), Object.keys(rosters).sort());
+    for (const name of Object.keys(rosters)) {
+        const {ranks, guide, reports, note} = campaigns[name];
+        const required = characters.filter(c => c.campaignsRequiredIn.includes(name)).map(c => c.name);
+        assert.deepEqual(Object.keys(ranks).sort(), required.sort(), name);
+        for (const character of required) {
+            assert.notEqual(campaignRankGap(0, ranks[character]), null, name + " / " + character);
+        }
+        assert.ok(note && reports.length >= 2, name);
+        const links = [guide, ...reports].map(url => new URL(url));
+        assert.ok(links.every(url => url.protocol === "https:"));
+        assert.equal(new Set(links.map(url => url.href)).size, links.length);
+        assert.ok(new Set(links.map(url => url.hostname)).size >= 2);
+    }
+});
+
 test("every published numeric campaign target carries auditable evidence", () =>
 {
 

@@ -5,7 +5,6 @@ import ReferenceDetails from "../components/ReferenceDetails";
 import CharacterName from "../components/CharacterName";
 import CampaignSection from "./CampaignSection";
 import EventSection from "./EventSection";
-import RankGoal from "./RankGoal";
 import { getReport } from "../lib/report";
 import { getCampaignEvidence, getCharacterCatalog } from "../lib/catalog";
 import {campaignRankGap} from "../../src/domain/campaigns";
@@ -19,7 +18,7 @@ export default async function Campaigns()
     const [report,catalog,evidence]=await Promise.all([getReport(),getCharacterCatalog(),getCampaignEvidence()]);
     if (!report) return <main><Nav/><div className="empty">Account data unavailable. Run <code>npm run refresh</code>.</div></main>;
     const plan=await getCampaignPlan(report,catalog);
-    const tabs = plan.map(({name, regular, regularFinal, progress, finalBattle, characters, recommendations}) => {
+    const tabs = plan.map(({name, regular, regularFinal, goals, progress, finalBattle, characters, recommendations}) => {
         const priorities = recommendations.length ? <div className="campaignPriorities">
             <h3>Upgrade priorities</h3>
             <ol>{recommendations.map(row => <li key={row.characterId}>
@@ -32,16 +31,27 @@ export default async function Campaigns()
             <CampaignSection defaultOpen mode="Regular" name={name} finalBattle={regularFinal}
                 confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
                 progressLabel={<>{regular?.highestCompletedBattle ?? "Unknown"}<strong> of {regularFinal ?? "?"} missions cleared</strong></>}>
-                <p>Set your own rank goals for this campaign. Goals stay in this browser.</p>
                 <div className="tableWrap"><table>
-                    <thead><tr><th>Required character</th><th>Rank</th><th>Active / Passive</th><th>My rank goal</th></tr></thead>
-                    <tbody>{characters.map(({character,unit}) => <tr key={character.id}>
-                        <td><CharacterName name={character.name} id={character.id}/></td>
-                        <td>{unit ? <RankBadge rank={unit.rank}/> : "Not owned"}</td>
-                        <td>{unit ? `${unit.abilities[0]?.level ?? "?"} / ${unit.abilities[1]?.level ?? "?"}` : "—"}</td>
-                        <td>{unit ? <RankGoal campaign={name} character={character.name} current={unit.rank}/> : "Unlock first"}</td>
-                    </tr>)}</tbody>
+                    <thead><tr><th>Required character</th><th>Current rank</th><th>3★ rank goal</th><th>Active / Passive</th></tr></thead>
+                    <tbody>{characters.map(({character,unit}) => {
+                        const rank = goals?.ranks[character.name];
+                        const gap = campaignRankGap(unit?.rank, rank);
+                        return <tr key={character.id}>
+                            <td><CharacterName name={character.name} id={character.id}/></td>
+                            <td>{unit ? <RankBadge rank={unit.rank}/> : "Not owned"}</td>
+                            <td>{rank ? <>
+                                <RankBadge rank={rank}/>
+                                {gap !== null && <small>{gap === 0 ? "Goal met" : `${gap} rank step${gap === 1 ? "" : "s"} left`}</small>}
+                            </> : "Under review"}</td>
+                            <td>{unit ? `${unit.abilities[0]?.level ?? "?"} / ${unit.abilities[1]?.level ?? "?"}` : "—"}</td>
+                        </tr>;
+                    })}</tbody>
                 </table></div>
+                {goals && <ReferenceDetails label="How we chose these 3★ goals">
+                    <p>{goals.note}</p>
+                    <a href={goals.guide} target="_blank" rel="noreferrer">Terminus Maximus guide</a>
+                    {goals.reports.map((url, i) => <span key={url}> · <a href={url} target="_blank" rel="noreferrer">Community discussion {i + 1}</a></span>)}
+                </ReferenceDetails>}
             </CampaignSection>
             <CampaignSection defaultOpen mode="Elite" name={name} finalBattle={finalBattle}
                 confirmed={progress?.highestConfirmedThreeStarBattle ?? null} priorities={priorities}
@@ -90,7 +100,7 @@ export default async function Campaigns()
         <Nav/>
         <header><div><h1>Campaign Planner</h1>
             <p className="sub">Choose a campaign to track missions and plan character upgrades.</p>
-            <ReferenceDetails label="About campaign goals"><p>You can set your own rank goals. Elite suggestions use reviewed targets where available. Event caps are reference goals and do not affect priorities.</p></ReferenceDetails>
+            <ReferenceDetails label="About campaign goals"><p>3★ rank goals combine campaign guides and player reports. You may clear earlier depending on abilities, gear, positioning and teammates. Elite has separate targets. Event caps do not affect priorities.</p></ReferenceDetails>
         </div></header>
         {tabs[0] && <div className="campaignTabs"><ViewTabs label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/></div>}
     </main>;

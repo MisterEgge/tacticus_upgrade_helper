@@ -1,7 +1,15 @@
 import {readFile} from "node:fs/promises";
+import rankGoals from "../../config/campaign_rank_goals.json";
 import {campaignCompletionStatus,campaignRecommendationPriority,finalCampaignBattle,requiredCampaignName,type CampaignBattleDefinition} from "../../src/domain/campaigns";
 import {getCampaignTargets,getCharacterCatalog} from "./catalog";
 import type {Report} from "./report";
+
+const communityGoals: Record<string, {
+    ranks: Record<string, string>;
+    note: string;
+    guide: string;
+    reports: string[];
+}> = rankGoals.campaigns;
 
 export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnType<typeof getCharacterCatalog>>) {
     const [targets, battles, priorities] = await Promise.all([
@@ -26,6 +34,6 @@ export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnTyp
                 campaign:name, characterId:character.id, characterName:character.name, currentRank:unit?.rank ?? null,
                 targetRank:target?.rank, role:target?.role, confidence:target?.confidence, accountPriority:priorities[character.name]?.priority ?? 0,
             })).filter(row => row.recommendationPriority > 0).sort((a,b) => b.recommendationPriority-a.recommendationPriority) : [];
-        return {name, regular, regularFinal, progress, finalBattle, characters, recommendations};
+        return {name, regular, regularFinal, goals: communityGoals[name], progress, finalBattle, characters, recommendations};
     });
 }

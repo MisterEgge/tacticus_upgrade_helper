@@ -4,7 +4,7 @@
 
 - Help players organize their roster and choose upgrades at any stage, from unlocking the first campaign to completing advanced modes. Use the player's roster, recorded progress and chosen goals. Never assume a particular account, endgame focus or completed prerequisite.
 - Name the page for the full task. Reserve difficulty names, star targets and other qualifiers for the rows or modes they describe, unless a narrower page was explicitly requested. Make the starting path visible even when the current account has moved past it.
-- Keep the player's choices distinct from suggested investments and game requirements. Show missing characters, unknown progress and unavailable targets honestly. Offer manual planning when a recommendation lacks evidence. Never use a higher difficulty's target as a prerequisite for an earlier one.
+- Keep the player's choices distinct from suggested investments and game requirements. Show missing characters, unknown progress and unavailable targets honestly. Research missing recommendations before adding controls. Leave unverified targets under review. Never use a higher difficulty's target as a prerequisite for an earlier one.
 - Keep recommendations beside the goal they serve. Cover new, partial and advanced rosters in tests. Check that changing progress preserves the player's place and leaves other modes intact.
 - Help players decide who to upgrade and what rank to aim for. Leave energy-based rank material tracking out of all player-facing views, including campaign nodes, recipes, farming queues, shortages, lifetime demand and links from character, raid or war plans. Keep orb, badge and ascension planning available. Internal data can support other calculations without exposing a material tracker.
 
@@ -29,7 +29,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Campaign priorities
 
-- Wrap campaign tabs onto additional rows without horizontal scrolling. Use blue for standard campaigns, purple for mirrors and teal for events. Give the selected tab a solid fill and keep keyboard focus visible. Show both difficulties together. Use the campaign name alone for the base version and append “Elite” only to its Elite counterpart. Keep upgrade priorities in the matching campaign and difficulty. Player-set rank goals are personal and saved in this browser.
+- Wrap campaign tabs onto additional rows without horizontal scrolling. Use blue for standard campaigns, purple for mirrors and teal for events. Give the selected tab a solid fill and keep keyboard focus visible. Show both difficulties together. Use the campaign name alone for the base version and append “Elite” only to its Elite counterpart. Keep upgrade priorities in the matching campaign and difficulty. Show a 3★ rank goal for each mandatory character, including unowned characters. Keep the recommendation visible when met. Do not substitute a personal goal selector.
+- Review campaign-specific guides alongside independent player reports. Use practical full-medal targets, explain differences from low-investment clears and disclose extra teammates or high ability levels. Keep the evidence links beside the recommendations. Rank goals are estimates, never a guarantee or an unlock requirement.
 - Keep completed rows in place. Show a green “✓ 100% complete” label on each completed difficulty and suppress its recommendations. For regular and Elite campaigns, require confirmed three-star progress through the final mission. A final mission clear alone only confirms clears.
 
 - Assign numbered campaign priority from verified unfinished regular or Elite progress for mandatory characters and explicitly selected helpers. Label helpers as helpers and keep unverified completion out of the priority order.

@@ -235,8 +235,17 @@ try
     assert.equal(labels.length, new Set(labels).size);
     assert.ok(!labels.some(label => ['In progress','Completed','Priorities'].includes(label)));
     const rosters = JSON.parse(await readFile(path.join(root, 'config/campaign_rosters.json'), 'utf8'));
+    const goals = JSON.parse(await readFile(path.join(root, 'config/campaign_rank_goals.json'), 'utf8')).campaigns;
     for (const name of Object.keys(rosters.campaigns)) {
         const panel = progressPanel(campaignTabs,name);
+        const base = panel.querySelector('.campaignSection');
+        assert.match(base.textContent,/3★ rank goal/);
+        assert.equal(base.querySelectorAll('tbody select').length,0);
+        for (const row of base.querySelectorAll('tbody tr')) {
+            const character = row.querySelector('.characterCell strong').textContent;
+            assert.ok(row.cells[2].textContent.includes(goals[name].ranks[character]),character);
+        }
+        assert.deepEqual([...base.querySelectorAll('details a')].map(a=>a.href),[goals[name].guide,...goals[name].reports]);
         assert.deepEqual([...panel.querySelectorAll('.campaignSectionToggle h2')].map(el=>el.textContent),[name,name+' Elite']);
         assert.doesNotMatch(panel.textContent,/\bRegular\b/);
         assert.deepEqual([...panel.querySelectorAll('.campaignThreeStar select')].map(el=>el.options.length),[76,41]);
