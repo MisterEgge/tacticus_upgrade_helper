@@ -6,7 +6,7 @@ import CharacterName from "../components/CharacterName";
 import RankBadge from "../components/RankBadge";
 import {DEFAULT_PRIORITIES, PRIORITY_MODES, PRIORITY_LABELS, type PlayerPriorities, type PriorityMode} from "../../src/domain/playerPriorities";
 
-export default function PriorityEditor({initial, configured, storage, characters}: {initial: PlayerPriorities; configured: boolean; storage: "account" | "browser"; characters: Array<{id: string; name: string; rank: number}>}) {
+export default function PriorityEditor({initial, configured, characters}: {initial: PlayerPriorities; configured: boolean; storage: "account" | "browser"; characters: Array<{id: string; name: string; rank: number}>}) {
     const [preferences, setPreferences] = useState(initial);
     const [query, setQuery] = useState("");
     const [saving, setSaving] = useState(false);
@@ -50,7 +50,7 @@ export default function PriorityEditor({initial, configured, storage, characters
             {!characters.length ? <p className="sub">Sync Account to choose individual characters.</p> : query.trim() && !matches.length ? <p className="sub">No matching unpinned characters.</p> : null}
         </section>
         <div className="prioritySave"><button type="button" disabled={saving} onClick={save}>{saving ? "Saving…" : configured ? "Update priorities" : "Set priorities"}</button><button type="button" disabled={saving} onClick={() => update({...DEFAULT_PRIORITIES, modes: [...DEFAULT_PRIORITIES.modes], characters: []})}>Restore defaults</button>
-            <p className="sub">{storage === "account" ? "Saved to your signed-in account across devices." : "Saved in this browser for the local app."} Saving updates account recommendations; specific mode and full-roster views remain available.</p>
+            <p className="sub">Saving updates your account recommendations.</p>
             {message ? <p role="status">{message}</p> : null}{error ? <p role="alert">{error}</p> : null}
         </div>
     </div>;

@@ -1,70 +1,79 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { CAMPAIGN_THREE_STAR_EVENT, campaignThreeStarComplete, campaignThreeStarStorageKey } from "../../src/domain/campaigns";
-
-import ThreeStarProgress from "./ThreeStarProgress";
+import {useEffect,useState,type ReactNode} from "react";
+import {useRouter} from "next/navigation";
+import {campaignThreeStarComplete,campaignThreeStarStorageKey,CAMPAIGN_THREE_STAR_EVENT} from "../../src/domain/campaigns";
+import {eventSummary,readEventProgress,type EventMode} from "../../src/domain/campaignEvents";
 
 type Props = {
-    mode: "Regular" | "Elite";
-    confirmed: number | null;
-    priorities?: ReactNode;
-    name: string;
-    progressLabel: ReactNode;
-    finalBattle: number | null;
-    children: ReactNode;
-};
+    name:string;
+    children:ReactNode;
+    priorities?:ReactNode;
+    cookie:string;
+    saved:boolean;
+} & ({mode:"Regular"|"Elite"; confirmed:number|null; finalBattle:number|null} | {mode:EventMode});
 
-export default function CampaignSection({ mode, confirmed, priorities, name, progressLabel, finalBattle, children }: Props)
-{
+function updateClears(cookie:string, title:string, checked:boolean) {
+    const raw = document.cookie.split("; ").find(row=>row.startsWith(cookie+"="))?.slice(cookie.length+1);
+    const clears = new Set(raw ? decodeURIComponent(raw).split("|") : []);
+    if (checked) clears.add(title);
+    else clears.delete(title);
+    document.cookie = `${cookie}=${encodeURIComponent([...clears].join("|"))}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
 
-    const confirmedComplete = campaignThreeStarComplete(confirmed, finalBattle);
-    const [open, setOpen] = useState(!confirmedComplete);
-    const [threeStar, setThreeStar] = useState<number | null>(null);
-    // Keep the original Elite key shared with gear and reallocation.
-    const campaign = mode === "Elite" ? name : `${name} Regular`;
-    const storageKey = campaignThreeStarStorageKey(campaign);
+export default function CampaignSection(props:Props) {
+    const {name,mode,priorities,children,cookie,saved} = props;
+    const router = useRouter();
+    const event = mode === "Normal" || mode === "Extremis";
+    const title = mode === "Elite" ? name+" Elite" : name;
+    const confirmed = "confirmed" in props && campaignThreeStarComplete(props.confirmed,props.finalBattle);
+    const [complete,setComplete] = useState(confirmed || saved);
+    const [open,setOpen] = useState(!complete);
+    const legacyKey = event ? "tacticus:campaign-event:"+name :
+        campaignThreeStarStorageKey(mode === "Regular" ? name+" Regular" : name);
+    const final = "finalBattle" in props ? props.finalBattle : null;
 
-    useEffect(() =>
-    {
-
-        const stored = window.localStorage.getItem(storageKey);
-        const parsed = stored ? Number(stored) : NaN;
-        setThreeStar(Number.isInteger(parsed) && parsed > 0 && finalBattle && parsed <= finalBattle ? parsed : null);
-        setOpen(!confirmedComplete && !campaignThreeStarComplete(parsed, finalBattle));
-
-        function onProgress(event: Event)
-        {
-
-            const detail = (event as CustomEvent<{ campaign: string; value: number | null }>).detail;
-            if (detail?.campaign === campaign) setThreeStar(detail.value);
-
+    useEffect(()=>{
+        // Import only full legacy clears. A main-path clear alone never proves Gold.
+        const previous = localStorage.getItem(legacyKey);
+        const migrated = previous !== null && (mode === "Normal" || mode === "Extremis"
+            ? eventSummary(readEventProgress(previous,mode)).complete
+            : campaignThreeStarComplete(Number(previous),final));
+        if (migrated && !saved) {
+            updateClears(cookie,title,true);
+            localStorage.removeItem(legacyKey);
+            setComplete(true);
+            setOpen(false);
+            router.refresh();
         }
+    },[cookie,title,legacyKey,mode,final,saved,router]);
 
-        window.addEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
-        return () => window.removeEventListener(CAMPAIGN_THREE_STAR_EVENT, onProgress);
+    function toggle(checked:boolean) {
+        updateClears(cookie,title,checked);
+        localStorage.removeItem(legacyKey);
+        setComplete(checked);
+        setOpen(!checked);
+        if (!event) window.dispatchEvent(new Event(CAMPAIGN_THREE_STAR_EVENT));
+        router.refresh();
+    }
 
-    }, [campaign, storageKey, finalBattle, confirmedComplete]);
-
-    const threeStarComplete = confirmedComplete || campaignThreeStarComplete(threeStar, finalBattle);
-    const displayed = threeStarComplete ? finalBattle : threeStar;
-    const objective = threeStarComplete ? null : threeStar !== null ? `3★ through ${threeStar} · Next: ${threeStar + 1}` : null;
-    const percent = displayed !== null && finalBattle ? Math.min(100, Math.round((displayed / finalBattle) * 100)) : 0;
-
+    const requirement = event ? "Gold on every mission, including challenges" : "3★ on every mission";
     return <section className="panel detailPanel campaignSection">
-        <button type="button" className="campaignSectionToggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-            <div><p className="eyebrow">Campaign</p><h2>{mode === "Elite" ? `${name} Elite` : name}</h2>
-                {threeStarComplete && <strong className="campaignComplete">✓ 100% complete</strong>}{objective ? <small className="campaignObjective">{objective}</small> : null}</div>
-            <div className="campaignSectionStatus">
-                {displayed !== null && finalBattle !== null ? <div className="campaignStarSummary"><strong>{displayed}/{finalBattle} 3★</strong><span><i style={{ width: `${percent}%` }}/></span></div> : null}
-                {!threeStarComplete && <div className="power">{progressLabel}</div>}
+        <div className="campaignHeader">
+            <button type="button" className="campaignSectionToggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+                <h2>{title}</h2>
                 <span className="campaignChevron" aria-hidden="true">{open ? "▴" : "▾"}</span>
-            </div>
-        </button>
-        {open ? <div className="campaignSectionBody">
-            {!confirmedComplete && <ThreeStarProgress campaign={campaign} finalBattle={finalBattle}/>}
-            {!threeStarComplete && priorities}
-            {children}</div> : null}
+            </button>
+            <label className="campaignClear" title={requirement}>
+                <input type="checkbox" role="switch" checked={complete} disabled={confirmed}
+                    aria-label={title+" Fully Cleared"} aria-description={requirement}
+                    onChange={e=>toggle(e.currentTarget.checked)}/>
+                {complete ? <strong className="campaignComplete">✓ 100% complete</strong> : "Fully Cleared"}
+            </label>
+        </div>
+        {open && <div className="campaignSectionBody">
+            {!complete && priorities}
+            {children}
+        </div>}
     </section>;
-
 }

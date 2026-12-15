@@ -219,7 +219,7 @@ try
     const campaigns = await get('/campaigns');
     assert.match(campaigns, /Indomitus Mirror Elite/);
     assert.match(campaigns, /Stone I/);
-    assert.match(campaigns, /<h2>Indomitus Mirror Elite<\/h2>.*?class="power">38/s);
+    assert.doesNotMatch(campaigns,/Saved in this browser|Challenge missions|through mission|missions cleared/i);
     assert.match(campaigns, /Campaign Planner/);
     assert.doesNotMatch(campaigns, /Tyranids Elite|href="\/farming/);
     const progressPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
@@ -231,9 +231,11 @@ try
     const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
     for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
         const panel = progressPanel(campaignTabs, tab.textContent);
-        const group = panel.textContent.includes('Campaign Event') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
+        const group = panel.textContent.includes(' · Extremis') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
         assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
         assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tab.textContent);
+        assert.equal(panel.querySelectorAll('input[role="switch"]').length,2);
+        assert.equal(panel.querySelectorAll('select').length,0);
         const summary = panel.querySelector(':scope > .campaignSummary');
         const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
         const factions = new Set(names.map(name=>trioCatalog.characters.find(c=>c.name===name)?.faction));
@@ -281,7 +283,6 @@ try
         assert.deepEqual([...base.querySelectorAll('details a')].map(a=>a.href),[goals[name].guide,...goals[name].reports]);
         assert.deepEqual([...panel.querySelectorAll('.campaignSectionToggle h2')].map(el=>el.textContent),[name,name+' Elite']);
         assert.doesNotMatch(panel.textContent,/\bRegular\b/);
-        assert.deepEqual([...panel.querySelectorAll('.campaignThreeStar select')].map(el=>el.options.length),[76,41]);
         assert.equal(panel.textContent.includes('Upgrade priorities'),name==='Indomitus Mirror');
     }
     const armageddon = progressPanel(campaignTabs,'Armageddon');
@@ -334,13 +335,13 @@ try
     for (const row of ownedZap) assert.equal(row.cells[1].textContent,'Silver I');
     report.roster.pop();
     const cleared = progressPanel(completedTabs,'Indomitus Mirror');
-    assert.match(cleared.textContent,/40 of 40 missions cleared/);
     assert.doesNotMatch(cleared.textContent,/100% complete|Upgrade priorities/);
     completedTabs.window.close();
     report.campaignProgress.push({...incompleteCampaign, type:'Mirror', highestCompletedBattle:75, highestConfirmedThreeStarBattle:75});
     await writeFile(reportPath,JSON.stringify(report));
     const verified = new JSDOM(await get('/campaigns'));
     const modes = progressPanel(verified,'Indomitus Mirror').querySelectorAll('.campaignSection');
+    assert.ok(modes[0].querySelector('input[role="switch"]:checked:disabled'));
     assert.match(modes[0].textContent,/100% complete/);
     assert.equal(modes[0].querySelector('button').getAttribute('aria-expanded'),'false');
     assert.equal(modes[1].querySelector('button').getAttribute('aria-expanded'),'true');
@@ -383,6 +384,24 @@ try
     assert.doesNotMatch(ratingRow('Jain Zar').textContent,/Required.*campaign/);
     assert.match(ratingRow('Bellator').textContent,/Required in unfinished campaign/);
     campaignRatings.window.close();
+    const originalCookie = accountPriorityCookie;
+    const clearCookie = campaigns.match(/campaign-clears-[0-9a-f]{16}/)[0];
+    accountPriorityCookie = [originalCookie, clearCookie+'='+encodeURIComponent('Indomitus|Armageddon · Normal')].filter(Boolean).join('; ');
+    const marked = new JSDOM(await get('/campaigns'));
+    for (const label of ['Indomitus','Armageddon']) {
+        const sections = progressPanel(marked,label).querySelectorAll('.campaignSection');
+        assert.ok(sections[0].querySelector('input[role="switch"]:checked:enabled'));
+        assert.equal(sections[0].querySelector('button').getAttribute('aria-expanded'),'false');
+        assert.equal(sections[0].querySelector('.campaignPriorities'),null);
+        assert.equal(sections[1].querySelector('button').getAttribute('aria-expanded'),'true');
+    }
+    marked.window.close();
+    const adjusted = new JSDOM(await get('/ratings'));
+    const adjustedRow = name=>[...adjusted.window.document.querySelectorAll('tbody tr')].find(row=>row.querySelector('.characterCell')?.textContent.includes(name));
+    assert.doesNotMatch(adjustedRow('Bellator').textContent,/Required in unfinished campaign/);
+    assert.match(adjustedRow('Jain Zar').textContent,/Selected campaign helper/);
+    adjusted.window.close();
+    accountPriorityCookie = originalCookie;
     Object.assign(report,beforeCampaignAccuracy);await writeFile(reportPath,JSON.stringify(report));
     for (const route of ['/', '/equipment', '/equipment-demand', '/abilities', '/orbs', '/ratings', '/characters', '/characters/necroSpyder', '/inventory', '/guild-raid', '/war-defense'])
     {

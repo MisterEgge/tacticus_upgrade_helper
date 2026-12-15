@@ -10,7 +10,7 @@ import {getWarLineups} from "./warLineups";
 import {selectedWarGearGoals} from "../../src/domain/equipmentGoals";
 import {campaignGearProtection,campaignHelperAssignments,campaignHelperProtection} from "../../src/domain/campaignGearProtection";
 import {campaignThreeStarComplete,finalCampaignBattle,requiredCampaignName,type CampaignBattleDefinition} from "../../src/domain/campaigns";
-import type {Report} from "./report";
+import {planningProgress,type Report} from "./report";
 import type {CatalogCharacter} from "./catalog";
 
 export const PRIORITIES_COOKIE = "tacticus-player-priorities";
@@ -40,14 +40,15 @@ export const getPlanningContext=cache(async (report: Report, catalog: {character
     if (selection.machine) raidNames.push(selection.machine);
     const warNames = new Set(selectedWarGearGoals(war.defense.map(team => ({name:team.name,used:team.used,tier:team.tier,slot:team.slot,members:team.members.map(name => ({name}))})), war.offense.map(team => ({name:team.name,used:team.used,members:team.members.map(name => ({name}))})), null).keys());
     const battles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
-    const campaigns = campaignGearProtection(catalog.characters, report.campaignProgress ?? [], battles);
+    const progress = planningProgress(report,battles);
+    const campaigns = campaignGearProtection(catalog.characters, progress, battles);
     const focus=JSON.parse(focusText);
-    const helpers=campaignHelperProtection(catalog.characters,report.campaignProgress??[],battles,focus);
+    const helpers=campaignHelperProtection(catalog.characters,progress,battles,focus);
     const campaignHelperGoals=Object.fromEntries([...campaignHelperAssignments(catalog.characters,focus)].map(([character,names])=>[
         character,names.flatMap(campaign=>{
             const eliteType=campaign.endsWith(" Mirror")?"EliteMirror":"Elite";
             const finalBattle=finalCampaignBattle(campaign,eliteType,battles);
-            const recorded=report.campaignProgress?.find(row=>row.type===eliteType&&requiredCampaignName(row)===campaign);
+            const recorded=progress.find(row=>row.type===eliteType&&requiredCampaignName(row)===campaign);
             return campaignThreeStarComplete(recorded?.highestConfirmedThreeStarBattle,finalBattle)?[]:[{campaign,finalBattle}];
         }),
     ]));

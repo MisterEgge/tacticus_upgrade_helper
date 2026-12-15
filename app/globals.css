@@ -75,45 +75,28 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .campaignSectionToggle:hover{background:rgba(255,255,255,.025)}
 .campaignSectionToggle h2{margin:0}
 .campaignSectionToggle .eyebrow{margin-bottom:4px}
-.campaignSectionStatus{display:flex;align-items:center;gap:14px}
-.campaignSectionStatus .power{text-align:right}
 .campaignChevron{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #65758b;border-radius:8px;font-size:18px;line-height:1;flex:0 0 auto}
 .campaignSectionBody{padding:0 22px 22px}
-@media(max-width:700px){.campaignSectionToggle{align-items:flex-start;padding:18px}.campaignSectionStatus{gap:8px}.campaignSectionStatus .power{font-size:14px}.campaignSectionBody{padding:0 18px 18px}}
+@media(max-width:700px){.campaignSectionToggle{align-items:flex-start;padding:18px}.campaignSectionBody{padding:0 18px 18px}}
 
-.campaignThreeStar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border:1px solid #334155;border-radius:10px;background:rgba(255,255,255,.02)}
-.campaignThreeStar select{min-width:150px;padding:8px 10px;border-radius:7px;border:1px solid #65758b;background:#111827;color:inherit;font:inherit}
-.campaignThreeStar small{flex-basis:100%;opacity:.72}
 
-.campaignObjective{margin-top:5px;color:#c7d2e2}
 .raidTeamSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:-2px 0 18px;padding:14px;border:1px solid #334155;border-radius:10px;background:rgba(255,255,255,.02)}.raidTeamSummary div{display:grid;gap:4px}.raidTeamSummary small{font-weight:800;color:#9ccaff;letter-spacing:.06em}.raidTeamSummary strong,.raidTeamSummary span{line-height:1.45}.raidTeamSummary p{grid-column:1/-1;margin:0;color:#9da9ba;font-size:.86rem}.raidTeamSummary a{color:#9ccaff}
 .raidSave{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.raidSave button{font:inherit;font-size:13px;font-weight:800;color:#edf1f7;background:#273344;border:1px solid #9ccaff;border-radius:8px;padding:9px 13px;cursor:pointer}.raidSave button:disabled{opacity:.65;cursor:default}.raidSave small{color:#ff9b9b}
 .roadmapPanel{margin-top:24px}.roadmapPanel .sectionTitle{align-items:center}.roadmapIntro{padding:16px 22px;color:#c6d0dd;font-size:13px;border-bottom:1px solid #27303d}.roadmapIntro a,.roadmapTarget a{color:#9ccaff}.roadmapIntro small{line-height:1.5}.roadmapCheckpoint{border-bottom:1px solid #27303d}.roadmapCheckpoint:last-child{border-bottom:0}.roadmapCheckpoint summary{display:flex;align-items:center;gap:12px;padding:14px 22px;cursor:pointer;list-style:none}.roadmapCheckpoint summary::-webkit-details-marker{display:none}.roadmapCheckpoint summary:hover{background:#17202b}.roadmapCheckpoint summary small{font-size:11px}.roadmapCheckpoint .campaignChevron{transform:rotate(-90deg)}.roadmapCheckpoint[open] .campaignChevron{transform:none}.roadmapTargets{padding:0 22px 16px 64px;display:grid;gap:8px}.roadmapTarget{display:grid;gap:3px;padding:10px 12px;border:1px solid #27303d;border-radius:8px;background:#0c1118}.roadmapTarget span{color:#bbc8d8;font-size:12px;line-height:1.5}.roadmapTargets p{color:#9da9ba}@media(max-width:600px){.roadmapCheckpoint summary{padding:12px}.roadmapTargets{padding:0 12px 12px 12px}}
 .roadmapNow{padding:18px 22px;border-bottom:1px solid #27303d}.roadmapNow h3{margin:0;font-size:17px}.roadmapNow p{margin:5px 0 12px;color:#9da9ba;font-size:12px}.roadmapNowGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.roadmapNowItem{display:grid;gap:5px;padding:12px;border:1px solid #41546a;border-radius:10px;background:#17202b}.roadmapNowItem span{color:#bbc8d8;font-size:12px;line-height:1.5}.roadmapNowItem a{color:#9ccaff;font-size:12px;font-weight:700}@media(max-width:600px){.roadmapNow{padding:14px 12px}}
 .warIntro{margin-top:24px;padding:16px 20px}.warIntro p{margin:0}.warTeams{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}.warTeam{overflow:hidden}.warTeam h2{font-size:20px}.warTeam table{min-width:610px}.warTeam td{padding:12px}.warTeam label{display:grid;gap:5px;font-size:12px;color:#9da9ba}.warTeam select{font:inherit;color:#edf1f7;background:#1b2330;border:1px solid #65758b;border-radius:8px;padding:8px}.warControls{display:flex;align-items:end;gap:8px;margin-bottom:14px}.warTeam .below{color:#f1c96b}.warSource,.warSummary{margin:8px 0 0;color:#9da9ba;font-size:12px}
 .warTeamToggle{flex-wrap:wrap}.warTeamHeaderMain{flex:1 1 560px;min-width:0}.warTeamTitle{width:100%;white-space:nowrap;overflow:hidden;font-size:20px;line-height:1.25}.warTeamPortraits{display:flex;align-items:center;gap:6px;margin-top:10px}.warTeamPortraits .portrait{width:38px;height:38px;border-radius:9px}.warTeamStatus{flex:0 1 400px;max-width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-end}.warTeamStatus select{max-width:calc(100% - 44px);min-width:0}.warTeamStatus select:first-child{width:min(320px,100%)}@media(max-width:700px){.warTeamStatus{flex:1 1 100%;justify-content:flex-start}.warTeamTitle{line-height:1.35}}
-.campaignStarSummary{min-width:120px;text-align:right}.campaignStarSummary strong{display:block;font-size:13px}.campaignStarSummary span{display:block;width:120px;height:5px;margin-top:6px;border-radius:999px;background:#27303d;overflow:hidden}.campaignStarSummary i{display:block;height:100%;background:currentColor;border-radius:inherit}
 .campaignInvestmentGroup{border-top:1px solid #27303d}.campaignInvestmentGroup h3{margin:0;padding:14px 18px;background:#0c1118;font-size:14px;letter-spacing:.02em}.campaignInvestmentGroup:last-child table tr:last-child td{border-bottom:0}
 .campaignComplete { display:inline-block; margin-top:8px; padding:4px 10px; border:1px solid #34765c; border-radius:12px; background:#102e25; color:#8be6b3; font-size:14px; }
-.eventTracker > details, .eventMissionGrid { width:100%; min-width:0; }
-.eventTracker summary { color:#acd6ff; cursor:pointer; padding:8px 0; }
-.eventTracker > button { color:#0c1924; background:#95ddd1; border:0; border-radius:7px; padding:10px 18px; font-weight:700; cursor:pointer; }
-.eventTracker label { display:flex; align-items:center; gap:8px; }
-.eventTracker select { min-width:0; min-height:40px; }
-.eventTracker [role=status]:empty { display:none; }
-.eventMissionGrid { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); }
-.eventMission strong { min-width:3ch; color:#cfdaea; text-align:right; }
-.eventMission select { flex:1; width:100%; }
-.eventTracker select[data-award=Gold] { color:#ffdc82; border-color:#bd9241; }
-.eventTracker select[data-award=Silver] { color:#dce6f3; border-color:#9eafc4; }
-.eventTracker select[data-award=Bronze] { color:#f6b388; border-color:#aa704d; }
-.eventTracker select[data-award=Cleared] { color:#98dbed; }
-.campaignSectionStatus .power small { display:block; font-size:12px; margin-top:4px; color:#b8c8db; }
-@media(max-width:600px) {
- .eventTracker > label { width:100%; justify-content:space-between; }
- .eventTracker > button { width:100%; }
- .eventSection .campaignSectionToggle { flex-wrap:wrap; gap:8px; }
-}
+.campaignHeader { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:12px 18px; }
+.campaignHeader .campaignSectionToggle { flex:1 1 210px; padding:6px 0; }
+.campaignClear { display:flex; align-items:center; gap:8px; min-height:44px; margin-left:auto; cursor:pointer; font-size:14px; }
+.campaignClear input { appearance:none; cursor:pointer; margin:0; padding:3px; border:1px solid #8396ab; border-radius:20px; width:38px; background:#263444; }
+.campaignClear input::before { content:""; display:block; width:16px; height:16px; border-radius:50%; background:#edf3ff; }
+.campaignClear input:checked { background:#206647; border-color:#74e6a7; }
+.campaignClear input:checked::before { transform:translateX(14px); }
+.campaignClear input:disabled { cursor:default; }
+.campaignClear .campaignComplete { margin:0; }
 .campaignPriorities { margin-bottom:12px; }
 .campaignPriorities summary { color:#a9cdfa; cursor:pointer; font-size:14px; }
 .campaignPriorities ol { margin:8px 0 0; padding-left:22px; }
@@ -131,7 +114,6 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 }
 .campaignTabs .campaignSection { min-width:0; margin:0; }
 .campaignTabs .campaignSectionToggle { flex-wrap:wrap; gap:10px; }
-.campaignTabs .campaignSectionStatus { margin-left:auto; }
 .campaignSection .campaignRoster { width:100%; min-width:0; table-layout:fixed; }
 .campaignSummary { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; font-size:14px; }
 .campaignSummary > span { display:flex; align-items:center; gap:8px; }
@@ -162,7 +144,6 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
  .campaignRoster .abilityPair { gap:5px; }
  .campaignRoster .abilityValue { padding:3px; font-size:11px; }
 }
-@media(max-width:700px){.campaignSectionStatus{flex-wrap:wrap;justify-content:flex-end}.campaignStarSummary{order:2;width:100%}.campaignStarSummary span{margin-left:auto}.campaignObjective{display:block}}
 .shopCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-top:24px}.shopCard,.shopSection{padding:20px}.shopCard h2{font-size:20px;margin-bottom:8px}.shopCard dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.shopCard dt{color:#9da9ba}.shopCard dd{margin:0}.shopCard a,.shopSection a,.sourceLink{color:#9ccaff}.shopSection{margin-top:24px}.shopSection table{min-width:850px}.shopSection td{max-width:260px;overflow-wrap:anywhere}.shopControls{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0;align-items:end}.shopControls label{display:flex;flex-direction:column;gap:6px;font-size:13px;max-width:100%}.shopControls input,.shopControls select,.shopControls button,.shopSection button{font:inherit;color:#edf1f7;background:#1b2330;border:1px solid #65758b;border-radius:8px;padding:9px;max-width:100%}.shopControls button{cursor:pointer}.shopControls button:disabled{opacity:.5}.shopControls .checkLabel{flex-direction:row;align-items:center}.shopSection details small{max-width:230px}.shopSection :focus-visible{outline:2px solid #9ccaff;outline-offset:3px}
 @media(max-width:600px){.shopCard,.shopSection{padding:14px}.shopControls{align-items:stretch;flex-direction:column}.shopSection table{min-width:850px}}
 .equipmentActions{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #39485b}.equipmentActions h2{margin:0 0 10px}.equipmentInventoryOptions,.equipmentMore{margin-top:14px}.equipmentInventoryOptions summary,.equipmentMore summary,.equipmentAudit summary{cursor:pointer;color:#9ccaff}.equipmentShopNote{margin-bottom:12px}.equipmentSearch{width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 14px;border:1px solid #65758b;border-radius:8px;background:#111b2b;color:#edf1f7}.equipmentAudit{margin-top:16px;color:#9da9ba;font-size:13px}.equipmentActions td,.equipmentNeededList td{padding-top:10px;padding-bottom:10px}
