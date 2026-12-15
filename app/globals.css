@@ -256,15 +256,45 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .warProgressionArrow { color:#9da9ba; font-size:12px; font-weight:800; }
 .warProgressionUnknown { font-size:10px; color:#9da9ba; }
 .warAbilityLevels { display:flex; justify-content:center; gap:10px; }
-.warAbilityLevel { position:relative; width:38px; height:38px; display:grid; place-items:center; border:1px solid #596375; border-radius:10px; background:#141a22; color:#d5b66b; }
-.warAbilityLevel svg { position:absolute; inset:6px; width:24px; height:24px; fill:rgba(213,182,107,.14); stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
-.warAbilityLevel.passive { color:#82b5df; }
-.warAbilityLevel.passive svg { fill:rgba(130,181,223,.12); }
-.warAbilityLevel strong { position:relative; z-index:1; margin-top:17px; padding:0 3px; border-radius:4px; background:#0a0d12; color:#edf1f7; font-size:10px; line-height:13px; }
-.warAbilityLevel strong small { display:inline; margin:0; color:#9da9ba; font-size:9px; }
-.warAbilityLevel.maxed { border-color:#70c892; box-shadow:0 0 0 1px rgba(112,200,146,.24); }
-.warAbilityLevel.needs-upgrade { border-color:#98605d; }
-.warAbilityMaxed { position:absolute; top:-5px; right:-5px; width:15px; height:15px; border-radius:50%; background:#286642; color:#eafff0; font-size:10px; font-weight:900; line-height:15px; }
+.abilityPair { display:inline-flex; gap:12px; vertical-align:middle; }
+.abilityIcon {
+ --edge:#f4c668;
+ position:relative;
+ display:inline-grid;
+ vertical-align:middle;
+ justify-items:center;
+ min-width:46px;
+ padding-bottom:5px;
+ line-height:1;
+}
+.abilityIcon.passive { --edge:#97cbef; }
+.abilityIcon img, .abilityFallback {
+ display:grid;
+ place-items:center;
+ width:42px;
+ height:42px;
+ border:2px solid var(--edge);
+ border-radius:50%;
+ background:#112538;
+ box-shadow:0 0 0 1px #090d15, 0 0 7px color-mix(in srgb,var(--edge) 30%,transparent);
+}
+.abilityValue {
+ justify-self:start;
+ z-index:1;
+ margin:-13px 0 0 -3px;
+ padding:3px 5px;
+ min-width:22px;
+ border-radius:14px;
+ border:1px solid var(--edge);
+ background:#081a2b;
+ color:white;
+ font:700 12px/14px system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+ text-align:center;
+}
+.abilityIcon.met .abilityValue { color:#acffd0; border-color:#6bd69b; background:#09251f; }
+.roadmapAbility { display:flex; gap:8px; align-items:center; margin-top:6px; }
 .warUnitGear { display:flex; justify-content:center; gap:5px; }
 .warGearItem { position:relative; width:38px; height:38px; display:grid; place-items:center; border:1px solid #46536a; border-radius:8px; background:#0c1118; }
 .warGearItem.ready { border-color:#70c892; }

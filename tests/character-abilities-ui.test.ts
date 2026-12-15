@@ -19,7 +19,7 @@ test("character ability actions track gates and stock, preserve nested expansion
  const guide=abilityGuideRows(catalog.characters,[unit],{Abraxas:guidance},{}).find(row=>row.id===unit.id)!;
  const props={unit,guide,guidance,evidence:[{url:"https://example.com/evidence",date:"2026-01-01",supports:["Active scaling"]}],badgeInventory:{Chaos:[{rarity:"Legendary",amount:3}]}};
  const view=render(createElement(CharacterAbilities,props));
- assert.ok(view.getByText("Level character to 42"));assert.ok(view.getByText(/^Target met$/));
+ assert.ok(view.getByText("Level character to 42"));assert.ok(view.getByText("17/17"));
  assert.ok(view.getByText("44"));
  const details=view.getByText("Active target details").closest("details")!;
  assert.equal(details.open,false);

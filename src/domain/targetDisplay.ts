@@ -6,8 +6,6 @@ export function abilityTargetMet(current:number|null|undefined,target:number|str
 
 export function formatAbilityTarget(current:number|null|undefined,target:number|string|null|undefined):string
 {
-    if(abilityTargetMet(current,target))return "Target met";
-    if(target===null||target===undefined||target==="RESEARCHING"||target==="Research needed")return "Target needs research";
-    if(current===null||current===undefined)return `Current unknown · target ${target}`;
-    return `${current} → ${target}`;
+    const level = current ?? "?";
+    return target != null && /^\d/.test(String(target)) ? `${level}/${target}` : String(level);
 }

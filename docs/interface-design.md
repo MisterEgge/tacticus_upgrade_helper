@@ -18,6 +18,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Offer every valid choice even when one is recommended. Show missing prerequisites beside incomplete options. Enforce game rules and ownership when applying a choice. A gap in the recommendation data should leave the choice available.
 - Put prerequisites and practical consequences beside the action they affect. Move detailed reasoning, sources, and future investment into disclosures.
 - Reuse the app's existing navigation, portraits, rank badges, and collapsible sections. Check the default view on a narrow screen and make edits keyboard-accessible.
+- Follow the game's visual language across the app. Prefer authentic artwork for characters, ranks, abilities, equipment and resources wherever available. Reuse shared components, keep accessible names and provide a readable fallback if artwork is missing. Only show game controls such as an upgrade plus when the app offers that action.
+- Use each unit's own active and passive icons in that order. Overlay a dark, high-contrast level badge on the lower-left edge. Show current/goal (for example, 26/26 or 30/26) even after reaching a goal. Preserve ranges and use a question mark for unknown levels. Show only the current level when no goal exists.
 - Confirm actions in place and name the changes when the result would otherwise be hard to see.
 
 ## Equipment · Specific Character

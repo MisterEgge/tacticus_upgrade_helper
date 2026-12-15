@@ -83,7 +83,7 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.equal(rarityTable.queryByRole("link",{name:/^Biovore(?: Biovore)?$/}),null);
     assert.ok(upgradeTable().getByRole("link", { name: /^Atlacoya(?: Atlacoya)?$/ }));
     assert.equal(upgradeTable().queryByRole("link", { name: /^Aesoth(?: Aesoth)?$/ }), null);
-    assert.match(now().getByText("Atlacoya").parentElement!.textContent!, /Active 1 → 35/);
+    assert.match(now().getByText("Atlacoya").parentElement!.textContent!, /1\/35/);
     assert.equal(now().queryByRole("link", {name:/Plan rank materials/}), null);
 
     const guide = () => {show("Battle guide");return within(view.getByRole("region", { name: "Raid battle guide" }));};
