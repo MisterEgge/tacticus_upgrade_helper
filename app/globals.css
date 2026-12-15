@@ -437,6 +437,34 @@ th,td { padding:12px 14px; }
 .filterChips button { min-height:38px; }
 .viewTabList { overflow-x:auto; scrollbar-width:thin; }
 .viewTabList [role=tab] { flex:0 0 auto; }
+.campaignTabs > .viewTabs > .viewTabList {
+ display:grid;
+ /* Fit at most eight campaigns across, including the seven 8px gaps. */
+ grid-template-columns:repeat(auto-fit,minmax(min(100%, max(9rem, 12.5% - 7px)),1fr));
+ gap:8px;
+ overflow:visible;
+ border:0;
+}
+.campaignTabs [role=tab][data-group] {
+ --accent:#abd3ff;
+ --tint:#17283d;
+ background:var(--tint);
+ color:var(--accent);
+ border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);
+ border-radius:8px;
+ padding:9px 8px;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ text-wrap:balance;
+}
+.campaignTabs [role=tab][data-group=mirror] { --accent:#d7bcff; --tint:#2a203d; }
+.campaignTabs [role=tab][data-group=event] { --accent:#87e0cd; --tint:#10312f; }
+.campaignTabs [role=tab][data-group]:hover { border-color:var(--accent); }
+.campaignTabs [role=tab][data-group][aria-selected=true] {
+ background:var(--accent);
+ color:#0c1420;
+ box-shadow:inset 0 -4px #0004;
+}
 .viewTabs > [role=tabpanel] { min-width:0; }
 .referenceDetails > summary,.collapsibleSection summary,.navGroup summary { text-underline-offset:3px; }
 .referenceDetails > summary:focus-visible,.collapsibleSection summary:focus-visible,.navGroup summary:focus-visible { outline:2px solid var(--link); outline-offset:3px; }

@@ -227,6 +227,11 @@ try
     const innerTabs = campaignTabs.window.document.querySelector('[aria-label="Campaigns"][role="tablist"]');
     assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Indomitus');
     const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
+    for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
+        const panel = progressPanel(campaignTabs, tab.textContent);
+        const group = panel.textContent.includes('Campaign Event') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
+        assert.equal(tab.dataset.group, group, tab.textContent);
+    }
     assert.equal(labels.length, new Set(labels).size);
     assert.ok(!labels.some(label => ['In progress','Completed','Priorities'].includes(label)));
     const rosters = JSON.parse(await readFile(path.join(root, 'config/campaign_rosters.json'), 'utf8'));
