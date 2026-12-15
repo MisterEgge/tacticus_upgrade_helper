@@ -1,0 +1,109 @@
+{
+  "reviewedOn": "2026-12-15",
+  "campaigns": {
+    "Indomitus": {
+      "ranks": {
+        "Tigurius": "Bronze I",
+        "Certus": "Bronze I",
+        "Bellator": "Silver I"
+      },
+      "note": "Build Bellator’s summons first. Players report three-star clears at Bronze I across the team. Silver I on Bellator gives you room to keep Tigurius and Certus out of danger.",
+      "guide": "https://www.terminusmaximus.com/campaigns/indomitus/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1o04v62",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1daimil"
+      ]
+    },
+    "Indomitus Mirror": {
+      "ranks": {
+        "Makhotep": "Bronze III",
+        "Imospekh": "Bronze III",
+        "Aleph-Null": "Silver II"
+      },
+      "note": "Try Silver I on Aleph-Null before investing further. Some clears at that rank used extra Necrons. Silver II gives the trio more margin while the scarabs draw fire.",
+      "guide": "https://www.terminusmaximus.com/campaigns/indomitus-mirror/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1m7h6kz",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1jnipa6/indomitus_mirror_75_3_star/"
+      ]
+    },
+    "Fall of Cadia": {
+      "ranks": {
+        "Angrax": "Silver I",
+        "Archimatos": "Silver II",
+        "Haarken": "Silver I"
+      },
+      "note": "Players report clears with low Silver teams and extra support. Compared with the guide, these goals give Archimatos and Haarken another rank step for the last battles. Use summons to protect the team.",
+      "guide": "https://www.terminusmaximus.com/campaigns/fall-of-cadia/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/12o0txe/fall_of_cadia_75/",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1eorcxr"
+      ]
+    },
+    "Fall of Cadia Mirror": {
+      "ranks": {
+        "Sibyll": "Silver I",
+        "Kut": "Silver I",
+        "Thaddeus": "Silver I"
+      },
+      "note": "Prioritize Thaddeus. Some players kept Kut and Sibyll at Bronze with stronger Imperial teammates. Silver I across the trio helps on missions with only three slots.",
+      "guide": "https://www.terminusmaximus.com/campaigns/fall-of-cadia-mirror/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1t12bsd/fall_of_cadia_mirror/",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1dbll4x/guide_and_help_for_new_player_less_than_3_months/"
+      ]
+    },
+    "Octarius": {
+      "ranks": {
+        "Gibbascrapz": "Bronze II",
+        "Snappawrecka": "Bronze II",
+        "Gulgortz": "Silver I"
+      },
+      "note": "Start with Gulgortz and Gibbascrapz’s tank. Some Bronze I support clears used an extra Ork. The extra step for Gibbascrapz and Snappawrecka gives them more protection if you bring only three.",
+      "guide": "https://www.terminusmaximus.com/campaigns/octarius/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1mtpjyk/min_req_for_octarius_campaign/",
+        "https://www.reddit.com/r/WH40KTacticus/comments/18p93hf"
+      ]
+    },
+    "Octarius Mirror": {
+      "ranks": {
+        "Godswyl": "Silver I",
+        "Burchard": "Silver I",
+        "Thoread": "Bronze II"
+      },
+      "note": "Try the last missions at Bronze II first. Players report three-star clears there, often with Imperial support. If the trio struggles, raise Burchard first, then Godswyl.",
+      "guide": "https://www.terminusmaximus.com/campaigns/octarius-mirror/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1017nfu",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1o4g3no"
+      ]
+    },
+    "Saim-Hann": {
+      "ranks": {
+        "Calandis": "Silver I",
+        "Aethana": "Silver I",
+        "Eldryon": "Silver II"
+      },
+      "note": "Silver I across the trio is a good first attempt. Several clears use Silver II on Eldryon. Develop his passive and Aethana’s passive before raising the whole team further.",
+      "guide": "https://www.terminusmaximus.com/campaigns/saim-hann/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1lgw89b/rank_requirements_to_3star_the_saimhann_campaign/",
+        "https://www.reddit.com/r/tacticus/comments/1c0dxpn"
+      ]
+    },
+    "Saim-Hann Mirror": {
+      "ranks": {
+        "Yazaghor": "Bronze I",
+        "Toth": "Bronze I",
+        "Abraxas": "Silver I"
+      },
+      "note": "Focus on Abraxas’s summons. Reports agree on Silver I for Abraxas but vary on the other two. Some used extra Chaos teammates, so test Yazaghor and Toth’s survival before spending more.",
+      "guide": "https://www.terminusmaximus.com/campaigns/saim-hann-mirror/",
+      "reports": [
+        "https://www.reddit.com/r/WH40KTacticus/comments/1csa5pu",
+        "https://www.reddit.com/r/WH40KTacticus/comments/1dbll4x/guide_and_help_for_new_player_less_than_3_months/"
+      ]
+    }
+  }
+}
