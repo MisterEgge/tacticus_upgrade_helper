@@ -12,6 +12,11 @@ import {getCampaignPlan} from "../lib/campaignPlan";
 import ViewTabs from "../components/ViewTabs";
 
 
+function sharedFaction(roster: {faction: string | undefined}[]) {
+    const faction = roster[0]?.faction;
+    return roster.every(member => member.faction === faction) ? faction : undefined;
+}
+
 export default async function Campaigns()
 {
 
@@ -28,9 +33,9 @@ export default async function Campaigns()
             </li>)}</ol>
         </details> : null;
         const roster = characters.map(({character,unit,guide,target}) => ({
-            name: character.name, id: character.id, unit, role: guide?.role, guide, target
+            name: character.name, faction: character.faction, id: character.id, unit, role: guide?.role, guide, target
         }));
-        return {label: name, group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
+        return {label: name, faction:sharedFaction(roster), group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
             <RequiredSummary members={roster}/>
             <CampaignSection mode="Regular" name={name} priorities={priorities(basePriorities)} finalBattle={regularFinal}
                 confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
@@ -72,9 +77,9 @@ export default async function Campaigns()
             const character = catalog.characters.find(row => row.name === name);
             const unit = report.roster.find(row => row.id === character?.id);
             const role = eventGuidance[event]?.roles[name];
-            return {name,id:character?.id,unit,role:index === 0 ? `Build first · ${role}` : role};
+            return {name,faction:character?.faction,id:character?.id,unit,role:index === 0 ? `Build first · ${role}` : role};
         });
-        tabs.push({label:event, group:"event", content:<>
+        tabs.push({label:event, faction:sharedFaction(roster), group:"event", content:<>
             <RequiredSummary members={roster}/>
             {tracks.map(({name,mode,rank,rarity,ability}) => <EventSection key={name} track={{name,mode,content:<>
                 <RequiredCharacters event members={roster.map(row => ({...row,rank,active:ability,passive:ability}))}/>

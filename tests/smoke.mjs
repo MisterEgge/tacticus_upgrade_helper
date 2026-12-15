@@ -223,6 +223,8 @@ try
     assert.match(campaigns, /Campaign Planner/);
     assert.doesNotMatch(campaigns, /Tyranids Elite|href="\/farming/);
     const progressPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
+    const trioCatalog = JSON.parse(await readFile(path.join(root,'data/character_catalog.json'),'utf8'));
+    const campaignCss = await readFile(path.join(root,'app/globals.css'),'utf8');
     const campaignTabs=new JSDOM(campaigns);
     const innerTabs = campaignTabs.window.document.querySelector('[aria-label="Campaigns"][role="tablist"]');
     assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Indomitus');
@@ -233,6 +235,10 @@ try
         assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
         const summary = panel.querySelector('.campaignSummary');
         const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
+        const factions = new Set(names.map(name=>trioCatalog.characters.find(c=>c.name===name)?.faction));
+        const faction = factions.size === 1 ? [...factions][0] : undefined;
+        assert.equal(tab.dataset.faction,faction,tab.textContent);
+        if (faction) assert.ok(campaignCss.toLowerCase().includes(`[data-faction="${faction.toLowerCase()}"`),faction);
         assert.deepEqual([...summary.querySelectorAll('img.portrait')].map(img=>img.alt),names);
         for (const member of summary.querySelectorAll(':scope > span')) {
             assert.equal(member.textContent.trim(),member.querySelector('.campaignRole').textContent.trim());
@@ -300,7 +306,6 @@ try
     campaignTabs.window.close();
     const incompleteCampaign=report.campaignProgress[0];
     const savedRoster = report.roster;
-    const trioCatalog = JSON.parse(await readFile(path.join(root,'data/character_catalog.json'),'utf8'));
     const buildOrder = goals['Indomitus Mirror'].buildOrder.map(row=>row.name);
     report.roster = [...buildOrder].reverse().map(name=>({
         ...savedRoster[0], name, id:trioCatalog.characters.find(c=>c.name===name).id,
