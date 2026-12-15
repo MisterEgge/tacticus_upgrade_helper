@@ -41,7 +41,7 @@ export default function LaviscusRoadmap({ roster, members, machine, orbInventory
         <div className="roadmapNow"><h3>Do next · checkpoint {next ?? (hasWork ? "complete" : "unlock lineup")}</h3>{work?.targets.length ? <><div className="roadmapNowGrid">{work.targets.map(target =>
         {
             const unit = units.get(target.name);
-            return <div className="roadmapNowItem" key={target.name}><strong>{target.name}</strong><span><RankText text={targetDetails(target, unit).join(" · ")}/></span>{unit && target.rank !== undefined && unit.rank < target.rank && target.name !== "Biovore" ? <Link href={`/farming?character=${encodeURIComponent(unit.id)}&target=${target.rank}`}>Plan rank materials →</Link> : null}</div>;
+            return <div className="roadmapNowItem" key={target.name}><strong>{target.name}</strong><span><RankText text={targetDetails(target, unit).join(" · ")}/></span></div>;
         })}</div></> : <p>{hasWork ? "All selected lineup checkpoints are met." : "Unlock selected characters to begin their upgrade plan."}</p>}</div>
         <RaidRarityPlan roster={roster} members={members} checkpoints={checkpoints} inventory={orbInventory}/>
         <div className="roadmapList">{checkpoints.map(checkpoint =>

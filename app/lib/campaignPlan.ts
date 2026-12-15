@@ -11,6 +11,9 @@ export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnTyp
     ]);
     const owned = new Map(report.roster.map(unit => [unit.id, unit]));
     return Object.entries(targets.campaigns).map(([name,campaign]) => {
+        const regularType = name.endsWith(" Mirror") ? "Mirror" : "Standard";
+        const regular = report.campaignProgress?.find(row => row.type === regularType && requiredCampaignName(row) === name);
+        const regularFinal = finalCampaignBattle(name, regularType, battles);
         const eliteType = name.endsWith(" Mirror") ? "EliteMirror" : "Elite";
         const progress = report.campaignProgress?.find(row => row.type === eliteType && requiredCampaignName(row) === name);
         const finalBattle = finalCampaignBattle(progress?.name ?? name,eliteType,battles);
@@ -23,6 +26,6 @@ export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnTyp
                 campaign:name, characterId:character.id, characterName:character.name, currentRank:unit?.rank ?? null,
                 targetRank:target?.rank, role:target?.role, confidence:target?.confidence, accountPriority:priorities[character.name]?.priority ?? 0,
             })).filter(row => row.recommendationPriority > 0).sort((a,b) => b.recommendationPriority-a.recommendationPriority) : [];
-        return {name, campaign, progress, finalBattle, characters, recommendations};
+        return {name, regular, regularFinal, progress, finalBattle, characters, recommendations};
     });
 }

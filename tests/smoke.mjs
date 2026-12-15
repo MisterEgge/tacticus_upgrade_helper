@@ -83,8 +83,6 @@ try
     assert.match(await get('/orbs'), /npm run refresh/);
     assert.match(await get('/onslaught'), /npm run refresh/);
     assert.match(await get('/upgrades'), /Run <code>npm run refresh<\/code> to load your roster/);
-    assert.match(await get('/material-completion'), /Account or farming data unavailable/);
-    assert.match(await get('/elite-farming-gaps'), /Elite access unknown/);
     const report = {
         generatedAt: '2026-09-01T12:00:00.000Z',
         source: { player: 'SYNTHETIC TEST FIXTURE', powerLevel: 52 },
@@ -222,38 +220,44 @@ try
     assert.match(campaigns, /Indomitus Mirror Elite/);
     assert.match(campaigns, /Stone I/);
     assert.match(campaigns, /<h2>Indomitus Mirror Elite<\/h2>.*?class="power">38/s);
-    assert.match(campaigns, /Elite 3★ Upgrade Planner/);
-    assert.match(campaigns, /class="campaignInvestmentGroup"><button type="button" class="campaignSectionToggle" aria-expanded="true" aria-controls="[^"]+"><h3>Indomitus Mirror Elite<\/h3>/);
-    assert.match(campaigns, /class="campaignSectionToggle" aria-expanded="true" aria-controls="[^"]+".*?Account-specific campaign priorities/s);
-    assert.match(campaigns, /class="power">38<strong> of \d+ missions cleared<\/strong>/);
-    assert.doesNotMatch(campaigns, /Tyranids Elite/);
+    assert.match(campaigns, /Campaign Planner/);
+    assert.doesNotMatch(campaigns, /Tyranids Elite|href="\/farming/);
     const progressPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
     const campaignTabs=new JSDOM(campaigns);
-    const innerTabs = progressPanel(campaignTabs,'In progress').querySelector('[aria-label="Campaigns in progress"]');
-    assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Priorities');
+    const innerTabs = campaignTabs.window.document.querySelector('[aria-label="Campaigns"][role="tablist"]');
+    assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Indomitus');
     const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
     assert.equal(labels.length, new Set(labels).size);
-    assert.ok(labels.includes('Indomitus Mirror'));
+    assert.ok(!labels.some(label => ['In progress','Completed','Priorities'].includes(label)));
+    const rosters = JSON.parse(await readFile(path.join(root, 'config/campaign_rosters.json'), 'utf8'));
+    for (const name of Object.keys(rosters.campaigns)) {
+        const panel = progressPanel(campaignTabs,name);
+        assert.ok(panel.textContent.includes(name+' Regular'));
+        assert.ok(panel.textContent.includes(name+' Elite'));
+        assert.deepEqual([...panel.querySelectorAll('.campaignThreeStar select')].map(el=>el.options.length),[76,41]);
+        assert.equal(panel.textContent.includes('Upgrade priorities'),name==='Indomitus Mirror');
+    }
     const armageddon = progressPanel(campaignTabs,'Armageddon');
-    assert.equal(armageddon.hidden, true);
     assert.match(armageddon.textContent, /Armageddon · Normal/);
     assert.match(armageddon.textContent, /Armageddon · Extremis/);
-    assert.doesNotMatch(armageddon.textContent, /Tyranids · Normal|Account-specific campaign priorities/);
-    assert.match(progressPanel(campaignTabs,'In progress').textContent,/Indomitus Mirror Elite/);
-    assert.equal(progressPanel(campaignTabs,'Completed').hidden,true);
-    assert.match(progressPanel(campaignTabs,'Completed').textContent,/No completed campaigns yet/);
-    assert.match(progressPanel(campaignTabs,'In progress').textContent,/Armageddon · Normal/);
-    assert.match(progressPanel(campaignTabs,'In progress').textContent,/Tyranids · Extremis/);
+    assert.doesNotMatch(armageddon.textContent, /Tyranids · Normal|Upgrade priorities/);
     campaignTabs.window.close();
     const incompleteCampaign=report.campaignProgress[0];
     report.campaignProgress[0]={...incompleteCampaign,highestCompletedBattle:40,highestUnlockedBattle:40};
     await writeFile(reportPath,JSON.stringify(report));
     const completedTabs=new JSDOM(await get('/campaigns'));
-    assert.match(progressPanel(completedTabs,'In progress').textContent,/Indomitus Mirror Elite/);
-    assert.match(progressPanel(completedTabs,'In progress').textContent,/40 of 40 missions cleared/);
-    assert.doesNotMatch(progressPanel(completedTabs,'Completed').textContent,/Indomitus Mirror Elite/);
-    assert.doesNotMatch(progressPanel(completedTabs,'Completed').textContent,/Account-specific campaign priorities/);
+    const cleared = progressPanel(completedTabs,'Indomitus Mirror');
+    assert.match(cleared.textContent,/40 of 40 missions cleared/);
+    assert.doesNotMatch(cleared.textContent,/100% complete|Upgrade priorities/);
     completedTabs.window.close();
+    report.campaignProgress.push({...incompleteCampaign, type:'Mirror', highestCompletedBattle:75, highestConfirmedThreeStarBattle:75});
+    await writeFile(reportPath,JSON.stringify(report));
+    const verified = new JSDOM(await get('/campaigns'));
+    const modes = progressPanel(verified,'Indomitus Mirror').querySelectorAll('.campaignSection');
+    assert.match(modes[0].textContent,/100% complete/);
+    assert.doesNotMatch(modes[1].textContent,/100% complete/);
+    verified.window.close();
+    report.campaignProgress.pop();
     report.campaignProgress[0]=incompleteCampaign;
     await writeFile(reportPath,JSON.stringify(report));
     const dashboard = await get('/');
@@ -335,7 +339,8 @@ try
     assert.match(selectedHtml, /Turn orders for this archetype still need research/);
     assert.match(selectedHtml, /aria-label="Positioning guidance"/);
     assert.doesNotMatch(selectedHtml, /aria-label="Battle turn"/);
-    assert.match(selectedHtml, /Anuphet.*?Plan rank materials/s);
+    assert.match(selectedHtml, /Anuphet/);
+    assert.doesNotMatch(selectedHtml, /Plan rank materials/);
     const selectedRows = selectedHtml.match(/<tbody>(.*?)<\/tbody>/s)?.[1];
     assert.ok(selectedRows);
     assert.doesNotMatch(selectedRows, /Trajann|Vitruvius|Galatian/);
@@ -417,49 +422,10 @@ try
     assert.match(roadmap, /Biovore is a separate machine of war/);
     assert.match(await get('/review-status'), /Every owned character/);
     assert.match(await get('/sources'), /Shops &amp; Sources/);
-    assert.match(await get('/farming'), /Expected \/ battle/);
-    const completion = await get('/material-completion');
-    assert.match(completion, /Material Completion/);
-    assert.match(completion, /Through Adamantine II/);
-    assert.match(completion, /Engram Neurochip/);
-    assert.match(completion, /Done for owned roster/);
-    assert.match(completion, /Unowned demand/);
-    assert.doesNotMatch(completion, /Unknown future recipe/);
-    assert.match(await get('/material-completion?target=17'), /Through Diamond III/);
-    assert.match(await get('/material-completion?target=999'), /Choose a supported rank ceiling/);
-    const eliteGaps = await get('/elite-farming-gaps');
-    assert.match(eliteGaps, /Elite Farming Gaps/);
-    assert.match(eliteGaps, /Campaign unlock opportunities/);
-    assert.match(eliteGaps, /Include Mythic materials/);
-    assert.doesNotMatch(eliteGaps, /type="checkbox" name="mythic"[^>]*checked/);
-    assert.doesNotMatch(eliteGaps, /<small>Mythic<\/small>/);
-    assert.match(await get('/elite-farming-gaps?mythic=1'), /<small>Mythic<\/small>/);
-    assert.match(eliteGaps, /Unknown|No Elite source found/);
-    assert.match(await get('/elite-farming-gaps?mythic=1&needed=1&target=17'), /Owned demand through Diamond III/);
-    assert.match(await get('/elite-farming-gaps?target=999'), /Choose a supported rank ceiling/);
-    assert.match(await get('/farming'), /href="\/elite-farming-gaps"/);
-    assert.match(completion, /href="\/elite-farming-gaps\?target=19"/);
-    const savedProgress = report.campaignProgress;
-    const battleData = JSON.parse(await readFile(path.join(root, 'data/game/campaign-battles.json'), 'utf8'));
-    const eliteNames = [...new Set(Object.values(battleData).filter(battle => battle.campaignType === 'Elite').map(battle => battle.campaign))];
-    report.campaignProgress = eliteNames.map(name => ({ id: name, name, type: 'Elite', highestUnlockedBattle: 0, highestCompletedBattle: 0, battles: [] }));
-    await writeFile(reportPath, JSON.stringify(report));
-    const lockedGaps = await get('/elite-farming-gaps');
-    assert.match(lockedGaps, /Elite nodes locked/);
-    assert.match(lockedGaps, /class="campaignSectionToggle" aria-expanded="false" aria-controls="[^"]+"/);
-    assert.match(lockedGaps, /next useful unlock: battle/);
-    report.campaignProgress = savedProgress;
-    await writeFile(reportPath, JSON.stringify(report));
-    const farming = await get('/farming?character=necroSpyder&target=3');
-    assert.match(farming, /Synthetic excluded unit/);
-    assert.match(farming, /Calculate materials/);
-    assert.match(farming, /Expected \/ battle/);
-    assert.match(await get('/farming?character=necroSpyder&target=0'), /Choose a target rank/);
-    delete report.upgradeInventory;
-    await writeFile(reportPath, JSON.stringify(report));
-    assert.match(await get('/farming'), /Upgrade inventory unavailable/);
-    assert.match(await get('/material-completion'), /Upgrade inventory unavailable/);
-    assert.match(await get('/elite-farming-gaps'), /Upgrade inventory unavailable/);
+    for (const route of ['/farming','/material-completion','/elite-farming-gaps']) {
+        const retired = await fetch('http://127.0.0.1:3197'+route);
+        assert.equal(retired.status,404,route);
+    }
     for (const name of ['Imospekh', 'Anuphet', 'Thutmose', 'Makhotep'])
     {
         const character = catalog.characters.find(row => row.name === name);
@@ -472,7 +438,7 @@ try
     assert.match(warUpgrades.window.document.querySelector('h1').textContent,/Guild War lineups/);
     assert.equal(warUpgrades.window.document.querySelector('[aria-label="Guild War views"] [aria-selected="true"]').textContent,'Upgrades');
     assert.equal(warUpgrades.window.document.querySelector('[aria-label="War upgrade target"]').value,'silver');
-    assert.ok(warUpgrades.window.document.querySelector('a[href^="/farming?character="][href$="target=9"]'));
+    assert.equal(warUpgrades.window.document.querySelector('a[href^="/farming"]'),null);
     assert.match(warUpgrades.window.document.querySelector('main').textContent,/characters need upgrades for this suggested five/);
     assert.equal(warUpgrades.window.document.querySelectorAll('[aria-label="Defense upgrade opportunities"] article').length,1);
     const teamUpgradeLink=unreadyLineup.window.document.querySelector('a[href^="/war-defense?view=upgrades&side=defense"]');
@@ -635,7 +601,7 @@ try
     assert.match(guildRaidDom.window.document.querySelector('.raidOverview').textContent,/Recent guild battle.*Hive Tyrant/);
     assert.match(guildRaidDom.window.document.querySelector('.accountRaid').textContent,/Mortarion/);
     guildRaidDom.window.close();
-    console.log('PASS: production routes, report refresh, Mirror Elite planner, multi-rank farming, invalid goal and missing inventory states');
+    console.log('PASS: production routes, report refresh, campaign planner and retired farming routes');
 
 }
 finally
