@@ -5,6 +5,7 @@ import {getCampaignTargets,getCharacterCatalog} from "./catalog";
 import type {Report} from "./report";
 
 const communityGoals: Record<string, {
+    buildOrder: Array<{name:string; role:string; active:string; passive:string; eliteActive?:string; elitePassive?:string}>;
     ranks: Record<string, string>;
     note: string;
     guide: string;
@@ -25,15 +26,27 @@ export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnTyp
         const eliteType = name.endsWith(" Mirror") ? "EliteMirror" : "Elite";
         const progress = report.campaignProgress?.find(row => row.type === eliteType && requiredCampaignName(row) === name);
         const finalBattle = finalCampaignBattle(progress?.name ?? name,eliteType,battles);
-        const status = campaignCompletionStatus(progress?.highestCompletedBattle, finalBattle);
-        const characters = catalog.characters.filter(character => character.campaignsRequiredIn.includes(name)).map(character => ({
-            character, unit:owned.get(character.id), target:campaign.characters[character.name],
-        }));
-        const recommendations = status === "unfinished" ? characters.map(({character,unit,target}) =>
-            campaignRecommendationPriority({
+        const goals = communityGoals[name];
+        const order = goals?.buildOrder ?? [];
+        // Guidance orders the verified roster. It never grants a place in it.
+        const characters = catalog.characters.filter(character => character.campaignsRequiredIn.includes(name)).map(character => {
+            const guide = order.find(row => row.name === character.name);
+            return {
+                character, unit:owned.get(character.id), target:campaign.characters[character.name],
+                guide, position:guide ? order.indexOf(guide) : Infinity,
+            };
+        }).sort((a,b) => a.position - b.position);
+        function remaining(elite: boolean) {
+            const completed = (elite ? progress : regular)?.highestCompletedBattle;
+            if (campaignCompletionStatus(completed, elite ? finalBattle : regularFinal) !== "unfinished") return [];
+            return characters.map(({character,unit,target,guide}) => campaignRecommendationPriority({
                 campaign:name, characterId:character.id, characterName:character.name, currentRank:unit?.rank ?? null,
-                targetRank:target?.rank, role:target?.role, confidence:target?.confidence, accountPriority:priorities[character.name]?.priority ?? 0,
-            })).filter(row => row.recommendationPriority > 0).sort((a,b) => b.recommendationPriority-a.recommendationPriority) : [];
-        return {name, regular, regularFinal, goals: communityGoals[name], progress, finalBattle, characters, recommendations};
+                targetRank:elite ? target?.rank : goals?.ranks[character.name],
+                role:guide?.role ?? target?.role, confidence:elite ? target?.confidence : undefined,
+                accountPriority:priorities[character.name]?.priority ?? 0,
+            })).filter(row => row.recommendationPriority > 0);
+        }
+        return {name, regular, regularFinal, goals, progress, finalBattle, characters,
+            basePriorities:remaining(false), elitePriorities:remaining(true)};
     });
 }

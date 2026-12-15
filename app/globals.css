@@ -114,11 +114,33 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
  .eventTracker > button { width:100%; }
  .eventSection .campaignSectionToggle { flex-wrap:wrap; gap:8px; }
 }
-.campaignPriorities { padding:14px 18px; background:#101822; }
-.campaignPriorities h3 { margin:0; font-size:16px; }
+.campaignPriorities { margin-bottom:12px; }
+.campaignPriorities summary { color:#a9cdfa; cursor:pointer; font-size:14px; }
 .campaignPriorities ol { margin:8px 0 0; padding-left:22px; }
 .campaignPriorities li { padding:6px 0; }
 .campaignPriorities li > span { margin-right:12px; vertical-align:middle; }
+.campaignSection .campaignRoster { width:100%; min-width:0; table-layout:fixed; }
+.campaignRoster caption { text-align:left; font-size:16px; font-weight:700; padding:0 0 10px; }
+.campaignRoster th:first-child { width:34%; }
+.campaignRoster :is(td,th) { padding:9px 12px; white-space:normal; }
+.campaignRoster :is(th,td):not(:first-child) { text-align:center; }
+.campaignRoster .characterCell { min-width:0; gap:10px; }
+.campaignRoster .portrait { width:40px; height:40px; }
+.campaignRoster .characterCell strong { padding-bottom:16px; }
+.campaignRoster .campaignRole { display:block; margin:-18px 0 0 50px; color:#a7b6ca; font-size:12px; }
+.campaignRoster tr:first-child .campaignRole { color:#f7cf82; }
+.campaignGoal { display:inline-grid; position:relative; padding:3px; border-radius:8px; vertical-align:middle; }
+.campaignGoal.reached { outline:2px solid #5cd594; background:#102d25; }
+.campaignCheck { position:absolute; right:-6px; bottom:-5px; background:#74e6a7; color:#092118; border-radius:50%; width:16px; font:bold 12px/16px system-ui; }
+@media(max-width:730px) {
+ .campaignRoster thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .campaignRoster tbody tr { display:grid; grid-template-columns:1fr 1fr 1.35fr; border-top:1px solid #334155; padding:9px 0; align-items:start; }
+ .campaignRoster tbody td { padding:4px 1px; border:0; font-size:13px; }
+ .campaignRoster td:first-child { grid-column:1/-1; }
+ .campaignRoster td[data-label]::before { content:attr(data-label); display:block; color:#adbed2; font-size:11px; margin-bottom:6px; }
+ .campaignRoster .abilityPair { gap:5px; }
+ .campaignRoster .abilityValue { padding:3px; font-size:11px; }
+}
 @media(max-width:700px){.campaignSectionStatus{flex-wrap:wrap;justify-content:flex-end}.campaignStarSummary{order:2;width:100%}.campaignStarSummary span{margin-left:auto}.campaignObjective{display:block}}
 .shopCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin-top:24px}.shopCard,.shopSection{padding:20px}.shopCard h2{font-size:20px;margin-bottom:8px}.shopCard dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.shopCard dt{color:#9da9ba}.shopCard dd{margin:0}.shopCard a,.shopSection a,.sourceLink{color:#9ccaff}.shopSection{margin-top:24px}.shopSection table{min-width:850px}.shopSection td{max-width:260px;overflow-wrap:anywhere}.shopControls{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0;align-items:end}.shopControls label{display:flex;flex-direction:column;gap:6px;font-size:13px;max-width:100%}.shopControls input,.shopControls select,.shopControls button,.shopSection button{font:inherit;color:#edf1f7;background:#1b2330;border:1px solid #65758b;border-radius:8px;padding:9px;max-width:100%}.shopControls button{cursor:pointer}.shopControls button:disabled{opacity:.5}.shopControls .checkLabel{flex-direction:row;align-items:center}.shopSection details small{max-width:230px}.shopSection :focus-visible{outline:2px solid #9ccaff;outline-offset:3px}
 @media(max-width:600px){.shopCard,.shopSection{padding:14px}.shopControls{align-items:stretch;flex-direction:column}.shopSection table{min-width:850px}}

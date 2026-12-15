@@ -97,6 +97,12 @@
       "blob": "84b8504befa76ba584ab8eadefa533ed6959e66f",
       "sha256": "35bf2c6b12c706da4702769c4c0c3ecfd5c4c6f131cb256c1e679d63792aa246"
     },
+    "adamantine3.png": {
+      "commit": "a0a798010b4e36464504f7b74ff4d0824550e56a",
+      "path": "src/assets/images/snowprint_assets/ranks/ui_icon_rank_mythical_03.png",
+      "blob": "1148a8c71ce3edca1cc967fab6907c065f2603b5",
+      "sha256": "18a3d0e54d97e7c8b6004b4b0bd38922ff11a17691dfb72b3e4fc34f57f4221a"
+    },
     "adamantine2.png": {
       "path": "src/assets/images/snowprint_assets/ranks/ui_icon_rank_mythical_02.png",
       "blob": "747f250e9d6d10f962c0166d4761ce6e5d55b064",
