@@ -55,7 +55,7 @@ export default function AbilityBadgeBudget({rows,badgeInventory,defenseTeams,off
         {!isWarScope(scope)?<><label>Current rank<select value={minRank} onChange={event => setMinRank(Number(event.target.value))}>{rankFloors.map(option => <option key={option.level} value={option.level}>{option.label}</option>)}</select></label>
         <label>Plan through<select value={cap} onChange={event => setCap(Number(event.target.value))}>{caps.map(option => <option key={option.level} value={option.level}>{option.label}</option>)}</select></label></>:null}
     </div>
-        <ReferenceDetails label="How badge goals are calculated"><p>{scope==="priorities"?"Uses the modes and pinned characters on your Priorities page, in that order. Existing practical ability targets and the selected tier still limit the budget.":isWarScope(scope)?"War totals use your saved buildable lineups. Defense slots 1–2 target 35/35; later slots target 26/26. Offense uses each slot’s Gold or Silver target. A character selected on both sides counts once at the higher target. If no plan is saved, the War planner’s default distinct teams are used.":"Useful includes relevant raid roles, unfinished campaign requirements, account priorities and the supplied community table. Situational also includes buildable War options and raid flex roles. See Character Ratings for every character and the exact signals. Rank narrows the current roster; it does not gate ability levels."}</p></ReferenceDetails>
+        <ReferenceDetails label="How badge goals are calculated"><p>{scope==="priorities"?"Your priorities set the order. Each ability stops at its target or the selected tier, whichever comes first.":isWarScope(scope)?"Defense slots 1–2 target 35/35 and later slots 26/26. Offense uses the slot’s Gold or Silver target. Shared characters count once at the higher target.":"Useful includes Raid roles, required campaign characters and account priorities. Situational adds War and Raid flex options. Rank filters the roster only."}</p></ReferenceDetails>
         <AllianceTabs label="Badge budget alliance">{alliance=>{const group=groups.find(group=>group.alliance===alliance)!;return <section className="allianceContent" aria-label={`${alliance} badge budget`}>
             <p className="sub">{group.members.length} characters need badges for this goal.</p>
             <div className="badgeBudgetLayout">
@@ -70,6 +70,6 @@ export default function AbilityBadgeBudget({rows,badgeInventory,defenseTeams,off
             </table></div></section> : <p className="sub">No selected characters need badges through this tier.</p>}
             </div>
         </section>;}}</AllianceTabs>
-        <p className="sub">Next steps respect XP and rarity. Check badges and coins before spending.</p>
+        <p className="sub">Check badges and coins before upgrading.</p>
     </>;
 }

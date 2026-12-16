@@ -27,7 +27,7 @@ export default function ShopShoppingList({items}:{items:ShoppingItem[]}){
     action:<>{offers[0]?<Offer offer={offers[0]}/>:null}{offers.length>1?<details className="equipmentOpportunityOtherOffers"><summary>{offers.length-1} other shop{offers.length===2?"":"s"}</summary>{offers.slice(1).map(offer=><Offer key={`${offer.shop}:${offer.id}`} offer={offer}/>)}</details>:null}</>
    };
  });
- return <><p className="sub equipmentShopNote">Each item is an alternative; compare its recipients instead of adding copy counts. Confirm stock in-game.</p>
+ return <><p className="sub equipmentShopNote">Compare alternatives before buying. Don’t add their copy counts. Check stock in-game.</p>
   <EquipmentOpportunityGrid items={opportunities}/>
  </>;
 }

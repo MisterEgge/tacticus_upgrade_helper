@@ -4,7 +4,7 @@ Use this guide for every new page and when revising an existing one. The goal is
 
 ## Page structure
 
-- Start with one short page title and a sentence describing the task. Avoid repeating the title in another panel.
+- Start with one short page title. Add a sentence only if it changes what the player should do next. Avoid repeating the title in another panel.
 - Put the decision, next action, or key comparison first. Put filters beside the content they control.
 - Use the full desktop workspace for related information side by side. Keep cards and columns intrinsically sized so they collapse cleanly on narrow screens.
 - Keep reference material, methodology, alternatives, and per-character breakdowns behind a clearly named disclosure. Do not make a user read setup instructions before seeing useful results.

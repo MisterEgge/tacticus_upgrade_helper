@@ -18,5 +18,5 @@ export default async function Abilities()
  const ownedNames=new Set(report.roster.map(unit=>unit.name));
  const buildWarTeams=(plan:typeof offensePlan):WarBadgeTeam[]=>(plan.validatedFullLineups??[]).filter(team=>team.members.every(name=>ownedNames.has(name))).sort((a,b)=>b.wins/b.used-a.wins/a.used||b.used-a.used).map(team=>({name:team.name,used:team.used,members:team.members.map(name=>({name}))}));
  const defenseTeams=getAccountWarDefense(report).map(team=>({name:team.name,used:team.used,tier:team.tier,members:team.members.map(name=>({name}))}));
- return <main><Nav/><header><div><p className="eyebrow">ABILITIES</p><h1>Badge Budget</h1><p className="sub">Compare owned badges with the needs and shortfall for useful characters or your selected Guild War teams.</p></div></header><section className="panel detailPanel"><AbilityBadgeBudget rows={rows} badgeInventory={report.abilityBadges} defenseTeams={defenseTeams} offenseTeams={buildWarTeams(offensePlan)}/></section></main>;
+ return <main><Nav/><header><div><h1>Badge Budget</h1></div></header><section className="panel detailPanel"><AbilityBadgeBudget rows={rows} badgeInventory={report.abilityBadges} defenseTeams={defenseTeams} offenseTeams={buildWarTeams(offensePlan)}/></section></main>;
 }

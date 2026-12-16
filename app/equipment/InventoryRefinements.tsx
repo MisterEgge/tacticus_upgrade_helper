@@ -25,7 +25,7 @@ export default function InventoryRefinements({slots,inventory}:{slots:Slot[];inv
    action:<><strong>Refine {item.members.length} {item.members.length===1?"copy":"copies"}</strong><small>{copies.map(copy=>`${copy.amount} at level ${copy.level}`).join(" · ")} owned</small></>
   };
  });
- return <section className="equipmentShopSummary" aria-label="Refine inventory"><h2>Refine inventory</h2><p className="sub">Use copies you already own. Check coins and salvage before refining.</p>
+ return <section className="equipmentShopSummary" aria-label="Refine inventory"><h2>Refine inventory</h2><p className="sub">Check coins and salvage before refining.</p>
   <EquipmentOpportunityGrid items={opportunities}/>
  </section>;
 }
