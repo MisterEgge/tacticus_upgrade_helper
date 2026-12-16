@@ -12,14 +12,37 @@ const communityGoals: Record<string, {
     reports: string[];
 }> = rankGoals.campaigns;
 
+type RewardBattle = CampaignBattleDefinition & {
+    rewards?: {potential?: {id:string; effective_rate?:number; chance_numerator?:number}[]};
+};
+
+export function campaignShardDrops(battles:RewardBattle[]) {
+    const drops = new Map<string,Set<string>>();
+    for (const battle of battles) {
+        const campaign = battle.campaign.replace(/ (Standard|Elite|Extremis)( Challenge)?$/, "");
+        for (const reward of battle.rewards?.potential ?? []) {
+            const id = /^(?:shards|mythicShards)_(.+)$/.exec(reward.id)?.[1];
+            if (!id || (reward.effective_rate ?? reward.chance_numerator ?? 0) <= 0) continue;
+            const ids = drops.get(campaign) ?? new Set<string>();
+            ids.add(id);
+            drops.set(campaign,ids);
+        }
+    }
+    // Missing from the battle export. https://www.terminusmaximus.com/campaign-event/blood-angels/
+    if (!drops.has("Armageddon")) drops.set("Armageddon",new Set([
+        "bloodIntercessor","bloodDeathCompany","bloodSanguinary","bloodTerminator","bloodMephiston"
+    ]));
+    return drops;
+}
+
 export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnType<typeof getCharacterCatalog>>) {
     const [targets, battles, priorities] = await Promise.all([
         getCampaignTargets(),
-        readFile("data/game/campaign-battles.json","utf8").then(text => Object.values(JSON.parse(text) as Record<string,CampaignBattleDefinition>)),
+        readFile("data/game/campaign-battles.json","utf8").then(text => Object.values(JSON.parse(text) as Record<string,RewardBattle>)),
         readFile("config/character_priorities.json","utf8").then(text => JSON.parse(text) as Record<string,{priority:number}>),
     ]);
     const owned = new Map(report.roster.map(unit => [unit.id, unit]));
-    return Object.entries(targets.campaigns).map(([name,campaign]) => {
+    const plan = Object.entries(targets.campaigns).map(([name,campaign]) => {
         const regularType = name.endsWith(" Mirror") ? "Mirror" : "Standard";
         const regular = report.campaignProgress?.find(row => row.type === regularType && requiredCampaignName(row) === name);
         const regularFinal = finalCampaignBattle(name, regularType, battles);
@@ -49,4 +72,5 @@ export async function getCampaignPlan(report: Report, catalog: Awaited<ReturnTyp
         return {name, regular, regularFinal, goals, progress, finalBattle, characters,
             basePriorities:remaining(false), elitePriorities:remaining(true)};
     });
+    return {plan,shards:campaignShardDrops(battles)};
 }
