@@ -4,6 +4,7 @@
 
 - Read this guide and the relevant linked page guide before every interface change. Show shared context once above the views it describes. Repeat only what players need to identify a row or compare distinct values.
 - Keep only text that immediately helps the player decide or act on the current page. Omit storage details, implementation notes, repeated guidance and descriptions of obvious controls. Keep meaningful warnings and actionable errors.
+- Let a clear title stand on its own. Skip category labels and introductions that repeat the tabs. Add a disclosure only when it reveals a decision, tradeoff or evidence the player cannot already see. In Transfers, show the recipient, replacement and donor once, with slots, levels and priority context.
 - Before shipping a change, compare related views side by side, especially different modes on the same page. Check the information included, labels, column order, icons, spacing, goal states and missing data at desktop and phone widths. Use one shared component when the player is making the same decision.
 
 - Help players organize their roster and choose upgrades at any stage, from unlocking the first campaign to completing advanced modes. Use the player's roster, recorded progress and chosen goals. Never assume a particular account, endgame focus or completed prerequisite.

@@ -29,7 +29,7 @@ export default function PriorityEditor({initial, configured, characters}: {initi
     const pinned = preferences.characters.flatMap(id => characters.find(unit => unit.id === id) ?? []);
     const matches = query.trim() ? characters.filter(unit => !preferences.characters.includes(unit.id) && unit.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 12) : [];
     return <div className="priorityEditor">
-        <section className="panel priorityModes"><h2>Invest in this order</h2><p className="sub">Move a mode up or down. Turn it off to leave it out of account recommendations.</p>
+        <section className="panel priorityModes"><h2>Invest in this order</h2>
             <ol>{preferences.modes.map((mode, index) => <li key={mode}><strong>{PRIORITY_LABELS[mode]}</strong><div className="priorityControls">
                 <button type="button" aria-label={`Move ${PRIORITY_LABELS[mode]} up`} disabled={saving || index === 0} onClick={() => update({...preferences, modes: move(preferences.modes, index, -1)})}>Up</button>
                 <button type="button" aria-label={`Move ${PRIORITY_LABELS[mode]} down`} disabled={saving || index === preferences.modes.length - 1} onClick={() => update({...preferences, modes: move(preferences.modes, index, 1)})}>Down</button>
@@ -37,9 +37,9 @@ export default function PriorityEditor({initial, configured, characters}: {initi
             </div></li>)}</ol>
             {PRIORITY_MODES.filter(mode => !preferences.modes.includes(mode)).map(mode => <button className="priorityEnable" type="button" key={mode} disabled={saving} onClick={() => update({...preferences, modes: [...preferences.modes, mode as PriorityMode]})}>Include {PRIORITY_LABELS[mode]}</button>)}
             {!preferences.modes.length ? <p>Only pinned characters will be prioritized.</p> : null}
-            <p className="sub">Completed campaigns drop out automatically. Unknown campaign progress stays eligible until synced. <Link href="/guild-raid">Edit your Raid team</Link> or <Link href="/war-defense">review War teams</Link>.</p>
+            <p className="sub"><Link href="/guild-raid">Edit your Raid team</Link> or <Link href="/war-defense">review War teams</Link>.</p>
         </section>
-        <section className="panel priorityCharacters"><h2>Characters first <small>(optional)</small></h2><p className="sub">Pin up to 30 owned characters above the mode order. Your teams stay the same; normal upgrade requirements still apply.</p>
+        <section className="panel priorityCharacters"><h2>Characters first <small>(optional)</small></h2><p className="sub">Pin up to 30 characters ahead of all modes.</p>
             <ol>{pinned.map((unit, index) => <li key={unit.id}><CharacterName id={unit.id} name={unit.name}/><div className="priorityControls">
                 <button type="button" aria-label={`Move ${unit.name} up`} disabled={saving || index === 0} onClick={() => update({...preferences, characters: move(preferences.characters, index, -1)})}>Up</button>
                 <button type="button" aria-label={`Move ${unit.name} down`} disabled={saving || index === pinned.length - 1} onClick={() => update({...preferences, characters: move(preferences.characters, index, 1)})}>Down</button>
@@ -50,7 +50,6 @@ export default function PriorityEditor({initial, configured, characters}: {initi
             {!characters.length ? <p className="sub">Sync Account to choose individual characters.</p> : query.trim() && !matches.length ? <p className="sub">No matching unpinned characters.</p> : null}
         </section>
         <div className="prioritySave"><button type="button" disabled={saving} onClick={save}>{saving ? "Saving…" : configured ? "Update priorities" : "Set priorities"}</button><button type="button" disabled={saving} onClick={() => update({...DEFAULT_PRIORITIES, modes: [...DEFAULT_PRIORITIES.modes], characters: []})}>Restore defaults</button>
-            <p className="sub">Saving updates your account recommendations.</p>
             {message ? <p role="status">{message}</p> : null}{error ? <p role="alert">{error}</p> : null}
         </div>
     </div>;

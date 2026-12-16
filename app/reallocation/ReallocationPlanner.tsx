@@ -62,8 +62,7 @@ export default function ReallocationPlanner(props:ReallocationProps){
 
 export function GearTransferTable({transfers,hideEmpty=false}:{transfers:GearTransfer[];hideEmpty?:boolean}){
  if(hideEmpty&&!transfers.length)return null;
- return <>
-  <section className="gearTransfers" aria-label="Suggested gear transfers">{transfers.length?<h2>Transfers ({transfers.length})</h2>:null}{transfers.length?<ol className="gearTransferList">{transfers.map(item=><li className="gearTransferCard" key={`${item.characterId}:${item.slotId}`}>
+ return <section className="gearTransfers" aria-label="Suggested gear transfers">{transfers.length?<h2>Transfers ({transfers.length})</h2>:null}{transfers.length?<ol className="gearTransferList">{transfers.map(item=><li className="gearTransferCard" key={`${item.characterId}:${item.slotId}`}>
    <div className="gearTransferInstruction" role="group" aria-label={`Transfer from ${item.character} to ${item.recipient}`}>
     <div className="gearTransferRecipient"><strong>Upgrade</strong><Link className="characterLink" href={`/characters/${encodeURIComponent(item.recipientId)}#equipment`}><CharacterName name={item.recipient} id={item.recipientId}/></Link><EquipmentSlot slotId={item.recipientSlot}/><small>{item.role}</small></div>
    <div className="gearTransferReplacement" role="group" aria-label={`Replace equipment in ${equipmentSlotLabel(item.recipientSlot)}`}>
@@ -71,10 +70,7 @@ export function GearTransferTable({transfers,hideEmpty=false}:{transfers:GearTra
     <span className="gearTransferArrow" aria-hidden="true">→</span>
     <div><small>With</small><Link className="sourceLink" href={`/sources?item=${encodeURIComponent(item.itemId)}`}><ResourceName id={item.itemId} name={item.itemName}/></Link><small className="gearTransferItemMeta">{item.rarity?<RarityBadge rarity={item.rarity}/>:null}Level {item.level}</small></div>
    </div>
-   <div className="gearTransferDonor"><strong>Take from</strong><Holder item={item}/><EquipmentSlot slotId={item.slotId}/><small>Lower priority · {/No recorded|No active role/.test(item.reason)?"Bench":item.reason}</small></div>
+   <div className="gearTransferDonor"><strong>Take from</strong><Holder item={item}/><EquipmentSlot slotId={item.slotId}/><small>{/No recorded|No active role/.test(item.reason)?"Bench":item.reason}</small></div>
    </div>
-   <details><summary>Move details</summary><p>{item.character}&apos;s {equipmentSlotLabel(item.slotId)} will be empty after the move. This copy is assigned once.</p></details>
-  </li>)}</ol>:<div className="empty">No gear transfers recommended.</div>}</section>
-  {transfers.length?<p className="sub">Apply these moves in-game, then sync your account.</p>:null}
- </>;
+  </li>)}</ol>:<div className="empty">No gear transfers recommended.</div>}</section>;
 }

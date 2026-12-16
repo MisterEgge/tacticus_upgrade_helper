@@ -474,9 +474,6 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .gearTransferCard .characterLink { display:block; }
 .gearTransferCard .characterCell strong { overflow-wrap:anywhere; font-size:14px; }
 .gearTransferArrow { color:#9ccaff; font-size:20px; text-align:center; }
-.gearTransferCard details { grid-column:1/-1; font-size:12px; color:#9da9ba; }
-.gearTransferCard summary { cursor:pointer; }
-.gearTransferCard details p { margin:8px 0 0; }
 .equipmentViewTabs button[aria-pressed=true] { border-color:#9ccaff; background:#273344; }
 @media(max-width:800px) { .gearTransferCard { grid-template-columns:minmax(0,1fr); padding:12px; gap:16px; } .gearTransferReplacement { border-top:1px solid #303b4b; padding-top:12px; } }
 .raidSideBossGuide { padding:20px 22px; }
@@ -673,7 +670,6 @@ th,td { padding:12px 14px; }
 .gearTransferRecipient,.gearTransferDonor { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
 .gearTransferRecipient>strong,.gearTransferDonor>strong,.gearTransferRecipient>small,.gearTransferDonor>small { flex-basis:100%; }
 .gearTransferDonor { border-left:1px solid #303b4b; padding-left:16px; }
-.gearTransferCard details { margin-top:12px; }
 .equipmentActions .campaignChevron { font-size:12px; font-weight:700; }
 @media(max-width:800px) { .gearTransferInstruction { grid-template-columns:minmax(0,1fr); gap:16px; } .gearTransferDonor { border-left:0; padding-left:0; } }
 

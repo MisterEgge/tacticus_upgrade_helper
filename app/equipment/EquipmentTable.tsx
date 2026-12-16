@@ -69,11 +69,14 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
   {scope==="character"?<SpecificCharacterEquipment context={{...transferContext,campaignHelpers}} roles={planningRoles} protectedRoles={roles} warUnknown={warUnknown}/>:<>
   <input className="equipmentSearch" aria-label="Search equipment upgrades" placeholder="Search character, item, slot, or shop…" value={query} onChange={event=>setQuery(event.target.value)}/>
   {scope==="raid"&&!raid.size?<p className="sub">Choose your <Link className="sourceLink" href="/guild-raid">main Raid team</Link> to see its equipment upgrades.</p>:null}
-  <ReferenceDetails label="Equipment goals and caps"><p>{goalScope?"Raid shows useful Epic and Legendary alternatives where compatible. Gold War minimum is Epic 9; Silver War minimum is Rare 7. These are minimum goals, not downgrade instructions. Higher tiers remain alternatives, not additional required copies. Defense reserves are excluded.":"Choose target rarities for this planning view."}</p><p>Your saved account priorities set the inventory order. Each copy is assigned once across the roster. Block replacements favor verified higher chance. The refinement threshold compares expected blocked damage over three hits using the equipped booster; it is general guidance, not a survival guarantee. Level-up affordability and current shop stock must be checked in-game.</p></ReferenceDetails>
+  <ReferenceDetails label="Equipment goals and caps">
+   {goalScope && <p>Raid targets Epic or Legendary. War minimums are Epic 9 for Gold and Rare 7 for Silver. Keep stronger gear. Defense reserves are excluded.</p>}
+   <p>Account priorities determine who gets each copy. Block upgrades favor higher chances. Refinement estimates use three hits and the equipped booster.</p>
+  </ReferenceDetails>
   {!goalScope?<fieldset className="equipmentRarityFilter"><legend>Target rarity</legend>{equipmentTargetRarities.map(rarity=><label key={rarity}><input type="checkbox" checked={selected[rarity]} onChange={event=>setSelected(current=>({...current,[rarity]:event.target.checked}))}/><RarityBadge rarity={rarity}/></label>)}</fieldset>:null}
   <ViewTabs label="Equipment tasks" defaultTab={initialTab==="transfers"?"Transfers":initialTab==="refine"?"Refine":initialTab==="shop"?"Shop upgrades":"Equip now"} tabs={[
-  {label:"Equip now",content:<CollapsibleSection title="Equip now" summary={`${ready.length} upgrades ready from inventory`} className="equipmentActions" showToggleLabel>
-   {ready.length?<UpgradeTable slots={ready} kind="ready"/>:<p className="sub">{query.trim()?"No inventory upgrades match this search.":"No inventory upgrades ready for this team."}</p>}
+  {label:"Equip now",content:<CollapsibleSection title="Equip now" summary={`${ready.length} ready`} className="equipmentActions" showToggleLabel>
+   {ready.length?<UpgradeTable slots={ready} kind="ready"/>:<p className="sub">{query.trim()?"No inventory upgrades match this search.":"No inventory upgrades for this focus."}</p>}
    {outsideReady>0?<button className="sourceLink" onClick={()=>setScope("all")}>{outsideReady} equip-now actions outside this focus · View full roster</button>:null}
   </CollapsibleSection>},
   {label:"Transfers",content:<GearTransferTable transfers={visibleTransfers}/>},
