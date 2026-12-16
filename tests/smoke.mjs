@@ -233,9 +233,15 @@ try
     const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
     for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
         const views = campaignPanel(campaignTabs,tab.textContent);
-        assert.deepEqual([...views.querySelectorAll('[role=tab]')].map(el=>el.textContent),['Plan','Shards']);
-        const list = views.querySelector('.campaignShards');
-        assert.ok(list.closest('[role=tabpanel]').hidden);
+        assert.equal(views.querySelector('[role=tab]'),null);
+        const cards=views.querySelectorAll('.campaignPlanGrid > .campaignCards');
+        assert.deepEqual([...cards].map(group=>group.querySelector('h2').textContent),['Required Characters','Available Shards']);
+        const list=cards[1];
+        assert.equal(cards[0].nextElementSibling,list);
+        assert.ok(list.nextElementSibling.matches('.campaignSection'));
+        for (const card of views.querySelectorAll('.campaignCards li')) {
+            assert.equal(card.querySelector('strong').textContent,card.querySelector('img.portrait').alt);
+        }
         const ids = [...list.querySelectorAll('img.portrait')].map(img=>img.getAttribute('src'));
         const sources = ['', ' Elite',' Standard',' Extremis',' Standard Challenge',' Extremis Challenge'].map(suffix=>tab.textContent+suffix);
         const expected = new Set(shardBattles.filter(b=>sources.includes(b.campaign)).flatMap(b=>b.rewards?.potential??[])
@@ -248,21 +254,18 @@ try
         assert.equal(new Set(ids).size,ids.length);
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes(' · Extremis') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
-        assert.equal(panel.querySelectorAll('.campaignSummary').length,1);
         assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tab.textContent);
         assert.equal(panel.querySelectorAll('input[role="switch"]').length,2);
         assert.equal(panel.querySelectorAll('select').length,0);
-        const summary = panel.querySelector(':scope > .campaignSummary');
+        const summary = cards[0];
         const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
         const factions = new Set(names.map(name=>trioCatalog.characters.find(c=>c.name===name)?.faction));
         const faction = factions.size === 1 ? [...factions][0] : undefined;
         assert.equal(tab.dataset.faction,faction,tab.textContent);
         if (faction) assert.ok(campaignCss.toLowerCase().includes(`[data-faction="${faction.toLowerCase()}"`),faction);
         assert.deepEqual([...summary.querySelectorAll('img.portrait')].map(img=>img.alt),names);
-        for (const member of summary.querySelectorAll(':scope > span')) {
-            assert.equal(member.textContent.trim(),member.querySelector('.campaignRole').textContent.trim());
-        }
-        assert.equal(panel.firstElementChild.querySelector('strong').textContent,'Required Characters');
+        assert.equal(summary.querySelectorAll('.campaignRole').length,names.length);
+        assert.equal(list.querySelector('.campaignRole'),null);
         assert.equal(panel.querySelectorAll('.campaignSection .campaignRole').length,0);
         assert.doesNotMatch(panel.textContent,/steps? left/i);
         assert.equal(tab.dataset.group, group, tab.textContent);

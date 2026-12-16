@@ -6,7 +6,7 @@ import CharacterName from "../components/CharacterName";
 import CampaignSection from "./CampaignSection";
 import { getReport } from "../lib/report";
 import { getCampaignEvidence, getCharacterCatalog } from "../lib/catalog";
-import RequiredCharacters, {RequiredSummary} from "./RequiredCharacters";
+import RequiredCharacters, {CampaignCards} from "./RequiredCharacters";
 import {getCampaignPlan} from "../lib/campaignPlan";
 import ViewTabs from "../components/ViewTabs";
 
@@ -35,8 +35,7 @@ export default async function Campaigns()
         const roster = characters.map(({character,unit,guide,target}) => ({
             name: character.name, faction: character.faction, id: character.id, unit, role: guide?.role, guide, target
         }));
-        return {label: name, faction:sharedFaction(roster), group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
-            <RequiredSummary members={roster}/>
+        return {label: name, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
             <CampaignSection mode="Regular" name={name} priorities={priorities(basePriorities)} finalBattle={regularFinal}
                 confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
                 {...completion(name)}>
@@ -79,8 +78,7 @@ export default async function Campaigns()
             const role = eventGuidance[event]?.roles[name];
             return {name,faction:character?.faction,id:character?.id,unit,role:index === 0 ? `Build first · ${role}` : role};
         });
-        tabs.push({label:event, faction:sharedFaction(roster), group:"event", content:<>
-            <RequiredSummary members={roster}/>
+        tabs.push({label:event, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group:"event", content:<>
             {tracks.map(({name,mode,rank,rarity,ability}) => <CampaignSection key={name} name={name} mode={mode} {...completion(name)}>
                 <RequiredCharacters event members={roster.map(row => ({...row,rank,active:ability,passive:ability}))}/>
                 <ReferenceDetails label={`${rarity} cap · ${rank} · ${ability}/${ability}`}>
@@ -91,15 +89,12 @@ export default async function Campaigns()
         </>});
     }
     const charactersById = new Map(catalog.characters.map(character=>[character.id,character]));
-    const campaigns = tabs.map(tab => {
-        const characters = [...shards.get(tab.label) ?? []].flatMap(id=>charactersById.get(id) ?? []);
-        return {...tab,content:<div className="campaignViews">
-            <ViewTabs label={tab.label+" views"} defaultTab="Plan" tabs={[
-                {label:"Plan",content:<div className="campaignPlanGrid">{tab.content}</div>},
-                {label:"Shards",content:characters.length ? <ul className="campaignShards">
-                    {characters.map(({id,name})=><li key={id}><CharacterName id={id} name={name}/></li>)}
-                </ul> : <p>Shard drops haven’t been verified yet.</p>}
-            ]}/>
+    const campaigns = tabs.map(({required,content,...tab}) => {
+        const characters = [...(shards.get(tab.label) ?? [])].flatMap(id=>charactersById.get(id) ?? []);
+        return {...tab,content:<div className="campaignPlanGrid">
+            {required}
+            <CampaignCards title="Available Shards" members={characters}/>
+            {content}
         </div>};
     });
     return <main>
