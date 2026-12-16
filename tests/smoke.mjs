@@ -222,14 +222,30 @@ try
     assert.doesNotMatch(campaigns,/Saved in this browser|Challenge missions|through mission|missions cleared/i);
     assert.match(campaigns, /Campaign Planner/);
     assert.doesNotMatch(campaigns, /Tyranids Elite|href="\/farming/);
-    const progressPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
+    const campaignPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
     const trioCatalog = JSON.parse(await readFile(path.join(root,'data/character_catalog.json'),'utf8'));
     const campaignCss = await readFile(path.join(root,'app/globals.css'),'utf8');
+    const progressPanel=(dom,label)=>campaignPanel(dom,label).querySelector('.campaignPlanGrid');
+    const shardBattles=Object.values(JSON.parse(await readFile(path.join(root,'data/game/campaign-battles.json'),'utf8')));
     const campaignTabs=new JSDOM(campaigns);
     const innerTabs = campaignTabs.window.document.querySelector('[aria-label="Campaigns"][role="tablist"]');
     assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Indomitus');
     const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
     for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
+        const views = campaignPanel(campaignTabs,tab.textContent);
+        assert.deepEqual([...views.querySelectorAll('[role=tab]')].map(el=>el.textContent),['Plan','Shards']);
+        const list = views.querySelector('.campaignShards');
+        assert.ok(list.closest('[role=tabpanel]').hidden);
+        const ids = [...list.querySelectorAll('img.portrait')].map(img=>img.getAttribute('src'));
+        const sources = ['', ' Elite',' Standard',' Extremis',' Standard Challenge',' Extremis Challenge'].map(suffix=>tab.textContent+suffix);
+        const expected = new Set(shardBattles.filter(b=>sources.includes(b.campaign)).flatMap(b=>b.rewards?.potential??[])
+            .filter(r=>/^(shards|mythicShards)_/.test(r.id)&&(r.effective_rate??r.chance_numerator)>0).map(r=>r.id.split('_')[1]));
+        if (!expected.size && tab.textContent==='Armageddon') {
+            for (const name of ['Mataneo','Lucien','Nicodemus','Cezare','Mephiston']) expected.add(trioCatalog.characters.find(c=>c.name===name).id);
+        }
+        assert.ok(expected.size,tab.textContent);
+        assert.deepEqual(new Set(ids),new Set([...expected].map(id=>'/characters/'+id+'.png')),tab.textContent);
+        assert.equal(new Set(ids).size,ids.length);
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes(' · Extremis') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
         assert.equal(panel.querySelectorAll('.campaignSummary').length,1);

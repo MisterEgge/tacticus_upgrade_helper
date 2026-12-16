@@ -35,6 +35,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Campaign priorities
 
+- Each campaign and event has Plan and Shards tabs. Open Plan first. In Shards, combine repeatable character drops across difficulties, keep mirrors separate and show each character once with a portrait and name regardless of ownership. Leave energy costs and material farming out.
 - Place one compact Required Characters summary with portraits and role labels only between the campaign tabs and the two difficulties. Both tables show Character, Current Rank, 3★ Rank Goal and Active / Passive. When the player meets or exceeds the goal, outline Current Rank in green with a check. Leave the goal unhighlighted and omit step counts. Keep evidence and longer notes in a disclosure. Events follow the same layout with Rank Cap for the event ceiling.
 - Sort each mandatory trio by campaign investment order with the carry first. Keep the order stable across roster subsets and difficulties. Filter already met or unavailable upgrades out of actionable priorities without reshuffling the remaining characters. Event ordering applies only within that event.
 

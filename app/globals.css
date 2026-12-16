@@ -103,14 +103,19 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .campaignPriorities li { padding:6px 0; }
 .campaignPriorities li > span { margin-right:12px; vertical-align:middle; }
 .campaignTabs { container-type:inline-size; }
-.campaignTabs > .viewTabs > [role=tabpanel]:not([hidden]) {
+.campaignViews .viewTabList { width:min(100%,240px); }
+.campaignShards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; list-style:none; padding:0; }
+.campaignShards li { background:#111720; border:1px solid #293444; border-radius:10px; padding:12px; }
+.campaignShards .portrait { width:52px; height:52px; }
+.campaignShards .characterCell { min-width:0; }
+.campaignPlanGrid {
  display:grid;
  grid-template-columns:minmax(0,1fr);
  align-items:start;
  gap:14px;
 }
 @container (min-width:1214px) {
- .campaignTabs > .viewTabs > [role=tabpanel]:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .campaignPlanGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .campaignTabs .campaignSection { min-width:0; margin:0; }
 .campaignTabs .campaignSectionToggle { flex-wrap:wrap; gap:10px; }

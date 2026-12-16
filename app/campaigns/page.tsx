@@ -22,7 +22,7 @@ export default async function Campaigns()
     const [report,catalog,evidence]=await Promise.all([getReport(),getCharacterCatalog(),getCampaignEvidence()]);
     if (!report) return <main><Nav/><div className="empty">Account data unavailable. Run <code>npm run refresh</code>.</div></main>;
     const completion = (title:string) => ({cookie:report.clearCookie!, saved:report.manualClears?.includes(title) ?? false});
-    const plan=await getCampaignPlan(report,catalog);
+    const {plan,shards}=await getCampaignPlan(report,catalog);
     const tabs = plan.map(({name, regular, regularFinal, goals, progress, finalBattle, characters, basePriorities, elitePriorities}) => {
         const priorities = (recommendations: typeof basePriorities) => recommendations.length ? <details className="campaignPriorities">
             <summary>Upgrade priorities · {recommendations.length}</summary>
@@ -90,11 +90,23 @@ export default async function Campaigns()
             </CampaignSection>)}
         </>});
     }
+    const charactersById = new Map(catalog.characters.map(character=>[character.id,character]));
+    const campaigns = tabs.map(tab => {
+        const characters = [...shards.get(tab.label) ?? []].flatMap(id=>charactersById.get(id) ?? []);
+        return {...tab,content:<div className="campaignViews">
+            <ViewTabs label={tab.label+" views"} defaultTab="Plan" tabs={[
+                {label:"Plan",content:<div className="campaignPlanGrid">{tab.content}</div>},
+                {label:"Shards",content:characters.length ? <ul className="campaignShards">
+                    {characters.map(({id,name})=><li key={id}><CharacterName id={id} name={name}/></li>)}
+                </ul> : <p>Shard drops haven’t been verified yet.</p>}
+            ]}/>
+        </div>};
+    });
     return <main>
         <Nav/>
         <header><div><h1>Campaign Planner</h1>
             <ReferenceDetails label="About campaign goals"><p>Fully Cleared means 3★ on every campaign mission or Gold on every event mission, including challenges.</p><p>Ability icons show the current level and, when available, the goal after the slash. Gold marks active abilities and blue marks passives.</p><p>3★ rank goals combine campaign guides and player reports. You may clear earlier depending on abilities, gear, positioning and teammates. Elite has separate targets. Event caps do not affect priorities.</p></ReferenceDetails>
         </div></header>
-        {tabs[0] && <div className="campaignTabs"><ViewTabs paired label="Campaigns" defaultTab={tabs[0].label} tabs={tabs}/></div>}
+        {tabs[0] && <div className="campaignTabs"><ViewTabs paired label="Campaigns" defaultTab={tabs[0].label} tabs={campaigns}/></div>}
     </main>;
 }
