@@ -14,11 +14,18 @@ type Member = {
     passive: string | number | undefined;
 };
 
-export function RequiredSummary({members}: {members: Pick<Member,"name" | "id" | "role">[]}) {
-    return <div className="campaignSummary">
-        <strong>Required Characters</strong>
-        {members.map(({name,id,role}) => <span key={name}><CharacterPortrait name={name} id={id}/><small className="campaignRole">{role}</small></span>)}
-    </div>;
+type CardMember = Pick<Member,"name" | "id"> & {role?: string | undefined};
+
+export function CampaignCards({title,members}: {title:string; members:CardMember[]}) {
+    return <section className="campaignCards">
+        <h2>{title}</h2>
+        {members.length ? <ul>
+            {members.map(({name,id,role}) => <li key={id ?? name}>
+                <CharacterPortrait name={name} id={id}/>
+                <div><strong>{name}</strong>{role && <small className="campaignRole">{role}</small>}</div>
+            </li>)}
+        </ul> : <p>Shard drops haven’t been verified yet.</p>}
+    </section>;
 }
 
 export default function RequiredCharacters({members, event = false}: {members: Member[]; event?: boolean}) {
