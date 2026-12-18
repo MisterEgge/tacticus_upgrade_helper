@@ -68,7 +68,7 @@ export function GearTransferTable({transfers,hideEmpty=false}:{transfers:GearTra
    <div className="gearTransferReplacement" role="group" aria-label={`Replace equipment in ${equipmentSlotLabel(item.recipientSlot)}`}>
     <div><small>Replace</small><ResourceName id={item.replacesId} name={item.replacesName}/><small className="gearTransferItemMeta">{item.replacesRarity?<RarityBadge rarity={item.replacesRarity}/>:null}Level {item.replacesLevel}</small></div>
     <span className="gearTransferArrow" aria-hidden="true">→</span>
-    <div><small>With</small><Link className="sourceLink" href={`/sources?item=${encodeURIComponent(item.itemId)}`}><ResourceName id={item.itemId} name={item.itemName}/></Link><small className="gearTransferItemMeta">{item.rarity?<RarityBadge rarity={item.rarity}/>:null}Level {item.level}</small></div>
+    <div><small>With</small><ResourceName id={item.itemId} name={item.itemName}/><small className="gearTransferItemMeta">{item.rarity?<RarityBadge rarity={item.rarity}/>:null}Level {item.level}</small></div>
    </div>
    <div className="gearTransferDonor"><strong>Take from</strong><Holder item={item}/><EquipmentSlot slotId={item.slotId}/><small>{/No recorded|No active role/.test(item.reason)?"Bench":item.reason}</small></div>
    </div>

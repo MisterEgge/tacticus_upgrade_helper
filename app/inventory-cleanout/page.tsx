@@ -1,7 +1,6 @@
 import ReferenceDetails from "../components/ReferenceDetails";
 import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
-import Link from "next/link";
 import Nav from "../components/Nav";
 import {getReport} from "../lib/report";
 import {getCharacterCatalog} from "../lib/catalog";
@@ -26,7 +25,7 @@ export default async function InventoryCleanout({searchParams}:{searchParams:Pro
  return <main><Nav/><header><div><h1>Inventory Cleanout</h1></div></header>
   <form className="panel goalForm" action="/inventory-cleanout"><label>Keep equipment for<select name="scope" defaultValue={reserveLocked?"all":"owned"}><option value="all">Owned + locked characters</option><option value="owned">Owned roster only</option></select></label><button type="submit">Update reserves</button><small>{reserveLocked?"Locked characters receive their own future reserves.":"Keeps equipment for owned characters; future unlocks are listed separately."}</small></form>
   <CollapsibleSection title="Equip before cleaning out" summary={`${ready.length} reserved replacements`} defaultOpen={ready.length>0}>
-   {ready.length?<div className="tableWrap"><table><thead><tr><th>Character</th><th>Equip from inventory</th><th>Copy level</th></tr></thead><tbody>{ready.map(slot=><tr key={`${slot.character}:${slot.slotId}`}><td><CharacterName name={slot.character} id={slot.characterId}/></td><td><Link className="sourceLink" href={`/sources?item=${encodeURIComponent(slot.allocatedItemId!)}`}>{slot.target}</Link></td><td>{slot.allocatedLevel??1}</td></tr>)}</tbody></table></div>:<p className="sub">No immediate replacement allocations. Useful and future copies are still protected below.</p>}
+   {ready.length?<div className="tableWrap"><table><thead><tr><th>Character</th><th>Equip from inventory</th><th>Copy level</th></tr></thead><tbody>{ready.map(slot=><tr key={`${slot.character}:${slot.slotId}`}><td><CharacterName name={slot.character} id={slot.characterId}/></td><td><strong>{slot.target}</strong></td><td>{slot.allocatedLevel??1}</td></tr>)}</tbody></table></div>:<p className="sub">No immediate replacement allocations. Useful and future copies are still protected below.</p>}
   </CollapsibleSection>
   <CleanoutTable rows={rows} reserveLocked={reserveLocked}/>
   <ReferenceDetails label="Salvage safety checks"><p>Only excess level-1 copies qualify. Keep planned copies first, then the strongest remaining gear. Review leveled copies and lower-chance block items manually.</p><p>Check unresolved compatibility and level requirements before salvaging.</p><small>Source snapshot: {shops?.sourceCommit??"unavailable"} · {sourceMatches?`${pool.characters.length} source characters plus verified owned slots`:"source mismatch or missing character data — salvage disabled"}</small></ReferenceDetails>
