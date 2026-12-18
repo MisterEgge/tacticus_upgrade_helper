@@ -44,6 +44,7 @@ try
         assert.equal(response.status, 200, route);
         const html = (await response.text()).replace(/<!--.*?-->/gs, "");
         assert.doesNotMatch(html,/href=["']\/(?:sources|shops)(?:[?#"'])/,route);
+        assert.doesNotMatch(html,/check (?:badges and )?coins|check upgrade costs before honoring/i,route);
         if (raw || !response.headers.get("content-type")?.includes("text/html")) return html;
         // Cost assertions concern visible names and numbers. Image coverage is
         // checked against the raw response separately, independent of wrappers.
@@ -657,7 +658,7 @@ try
     await writeFile(reportPath,JSON.stringify(report));
     const eligibleAbility=await get('/characters/'+bellator.id);
     assert.match(eligibleAbility,/Next level 42 eligible · badges covered/);
-    assert.match(eligibleAbility,/Check coins before upgrading/);
+    assert.doesNotMatch(eligibleAbility,/check coins/i);
     abilityUnit.progressionIndex=9;abilityUnit.abilities[0].level=35;
     await writeFile(reportPath,JSON.stringify(report));
     assert.match(await get('/characters/'+bellator.id),/Ascend to Legendary/);

@@ -101,7 +101,7 @@ export function orbUpgradeAction(row: ReturnType<typeof orbPlan>["rows"][number]
     if (row.next.promotions > 0) return `Next: promote with ${progressionStep(row.progressionIndex)!.shards} shards.`;
     if (row.allocations.some(cost => cost.shortfall === null)) return "Sync orb inventory.";
     if (row.allocations.some(cost => cost.shortfall! > 0)) return "Collect missing orbs.";
-    return "Orbs and shards reserved · check coins, then upgrade.";
+    return "Shards covered and orbs reserved.";
 }
 
 /** Shopping budget for each owned character's next orb spend, once its full

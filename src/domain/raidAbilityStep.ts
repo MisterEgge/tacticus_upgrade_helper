@@ -9,7 +9,7 @@ export function raidAbilityStep(level:number|null,target:string,xpLevel:number|n
     const rarityCap=abilityLevelCap(rarity);
     if(rarityCap===null)return "Rarity cap unknown · verify in game";
     const reachable=Math.min(first,xpLevel,rarityCap);
-    if(reachable>level)return `Level eligible: ${level} → ${reachable} · check badges and coins${first>reachable?` · goal ${first} needs ${xpLevel<first?"XP":""}${xpLevel<first&&rarityCap<first?" and ":""}${rarityCap<first?"rarity":""}`:""}`;
+    if(reachable>level)return `Level eligible: ${level} → ${reachable}${first>reachable?` · goal ${first} needs ${xpLevel<first?"XP":""}${xpLevel<first&&rarityCap<first?" and ":""}${rarityCap<first?"rarity":""}`:""}`;
     const blocks=[...(xpLevel<=level?[`XP for level ${level+1}`]:[]),...(rarityCap<=level?[`rarity above ${rarity}`]:[])];
     return `${blocks.join(" and ")||"Progression"} needed before next ability level`;
 }

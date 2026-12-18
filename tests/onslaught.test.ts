@@ -87,7 +87,7 @@ test("Legendary shard goals include covered intermediate steps and rank usefulne
  assert.match(rareCovered.reasons[0]!,/Epic shards covered/);
  const covered=onslaughtPriorities([{...intermediate,shards:250}],{}, {},new Map(),{})[1]!;
  assert.equal(covered.rows[0]?.futureRarity,true);
- assert.match(covered.rows[0]!.reasons[0]!,/check upgrade costs before honoring/);
+ assert.match(covered.rows[0]!.reasons[0]!,/shards covered$/);
  const warOnly={...untracked,progressionIndex:6,shards:0};
  assert.equal(onslaughtPriorities([warOnly],{}, {},new Map([[warOnly.name,26]]),{})[1]!.rows.length,0);
  const gold=onslaughtPriorities([warOnly],{}, {},new Map([[warOnly.name,35]]),{})[1]!.rows[0]!;
@@ -120,7 +120,7 @@ test("quiet Chaos tracks suggest owned next-rarity projects before optional reso
  assert.deepEqual(chaos.rows.map(row=>row.id),[ready.id,near.id,far.id]);
  assert.ok(chaos.rows.every(row=>row.futureRarity&&!row.resourceBanking&&!row.orbPool&&!row.badgeNeeds.length));
  assert.deepEqual(chaos.rows[0]!.milestone,{from:"Rare",to:"Epic",shardsNeeded:50,shardShortfall:0});
- assert.match(chaos.rows[0]!.reasons[0]!,/Epic shards covered · check upgrade costs before honoring/);
+ assert.match(chaos.rows[0]!.reasons[0]!,/Epic shards covered$/);
  assert.equal(chaos.rows[1]!.goalRarity,"Legendary");
  assert.deepEqual(chaos.rows[1]!.battles,{min:1,max:1});
  const banking=onslaughtPriorities([legendary],{Chaos:[{rarity:"Legendary",amount:100}]},{},new Map(),{})[2]!.rows[0]!;

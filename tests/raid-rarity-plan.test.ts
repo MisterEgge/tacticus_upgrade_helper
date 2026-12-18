@@ -13,7 +13,7 @@ test("Laviscus team promotion plan orders Kariyan, Laviscus, Trajann and Kharn; 
  assert.deepEqual(plan.rows.map(row=>row.unit.name),["Kariyan","Laviscus","Trajann","Kharn","Gulgortz"]);
  const lav=plan.rows[1]!;
  assert.equal(lav.next.to,13);assert.equal(lav.next.shards,150);assert.equal(lav.reserved,10);
- assert.match(lav.action,/Promote now/);
+ assert.match(lav.action,/^Shards (?:and orbs )?covered/);
  assert.equal(lav.totalShards,900);assert.equal(lav.totalShardShortfall,746);
  assert.equal(lav.totalMythicShards,20);assert.deepEqual(lav.costs,{Legendary:45,Mythic:10});
  assert.equal(plan.rows[0]!.reserved,1);assert.equal(plan.rows[0]!.orbShortfall,9);
@@ -27,7 +27,7 @@ test("only shard-ready next spends reserve shared orbs; a blocked first choice d
  const plan=raidRarityPlan(members(units),units,[],inventory);
  assert.equal(plan.rows.find(row=>row.unit.name==="Laviscus")!.reserved,0);
  assert.equal(plan.rows.find(row=>row.unit.name==="Kharn")!.reserved,15);
- assert.match(plan.rows.find(row=>row.unit.name==="Kharn")!.action,/Promote now/);
+ assert.match(plan.rows.find(row=>row.unit.name==="Kharn")!.action,/^Shards (?:and orbs )?covered/);
 });
 
 test("first Mythic timing is a planning recommendation, with Journey costs and no extra Mythic stars",()=>{
@@ -37,7 +37,7 @@ test("first Mythic timing is a planning recommendation, with Journey costs and n
  assert.match(plan.rows[0]!.action,/Build rank/);assert.equal(plan.rows[0]!.reserved,0);
  kariyan.rank=17;plan=raidRarityPlan(members(units),units,[],stock);
  assert.equal(plan.rows[0]!.next.shards,0);assert.equal(plan.rows[0]!.next.mythicShards,20);
- assert.equal(plan.rows[0]!.reserved,10);assert.match(plan.rows[0]!.action,/Promote now/);
+ assert.equal(plan.rows[0]!.reserved,10);assert.match(plan.rows[0]!.action,/^Shards (?:and orbs )?covered/);
  kariyan.progressionIndex=16;kariyan.rarity="Mythic";
  assert.equal(raidRarityPlan(members(units),units,[],stock).rows.some(row=>row.unit.name==="Kariyan"),false);
 });
@@ -55,7 +55,7 @@ test("current checkpoint rarity gates precede long-term Mythic planning and excl
 test("unknown progression and stock cannot become false spend-ready recommendations",()=>{
  const units=roster();units[0]!.progressionIndex=-1;
  let plan=raidRarityPlan(members(units),units,[],null);
- assert.deepEqual(plan.invalid,["Laviscus"]);assert.equal(plan.rows.some(row=>/Promote now/.test(row.action)),false);
+ assert.deepEqual(plan.invalid,["Laviscus"]);assert.equal(plan.rows.some(row=>/^Shards (?:and orbs )?covered/.test(row.action)),false);
  units[0]!.progressionIndex=12;units[0]!.shards=NaN;
  plan=raidRarityPlan(members(units),units,[],inventory);
  assert.equal(plan.rows.find(row=>row.unit.name==="Laviscus")!.reserved,0);

@@ -108,7 +108,7 @@ export function onslaughtPriorities(candidates:OnslaughtCandidate[],orbs:OrbInve
     (utilityAtLeast(unit.utility.tier,"Situational")||unit.utility.communityScore!==null||unit.utility.accountPriority>0);
    if(!immediate&&!futureRarity&&!resourceBanking)return [];
    const reasons:string[]=[];
-   if(futureRarity)reasons.push(shardShortfall===null?"Next rarity project · sync shard balance":milestone?.shardShortfall?`Next rarity project · ${milestone.shardShortfall} shards short of ${milestone.to}`:`${milestone?.to} shards covered · check upgrade costs before honoring`);
+   if(futureRarity)reasons.push(shardShortfall===null?"Next rarity project · sync shard balance":milestone?.shardShortfall?`Next rarity project · ${milestone.shardShortfall} shards short of ${milestone.to}`:`${milestone?.to} shards covered`);
    if(resourceBanking)reasons.push("Resource banking · no verified current shortage");
    if(needsShards)reasons.push(shardShortfall===null?"Shard balance unknown · sync before spending":milestone?.shardShortfall?`${milestone.shardShortfall} shards short of ${milestone.to}`:`${milestone?.to} shards covered · building toward ${goalRarity}`);
    if(helpsOwnOrb&&!needsShards&&!futureRarity)reasons.push(`Reach ${milestone?.to} · ${ownOrbShort} ${reward.orb} orbs short`);
