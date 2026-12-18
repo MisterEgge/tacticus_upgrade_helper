@@ -27,9 +27,7 @@ export default function EquipmentOpportunityGrid({ items }: { items: EquipmentOp
             const recipients = [...new Map(item.recipients.map(recipient => [recipient.characterId ?? recipient.character, recipient])).values()];
             return <article className="equipmentOpportunityCard" key={item.id} aria-label={`${item.name}: ${item.quantity} ${item.quantity === 1 ? "copy" : "copies"} ${item.quantityLabel ?? "needed"}`}>
                 <header className="equipmentOpportunityHeader">
-                    <Link className="sourceLink" href={`/sources?item=${encodeURIComponent(item.id)}`}>
-                        <ResourceName id={item.id} name={item.name}/>
-                    </Link>
+                    <ResourceName id={item.id} name={item.name}/>
                     <span className="equipmentOpportunityQuantity"><strong>{item.quantity}</strong><small>{item.quantityLabel ?? (item.quantity === 1 ? "copy" : "copies")}</small></span>
                 </header>
                 <div className="equipmentOpportunitySlots">{item.slots.map(slotId => <EquipmentSlot key={slotId} slotId={slotId}/>)}</div>

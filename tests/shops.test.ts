@@ -105,26 +105,6 @@ test("Mythic accounts omit unresolved lower Crusade tiers while preserving other
     assert.equal(source.accountContext,undefined);
 });
 
-test("Mythic shop UI hides ambiguous Crusade gear by default and reveals it as reference",async suite=>{
-    const {JSDOM}=await import("jsdom"),{createElement}=await import("react");
-    const dom=new JSDOM("<!doctype html><html><body></body></html>",{url:"http://localhost/"});
-    const descriptors=new Map<string,PropertyDescriptor|undefined>();
-    for(const key of ["window","self","document","navigator","HTMLElement","Node","Event","MutationObserver","localStorage"]){descriptors.set(key,Object.getOwnPropertyDescriptor(globalThis,key));Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key as keyof typeof dom.window]});}
-    const {render,fireEvent,cleanup,act}=await import("@testing-library/react");
-    suite.after(async()=>{await act(async()=>cleanup());dom.window.close();for(const [key,descriptor] of descriptors){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}});
-    const {default:ShopBrowser}=await import("../app/sources/ShopBrowser");
-    const source:ShopCatalog={...catalog,accountContext:shopAccountContext([{progressionIndex:16}],52),shops:[catalog.shops[0]!,{...catalog.shops[0]!,id:"crusade",name:"Crusade Shop",offers:[{...offer("itemsLegendary_I_Test"),id:"crusade:conditional",conditions:{lockId:"slot-lock"}}]}]};
-    const view=render(createElement(ShopBrowser,{catalog:source,labels:{},initialItem:"I_Test_L001",powerLevel:52,accountKey:"TEST"}));
-    const rows=()=>view.container.querySelectorAll("table")[0]!.querySelectorAll("tbody tr");
-    assert.equal(rows().length,2);
-    const toggle=view.getByRole("checkbox",{name:"Show unverified Crusade tiers (reference)"});
-    fireEvent.click(toggle);
-    assert.equal(rows().length,3);
-    assert.match(rows()[2]!.textContent!,/Crusade Shop.*Requirements unknown/);
-    fireEvent.click(toggle);
-    assert.equal(rows().length,2);
-});
-
 test("manual shop records require valid future observations and expire safely", () =>
 {
     const now = Date.UTC(2026, 8, 22, 12);

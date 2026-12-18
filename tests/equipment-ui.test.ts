@@ -59,7 +59,8 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.equal((view.queryByRole("button",{name:"Characters"}))===null,true);
  assert.equal((view.queryByRole("button",{name:"Item needs"}))===null,true);
  const shop=within(view.getByRole("region",{name:"Shop upgrade opportunities"}));
- assert.ok(shop.getByRole("link",{name:"Grand Ceremonial Knife"}));
+ assert.ok(shop.getByText("Grand Ceremonial Knife"));
+ assert.equal(shop.queryByRole("link",{name:"Grand Ceremonial Knife"}),null);
  assert.match(shop.getByRole("article",{name:/Grand Ceremonial Knife/}).textContent!,/715 Crusade Credits/);
  fireEvent.click(view.getByRole("tab",{name:"Equip now"}));
  assert.equal((ready.queryByRole("table"))===null,true);
@@ -201,7 +202,8 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.ok(pauldronPlan.rows[0]!.slots.some(slot=>slot.acquisition.some(source=>source.id==="I_Defensive_L002")));
  view.rerender(createElement(EquipmentTable,{key:"pauldron",transferContext:{...transferContext,raidNames:["Mataneo"]},inventory:pauldronReport.unequippedInventory,rows:pauldronPlan.rows}));
  fireEvent.click(view.getByRole("tab",{name:"Shop upgrades"}));
- assert.ok(view.getByRole("link",{name:"Artificer MK X Pauldron"}));
+ assert.ok(view.getByText("Artificer MK X Pauldron"));
+ assert.equal(view.queryByRole("link",{name:"Artificer MK X Pauldron"}),null);
  const equippedPlan=buildEquipmentPlan({...pauldronReport,roster:[unit("Mataneo","I_Defensive_L002","Artificer MK X Pauldron","BloodAngels")]},catalog,shops);
  assert.equal(equippedPlan.rows[0]!.slots.some(slot=>slot.acquisition.some(source=>source.id==="I_Defensive_L002")),false);
  const haloSlots=[{character:"Azrael",characterId:"darkAzrael",slotId:"Slot2",minimumLevel:4,currentItem:"Advanced Force Field",currentLevel:5,allocatedItemId:"I_Block_E004",acquisition:[{id:"I_Block_E004",name:"Master-Crafted Iron Halo"}]},{character:"Baldr",characterId:"spaceBaldr",slotId:"Slot2",minimumLevel:5,currentItem:"Advanced Force Field",currentLevel:7,allocatedItemId:"I_Block_E004",acquisition:[{id:"I_Block_E004",name:"Master-Crafted Iron Halo"}]}];

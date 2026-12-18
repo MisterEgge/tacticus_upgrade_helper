@@ -43,6 +43,7 @@ try
         const response = await fetch('http://127.0.0.1:3197' + route,accountPriorityCookie?{headers:{Cookie:accountPriorityCookie}}:{});
         assert.equal(response.status, 200, route);
         const html = (await response.text()).replace(/<!--.*?-->/gs, "");
+        assert.doesNotMatch(html,/href=["']\/(?:sources|shops)(?:[?#"'])/,route);
         if (raw || !response.headers.get("content-type")?.includes("text/html")) return html;
         // Cost assertions concern visible names and numbers. Image coverage is
         // checked against the raw response separately, independent of wrappers.
@@ -178,18 +179,6 @@ try
     assert.equal(passiveHonor.window.document.querySelector('[aria-label="Xenos honor priorities"] tbody a[href="/characters/orksRuntherd"]'), null);
     assert.match(passiveHonor.window.document.querySelector('main').textContent, /Snotflogga · Salvage Run strongboxes/);
     passiveHonor.window.close();
-    const snot = report.roster.at(-1);
-    snot.progressionIndex = 15;
-    await writeFile(reportPath, JSON.stringify(report));
-    const legendarySources = new JSDOM(await get('/sources?item=I_Crit_L010'));
-    assert.match(legendarySources.window.document.querySelector('table tbody').textContent, /Crusade Shop/);
-    legendarySources.window.close();
-    snot.progressionIndex = 16;
-    await writeFile(reportPath, JSON.stringify(report));
-    const mythicSources = new JSDOM(await get('/sources?item=I_Crit_L010'));
-    assert.doesNotMatch(mythicSources.window.document.querySelector('table tbody').textContent, /Crusade Shop/);
-    assert.match(mythicSources.window.document.querySelector('main').textContent, /Show unverified Crusade tiers \(reference\)/);
-    mythicSources.window.close();
     report.roster.pop();
     await writeFile(reportPath, JSON.stringify(report));
     const forcasDetail = await get('/characters/darkaCompanion');
@@ -548,8 +537,7 @@ try
     assert.match(roadmap, /Do next · checkpoint/);
     assert.match(roadmap, /Biovore is a separate machine of war/);
     assert.match(await get('/review-status'), /Every owned character/);
-    assert.match(await get('/sources'), /Shops &amp; Sources/);
-    for (const route of ['/farming','/material-completion','/elite-farming-gaps']) {
+    for (const route of ['/sources','/sources?item=I_Crit_L010','/shops','/farming','/material-completion','/elite-farming-gaps']) {
         const retired = await fetch('http://127.0.0.1:3197'+route);
         assert.equal(retired.status,404,route);
     }
@@ -602,7 +590,7 @@ try
     report.unequippedInventory.push({id:"I_Crit_L001",amount:3,level:5});
     await writeFile(reportPath,JSON.stringify(report));
     const inventoryDom=new JSDOM(await get('/inventory',true));
-    const knifeRows=[...inventoryDom.window.document.querySelectorAll('tbody tr')].filter(row=>row.querySelector('a[href="/sources?item=I_Crit_L001"]'));
+    const knifeRows=[...inventoryDom.window.document.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[data-resource-id="I_Crit_L001"]'));
     assert.equal(knifeRows.length,1,'one inventory balance per item across refinement stacks');
     assert.equal(knifeRows[0].querySelectorAll('td')[1].textContent,'5');
     assert.match(knifeRows[0].textContent,/3 × level 5.*2 × level 1/);
@@ -626,7 +614,7 @@ try
     report.equipmentAllocation.buyWatch.push({character:'Tyrith',characterId:tyrith.id,slotId:'Slot1',preferredLegendaryItemIds:['I_Crit_L010'],preferredLegendaryItems:['Grand Ceremonial Knife']});
     await writeFile(reportPath,JSON.stringify(report));
     const tyrithPage=await get('/characters/'+tyrith.id);
-    assert.match(tyrithPage,/href="\/sources\?item=I_Crit_L010"/);
+    assert.match(tyrithPage,/Grand Ceremonial Knife/);
     assert.match(tyrithPage,/Crusade Shop.*?Daily \(UTC\).*?715 Crusade Credits.*?Random item pool.*?Ad refresh/s);
     const rho=catalog.characters.find(character=>character.name==='Exitor-Rho');
     assert.ok(rho);
@@ -634,13 +622,12 @@ try
     report.unequippedInventory.push({id:'I_Defensive_L004',amount:1,level:1});
     await writeFile(reportPath,JSON.stringify(report));
     const rhoPage=await get('/characters/'+rho.id);
-    assert.match(rhoPage,/sources\?item=I_Defensive_E004/);
-    assert.match(rhoPage,/sources\?item=I_Defensive_L004/);
+    assert.match(rhoPage,/Grand Mantle/);
     assert.match(rhoPage,/Equip Grand Mantle/);
     assert.match(rhoPage,/Inventory copy reserved · level 1/);
     assert.match(await get('/characters/'+rho.id,true),/data-resource-id="I_Defensive_L004".*?<img/s);
     // Shared transfer props include other characters' targets; check this character's rendered recommendations.
-    assert.doesNotMatch(rhoPage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,""),/Fine Mantle|sources\?item=I_Defensive_R004/);
+    assert.doesNotMatch(rhoPage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,""),/Fine Mantle|data-resource-id="I_Defensive_R004"/);
     const abraxas=catalog.characters.find(character=>character.name==='Abraxas');
     report.roster.push({...report.roster[0],id:abraxas.id,name:'Abraxas',faction:'ThousandSons',rarity:'Legendary',progressionIndex:15,items:[{slotId:'Slot2',id:'I_Block_L006',name:'Warpforged Sigil of Corruption',rarity:'Legendary',level:11}]});
     report.unequippedInventory.push({id:'I_Block_L003',amount:1,level:1},{id:'I_Block_E006',amount:2,level:1});

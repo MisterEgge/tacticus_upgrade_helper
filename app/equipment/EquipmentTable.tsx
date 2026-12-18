@@ -27,7 +27,7 @@ type Row={character:string;characterId?:string;rarity:string;slots:Slot[]};
 function ItemIcon({id}:{id:string}){return <ResourceIcon id={id}/>;}
 function UpgradeItem({slot}:{slot:Slot}){
  const source=slot.acquisition.find(source=>source.id===slot.allocatedItemId)??slot.acquisition[0];
- return <span className="itemName">{source?<ItemIcon id={source.id}/>:null}{source?<Link className="sourceLink" href={`/sources?item=${encodeURIComponent(source.id)}`}>{source.name}</Link>:<strong>{slot.target}</strong>}</span>;
+ return <span className="itemName">{source?<ItemIcon id={source.id}/>:null}{source?<strong>{source.name}</strong>:<strong>{slot.target}</strong>}</span>;
 }
 function UpgradeTable({slots,kind}:{slots:Slot[];kind:"ready"|"level"}){
  return <div className="tableWrap"><table><thead><tr><th>Character</th><th>{kind==="ready"?"Equip this":"Item to level"}</th><th>{kind==="ready"?"Replace":"Next goal"}</th></tr></thead><tbody>{slots.map(slot=><tr key={`${slot.character}:${slot.slotId}:${slot.itemRarity}`}><td><CharacterName name={slot.character} id={slot.characterId}/><EquipmentSlot slotId={slot.slotId}/><small>{slot.goalLabel}</small></td><td>{kind==="ready"?<><UpgradeItem slot={slot}/><small>Level {slot.allocatedLevel??1}</small></>:<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small>Level {slot.currentLevel}</small></>}</td><td>{kind==="ready"?<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small><RarityBadge rarity={slot.currentRarity}/> / level {slot.currentLevel}</small></>:<>{slot.target}<small>Check coins and salvage</small></>}</td></tr>)}</tbody></table></div>;

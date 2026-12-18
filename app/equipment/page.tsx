@@ -1,6 +1,5 @@
 import {getGearTransferContext} from "../lib/gearTransferContext";
 import {getAccountEquipmentPlan} from "../lib/accountEquipmentPlan";
-import Link from "next/link";
 import {getEquipmentCharacters,getShopCatalog}from "../lib/shops";
 import {getCharacterCatalog}from "../lib/catalog";
 import Nav from "../components/Nav";
@@ -41,5 +40,5 @@ export default async function Equipment({searchParams}:{searchParams:Promise<{ta
   }
  }
  const goalRows=rows.map(row=>({...row,rarity:unitByName.get(row.character)?.rarity??"Unknown"}));
- return <main><Nav/><header><div><h1>Equipment upgrades</h1></div></header><section className="panel detailPanel equipmentPanel"><EquipmentTable key={selected.tab??"equip"} initialTab={selected.tab} transferContext={transferContext!} rows={goalRows} inventory={report.unequippedInventory}/></section><details className="equipmentAudit"><summary>Equipment checks · {defensiveIssues.length} health + armor checks needed · {report.equipmentAllocation.compatibilityUnknown.length} compatibility reviews</summary><p>{defensiveCorrect}/{defensiveAudit.length} eligible characters have health + armor equipment.</p>{defensiveIssues.length?<p>{defensiveIssues.map(row=>row.name).join(" · ")}</p>:null}{report.equipmentAllocation.compatibilityUnknown.length?<p>Compatibility needs review: {[...new Set(report.equipmentAllocation.compatibilityUnknown.map(row=>row.character))].join(" · ")}</p>:null}<Link className="sourceLink" href="/sources">Shop catalogs and stock tracking</Link></details></main>;
+ return <main><Nav/><header><div><h1>Equipment upgrades</h1></div></header><section className="panel detailPanel equipmentPanel"><EquipmentTable key={selected.tab??"equip"} initialTab={selected.tab} transferContext={transferContext!} rows={goalRows} inventory={report.unequippedInventory}/></section><details className="equipmentAudit"><summary>Equipment checks · {defensiveIssues.length} health + armor checks needed · {report.equipmentAllocation.compatibilityUnknown.length} compatibility reviews</summary><p>{defensiveCorrect}/{defensiveAudit.length} eligible characters have health + armor equipment.</p>{defensiveIssues.length?<p>{defensiveIssues.map(row=>row.name).join(" · ")}</p>:null}{report.equipmentAllocation.compatibilityUnknown.length?<p>Compatibility needs review: {[...new Set(report.equipmentAllocation.compatibilityUnknown.map(row=>row.character))].join(" · ")}</p>:null}</details></main>;
 }

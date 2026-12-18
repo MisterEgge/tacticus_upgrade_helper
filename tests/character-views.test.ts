@@ -85,7 +85,8 @@ test("compact roster filters and character controls retain useful actions and hi
  view.rerender(createElement(CharacterEquipment,{unit:rho,slots,shops:shopsData as ShopCatalog,powerLevel:52}));
  const gear=within(view.getByRole("table",{name:"Character equipment upgrades"}));
  assert.ok(gear.getByText("Equip Grand Mantle"));
- assert.ok(gear.getByRole("link",{name:"Where to get Grand Mantle"}));
+ assert.ok(gear.getAllByText("Grand Mantle").length);
+ assert.equal(view.container.querySelector('a[href^="/sources"]'),null);
  assert.ok(view.container.querySelector('[data-resource-id="I_Defensive_L004"] img'));
  const alternatives=gear.queryByText(/Other upgrade options/);
  if(alternatives){const details=alternatives.closest("details")!;assert.equal(details.open,false);fireEvent.click(alternatives);assert.equal(details.open,true);}
