@@ -13,44 +13,105 @@
   },
   "bosses": {
     "Avatar of Khaine": {
-      "rule": "Leave the marked fire lane before the delayed strike. Wrath can push adjacent characters away; rebuild the buff formation afterward.",
+      "cueReview": "2026-12-18",
+      "setup": "Leave the burning cone or strip before rebuilding adjacency.",
+      "cues": [
+        {"cue":"Short burning cone","ability":"Wailing Doom Sweeps","response":"The two-hex cone burns now and takes two Melta hits next boss turn. Flank outside the cone."},
+        {"cue":"Long burning strip","ability":"Wailing Doom Strikes","response":"The two-wide strip takes a Melta hit next boss turn. Cross the short edge to leave it."},
+        {"cue":"Wrath charging","ability":"Wrath of Khaine","response":"Move beyond range three or onto a healing hex before the next boss turn."}
+      ],
+      "rule": "Wrath can push adjacent characters away; rebuild the buff formation afterward.",
       "position": "Reserve a safe exit from fire for each melee character; survival takes priority over holding high ground.",
       "url": "https://tacticus.wiki.gg/wiki/Avatar_of_Khaine",
       "replay": { "url": "https://www.youtube.com/watch?v=7wltu4R6hbE", "creator": "Painhawk", "tier": "L5", "map": "Avatar_05", "lineup": ["Laviscus", "Kariyan", "Trajann", "Gulgortz", "Kharn"], "machine": "Biovore" }
     },
     "Belisarius Cawl": {
-      "rule": "Exit Solar Atomizer's marked lane. Arc Scourge chains through adjacent units and gains Machine Vengeance for Mechanical units hit.",
+      "cueReview": "2026-12-18",
+      "setup": "Step out of the beam and break any chain of adjacent allies.",
+      "cues": [
+        {"cue":"Two-wide marked line","ability":"Solar Atomizer","response":"Three Melta hits next boss turn. Leave sideways and rejoin on the flank."},
+        {"cue":"Units linked by adjacency","ability":"Arc Scourge","response":"A target within two hexes can chain to three more units immediately. Break the chain before ending your turn."}
+      ],
+      "rule": "Arc Scourge chains through adjacent units and gains Machine Vengeance for Mechanical units hit.",
       "position": "Keep an escape lane from the two-hex-wide beam; bringing Mechanical substitutes changes the risk of this formation.",
       "url": "https://tacticus.wiki.gg/wiki/Belisarius_Cawl",
       "replay": { "url": "https://www.youtube.com/watch?v=R-kYZJeIKSE", "creator": "Un4given", "tier": "L5", "map": "Cawl_03", "lineup": ["Laviscus", "Kariyan", "Trajann", "Kharn", "Dante"], "machine": "Biovore" }
     },
     "Ghazghkull": {
+      "cueReview": "2026-12-18",
+      "setup": "Check the remaining attack allowance and keep priority hits outside the marked path.",
+      "cues": [
+        {"cue":"Broad firing area to range three","ability":"Needs More Dakka!","response":"Shots land next boss turn. Adjacent units take extra hits. Move around his side."},
+        {"cue":"Charge path to range five","ability":"’Ere We Go!","response":"Next boss turn, characters in the path are stunned and enemy summons destroyed. Approach the far end from outside the path."}
+      ],
       "rule": "Prophet of Gork and Mork counts attacks, not individual hits. Spend the remaining allowance on Kariyan and Laviscus before low-value attacks; supporting battles can change that allowance.",
       "position": "Move out of marked charge and firing lanes. Do not crowd the highest-health melee target with fragile allies.",
       "url": "https://tacticus.wiki.gg/wiki/Ghazghkull",
       "replay": { "url": "https://www.youtube.com/watch?v=5T67YOUBLPo", "creator": "UltraBrother", "tier": "L5", "map": "Ghaz_04", "lineup": ["Laviscus", "Kariyan", "Trajann", "Aesoth", "Vitruvius"], "machine": "Biovore" }
     },
     "Hive Tyrant": {
+      "cueReview": "2026-12-18",
+      "setup": "Block nearby Ripper spawns without closing your melee route.",
+      "cues": [
+        {"cue":"Burrowing Rippers","ability":"Call Ripper Swarms","response":"Occupy a burrow hex before the next boss turn to block that spawn. Preserve a melee approach."},
+        {"cue":"Target within three hexes","ability":"Stranglethorn Cannon","response":"The shot splashes onto adjacent units. Space attackers apart before ending your turn."}
+      ],
       "rule": "Check the hive-fleet variant: Gorgon erodes armour, Kronos punishes nearby Psyker abilities, and Leviathan can revive adjacent allies. Catalyst temporarily raises defence.",
       "position": "Keep the melee route clear of adds; reassess survival after armour loss rather than following the rotation blindly.",
       "url": "https://tacticus.wiki.gg/wiki/Hive_Tyrant",
       "replay": { "url": "https://www.youtube.com/watch?v=FSQwxqDFTv4", "creator": "Lyell", "tier": "L3", "map": "Hive Tyrant_01", "lineup": ["Laviscus", "Kariyan", "Trajann", "Gulgortz", "Atlacoya"], "machine": "Plagueburst Crawler" }
     },
     "Magnus": {
-      "rule": "Check Gaze before attacking: its marked character takes damage if it attacks Magnus, and Psykers are punished regardless. Every ninth attack also faces Impossible Form.",
+      "cueReview": "2026-12-18",
+      "setup": "Check the shrinking ring and the Gaze target before committing attacks.",
+      "cues": [
+        {"cue":"Ring two hexes out","ability":"Tzeentch’s Firestorm","response":"Flames hit next boss turn. The ring contracts twice and gains three hits each time. Follow the original centre even if Magnus moves."},
+        {"cue":"Gaze on a character","ability":"Gaze of Magnus","response":"At the start of his next turn the target takes damage if it attacked him. A marked Psyker takes damage and a stun even if it skips."}
+      ],
+      "rule": "Impossible Form triggers on every ninth attack. Count attacks before spending a finisher.",
       "position": "Rebuild adjacency when Magnus moves; the marked character may need to skip its boss attack to survive.",
       "url": "https://tacticus.wiki.gg/wiki/Magnus",
       "replay": { "url": "https://www.youtube.com/watch?v=TAmCzsGsyzw", "creator": "Mawg", "tier": "L5", "map": "Magnus_02", "lineup": ["Kariyan", "Trajann", "Kharn", "Ragnar", "Helbrecht"], "machine": "Biovore" }
     },
     "Mortarion": {
+      "cueReview": "2026-12-18",
+      "setup": "Leave the Lantern cloud and keep attackers away from the Scythe target.",
+      "cues": [
+        {"cue":"3×3 cloud beside him","ability":"The Lantern","response":"Suppression comes first. The beam sweeps the cloud next boss turn. Step out before attacking."},
+        {"cue":"Psyker in melee","ability":"Reaping Scythe","response":"A likely target. The swing also hits its neighbours. Leave a gap around the Psyker."}
+      ],
       "rule": "His aura damages adjacent units at the start of his turn, and summons take double damage. Reaping Scythe splashes around its target and prefers Psykers; later hits in an attack suffer diminishing damage.",
       "position": "Avoid placing fragile characters beside the likely Scythe target. Check remaining health before keeping anyone in melee for another round.",
       "url": "https://tacticus.wiki.gg/wiki/Mortarion",
       "replay": { "url": "https://www.youtube.com/watch?v=w1aaDpkM9fA", "creator": "Mawg", "tier": "M2", "map": "Mortarion_04", "lineup": ["Laviscus", "Kariyan", "Trajann", "Gulgortz", "Atlacoya"], "machine": "Biovore" }
     },
+    "Riptide": {
+      "cueReview": "2026-12-18",
+      "setup": "If Boost is marked, move toward the landing edge before committing melee buffs.",
+      "prediction": "The opener can be Shield or Charge. Two adjacent units outside trenches can bait Boost. After Shield → Boost, expect Charge. Check the farthest clear hexes with six free neighbours. If several fit, favour the one where the right-arm beam could hit more units.",
+      "observations": [{"label":"Mireya’s M3 jump analysis","url":"https://www.reddit.com/r/WH40KTacticus/comments/1vvyb4r/riptide_m3_understanding_the_boss/"}],
+      "cues": [
+        {"cue":"Marked ring beside the suit","ability":"Nova Boost","response":"Each unit in the ring takes six hits just before Riptide jumps next turn. Leave the ring and stage melee near a likely landing edge."},
+        {"cue":"Three-wide lane plus scattered marks","ability":"Nova Charge","response":"On the next boss turn, units in the lane take six hits and those on scattered marks take three. Step sideways onto a clear hex. Check the scattered marks too."},
+        {"cue":"Shield bar and a marked cluster","ability":"Nova Shield","response":"The shield adds 20% block chance for one round. Exit the cluster before the next boss turn. Save burst for shield expiry if you can still reach."},
+        {"cue":"Markerlight on a unit","ability":"Target Lock","response":"Three blast hits at the start of the boss turn. Moving can prevent a new stationary mark. Check for marks from adds too."}
+      ],
+      "rule": "Trenches cannot receive Nova marks. A stationary unit can still pick up a Markerlight.",
+      "position": "Cover one hex of an unwanted landing area with a unit or summon. Leave seven free hexes at the preferred destination and stage damage dealers just outside it. Flying lets Riptide cross a blocking unit.",
+      "url": "https://tacticus.wiki.gg/wiki/Riptide"
+    },
     "Rogal Dorn": {
-      "rule": "Below 60% pierce, non-critical damage faces armour three times. Rear-arc attacks gain +30% crit chance before support effects. Gunners ends after three attacks score a crit (two after the relevant Thaddeus effect); do not assume one crit clears the lane.",
-      "position": "Approach from the rear when safe and leave the delayed bombardment hexes. While Gunners is active, moving into or out of its marked area can hit the whole area; summons can trigger it too. Check facing after each tank move and restore melee adjacency without crossing a live firing lane. Armoured Might pushes characters and destroys summons in its path.",
+      "cueReview": "2026-12-18",
+      "setup": "Check the rear arc, bombardment and Gunners lane before moving. Delay the burst if the new rear is out of reach.",
+      "prediction": "Expect an opening drive, then watch the hull after each pivot. Map stops are often two or three hexes apart. To bait a turn, put one durable unit farther down the desired lane. Dorn can favor it over nearby units. Keep attackers on the flank, ready to reach the rear.",
+      "observations": [{"label":"Tank stops and facing","url":"https://www.reddit.com/r/WH40KTacticus/comments/1tcutc8/question_regarding_the_rogal_dorn/"},{"label":"Opening drive","url":"https://www.reddit.com/r/WH40KTacticus/comments/1twjrol/any_tips/"}],
+      "cues": [
+        {"cue":"Forward firing zone","ability":"Gunners, Kill on Sight","response":"Live immediately. Without Infiltrate, ending a move inside or trying to leave triggers fire across the zone. Attack from safety until the marks vanish."},
+        {"cue":"Cluster after a normal shot","ability":"Pound Them to Dust","response":"Up to seven hexes take three hits each at the start of the next boss turn. Clear any overlapping Gunners zone before escaping."},
+        {"cue":"Hull facing down a lane","ability":"Armoured Might","response":"Project the hull straight ahead. A drive pushes characters and destroys summons in its path. Stage on a flank where you can reach the new rear arc."}
+      ],
+      "rule": "Below 60% pierce, non-critical damage faces armour three times. Rear-arc attacks gain +30% crit chance before support effects. Gunners ends after three attacks score a crit (two after the relevant Thaddeus effect).",
+      "position": "Approach from the rear when safe and leave the delayed bombardment hexes. While Gunners is active, moving into or out of its marked area can hit the whole area; summons can trigger it too. Keep high-crit attackers on the rear corners so they can attack without moving first.",
       "url": "https://tacticus.wiki.gg/wiki/Rogal_Dorn",
       "reviewedOn": "2026-10-13",
       "replay": {
@@ -69,16 +130,34 @@
       }
     },
     "Screamer-Killer": {
+      "cueReview": "2026-12-18",
+      "setup": "Keep the throw landing clear and restore adjacency after displacement.",
+      "cues": [
+        {"cue":"Target within two hexes","ability":"Death Scream","response":"The target and its neighbours can be stunned on impact. Spread out before ending your turn."},
+        {"cue":"Attacker in contact","ability":"Living Battering Ram","response":"A throw sends the target two hexes outward. Keep the landing hex empty to avoid displacing another ally."}
+      ],
       "rule": "Normal attacks splash around their target. Death Scream and Living Battering Ram can stun or displace the formation; the defeated supporting battles affect those stuns.",
       "position": "Keep fragile damage dealers away from the intended tank's neighbouring hexes where possible. Recheck Aesoth range and boss adjacency after a throw.",
       "url": "https://tacticus.wiki.gg/wiki/Screamer-Killer"
     },
     "Szarekh": {
+      "cueReview": "2026-12-18",
+      "setup": "Keep melee contact on unlit hexes to avoid a fresh charge.",
+      "cues": [
+        {"cue":"Open hexes near the throne","ability":"Breath of Silence","response":"Four Deathmarks can appear within two hexes of the original throne. Hold a nearby melee hex so a spawn cannot cut off your approach."},
+        {"cue":"Eight pillars of light","ability":"Annihilator Beam","response":"The lit hexes fire at the start of his next turn. Shift to an unlit adjacent hex to keep melee contact."}
+      ],
       "rule": "Charging loses hits through Obeisance Generators. Keep your damage dealers in contact when safe, and leave the lit Annihilator Beam hexes before his next turn.",
       "position": "Limited throne-side melee hexes make access important. Reserve legal adjacent hexes for Kariyan, Trajann and Laviscus; a throne-exit bait is map-specific, not guaranteed.",
       "url": "https://tacticus.wiki.gg/wiki/Szarekh"
     },
     "Tervigon": {
+      "cueReview": "2026-12-18",
+      "setup": "Check Catalyst before spending burst abilities and leave room beside the boss.",
+      "cues": [
+        {"cue":"Catalyst active","ability":"Armour and block","response":"Tyranids gain armour and a 30% block chance through your turn. Delay high-value attacks if the buff will expire in time."},
+        {"cue":"Gorgon variant in melee","ability":"Lethal Miasma","response":"Adjacent units take direct damage at the start of its turn. Keep fragile attackers at range."}
+      ],
       "rule": "Critical hits on the boss also damage nearby Termagants through Synaptic Backlash. Catalyst temporarily raises defence; the hive-fleet variant changes the other hazards.",
       "position": "Keep the boss's neighbouring hexes accessible. Clear a blocking add when needed, while leaving Laviscus beside the enemy your high-damage characters will hit.",
       "url": "https://tacticus.wiki.gg/wiki/Tervigon"

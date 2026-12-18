@@ -94,6 +94,8 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.ok(upgradeTable().getByRole("link", { name: /^Vitruvius(?: Vitruvius)?$/ }));
     fireEvent.change(view.getByLabelText("Team Comp"), { target: { value: "Ad-Mech" } });
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
+    fireEvent.click(guide().getByRole("button",{name:/Pound Them to Dust/}));
+    assert.ok(guide().getByText(/overlapping Gunners/));
     assert.match(guide().getByText(/Below 60% pierce/).textContent!, /Rear-arc/);
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Tervigon" } });
     fireEvent.click(guide().getByRole("button", { name: "Show turn 3" }));
@@ -103,6 +105,8 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.match(guide().getByRole("region", { name: "Turn 2 actions" }).querySelector("ol li")!.textContent!, /Martial Inspiration/);
     fireEvent.click(guide().getByRole("tab", { name: "Positioning" }));
     assert.ok(guide().getByRole("region",{name:"Positioning guidance"}));
+    assert.ok(guide().getByRole("button",{name:/Catalyst active/}));
+    assert.equal(guide().queryByText(/overlapping Gunners/),null);
     assert.equal(guide().queryByRole("region",{name:"Turn 2 actions"}),null);
     show("Team");
     show("Battle guide");
@@ -181,6 +185,12 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Reanimator");
     assert.match(guide().getByRole("region",{name:"Machine of War tactics"}).textContent!,/Reanimator.*marked summons/);
     assert.ok(guide().getByRole("region",{name:"Positioning guidance"}));
+    const cues=within(guide().getByRole("region",{name:"Boss attack cues"}));
+    assert.match(cues.getByText(/Riptide jumps/).textContent!,/landing edge/);
+    fireEvent.click(cues.getByRole("button",{name:/Nova Charge/}));
+    assert.ok(cues.getByText(/scattered marks too/));
+    fireEvent.click(cues.getByRole("button",{name:/Nova Shield/}));
+    assert.ok(cues.getByText(/20% block/));
     assert.ok(guide().getByRole("link",{name:"Open map gallery"}));
     fireEvent.click(guide().getByRole("tab",{name:"Turn order"}));
     assert.match(guide().getByRole("status").textContent!, /this archetype still need research/);

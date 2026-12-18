@@ -27,6 +27,11 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Use each unit's own active and passive icons in that order. Overlay a dark, high-contrast level badge on the lower-left edge. Show current/goal (for example, 26/26 or 30/26) even after reaching a goal. Preserve ranges and use a question mark for unknown levels. Show only the current level when no goal exists.
 - Confirm actions in place and name the changes when the result would otherwise be hard to see.
 
+## Guild Raid battle guide
+
+- Show boss cues for every team, even without a verified team rotation. Match each visible marking or risk condition to the ability, timing and move that preserves damage. Distinguish immediate reactions from delayed hits.
+- Label player-observed movement as an estimate and link its evidence. Avoid fixed turn scripts or landing tiles when map geometry, targets or support effects can change them. Reset the selected cue when changing bosses.
+
 ## Equipment · Specific Character
 
 - Search the synced owned roster. Group swaps by the receiving slot. Keep the slot number, equipped item, rarity, level, and swap count visible in its heading area.
