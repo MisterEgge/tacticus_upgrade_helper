@@ -90,3 +90,17 @@ test("all configured supported raid archetypes have boss constraints and only se
         assert.ok(plan.turns.every(turn => turn.actions.every(action => names.includes(action.character))));
     }
 });
+
+test("every raid boss has actionable cues independent of lineup availability", () => {
+    for (const boss of Object.keys(meta.bosses)) {
+        const guide = raidPlaybook(boss,"Ad-Mech",[],null).bossGuide;
+        assert.ok(guide?.cues.length,boss);
+        for (const move of guide.cues) assert.ok(move.cue && move.ability && move.response,boss);
+        if (guide.prediction) assert.ok(guide.observations?.length,boss);
+        const rotation = raidPlaybook(boss,"Big Hit",lineup,null);
+        for (const step of rotation.turns) {
+            assert.ok(step.setup.includes(guide.setup),boss);
+            assert.doesNotMatch(step.setup,/telegraph/i);
+        }
+    }
+});

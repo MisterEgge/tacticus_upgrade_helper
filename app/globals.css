@@ -207,6 +207,17 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .progressionStars img{display:block;object-fit:contain;width:18px;height:18px}
 .progressionStars.blue img{width:40px}.progressionStars.wings img{width:50px}
 
+.raidCues { margin:16px 0; }
+.raidCues h3 { margin:0 0 8px; font-size:16px; }
+.raidCueChoices { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+.raidCueChoices button { padding:10px 12px; cursor:pointer; text-align:left; color:inherit; background:#121b28; border:1px solid #364558; border-radius:8px; font:inherit; font-size:14px; }
+.raidCueChoices button[aria-pressed=true] { background:#193351; border-color:#9ccaff; box-shadow:inset 4px 0 #9ccaff; }
+.raidCueChoices button:focus-visible { outline:2px solid #ffdc8a; outline-offset:2px; }
+.raidCueChoices span { display:block; color:#afc6de; margin-top:4px; font-size:13px; }
+.raidCues p { line-height:1.5; margin:10px 0; }
+.raidPrediction { color:#bdccde; font-size:14px; }
+.raidPrediction strong { color:#f7cf82; margin-right:6px; }
+@media(max-width:540px) { .raidCueChoices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .raidBattleGuide{padding:16px 20px;min-width:0}.raidBossRule{margin-top:0;line-height:1.6}
 .raidTurnControls{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.raidTurnControls label{display:flex;align-items:center;gap:8px;font-size:13px}.raidTurnControls select{max-width:100%}
 .raidTurnButtons{display:flex;flex-wrap:wrap;gap:6px}.raidTurnButtons button{min-width:40px;min-height:40px}.raidTurnButtons button[aria-pressed=true]{background:var(--accent,#d2ab65);color:#10131a}

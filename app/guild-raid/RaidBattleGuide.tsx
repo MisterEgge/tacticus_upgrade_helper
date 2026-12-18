@@ -9,11 +9,14 @@ import { raidPlaybook, RAID_PLAYBOOK_REVIEWED, RAID_PLAYBOOK_SOURCES } from "../
 type Member = { name: string; id: string; icon?: string | undefined };
 export default function RaidBattleGuide({ boss, teamName, members, machine }: { boss: string; teamName: string; members: Member[]; machine: string | null })
 {
+    const [selectedCue,setSelectedCue] = useState(0);
     const [turn, setTurn] = useState(1);
     const [firstBurst, setFirstBurst] = useState<2 | 3>(3);
     const plan = raidPlaybook(boss, teamName, members.map(member => member.name), machine, firstBurst);
     const current = plan.turns[turn - 1];
     const portrait = (name: string) => { const member = members.find(member => member.name === name); return <CharacterName name={name} id={member?.id} icon={member?.icon}/>; };
+    const guide = plan.bossGuide;
+    const move = guide?.cues[selectedCue] ?? guide?.cues[0];
     const replay = plan.bossGuide?.replay;
     const positioning = <div className="raidPositioning" role="region" aria-label="Positioning guidance">
         {plan.bossGuide ? <p className="raidBossRule">{plan.bossGuide.position}</p> : <p>No positioning notes recorded for this boss. Check the map replay.</p>}
@@ -25,6 +28,17 @@ export default function RaidBattleGuide({ boss, teamName, members, machine }: { 
         <div className="raidBattleGuide">
             <h2>Battle guide</h2>
             {plan.bossGuide ? <p className="raidBossRule"><strong>{boss}: </strong>{plan.bossGuide.rule}</p> : null}
+            {guide && move && <section className="raidCues" aria-label="Boss attack cues">
+                <h3>What do you see?</h3>
+                <div className="raidCueChoices">
+                    {guide.cues.map((cue,index) => <button type="button" key={cue.ability}
+                        aria-pressed={cue===move} onClick={()=>setSelectedCue(index)}>
+                        <strong>{cue.cue}</strong><span>{cue.ability}</span>
+                    </button>)}
+                </div>
+                <p aria-live="polite">{move.response}</p>
+                {guide.prediction && <p className="raidPrediction"><strong>Movement estimate</strong> {guide.prediction}</p>}
+            </section>}
             <section className="raidMachineTactics" aria-label="Machine of War tactics">
                 <h3>{machine ?? "Machine of War"}</h3>
                 <p>{raidMachinePlan(machine,boss)}</p>
@@ -48,6 +62,8 @@ export default function RaidBattleGuide({ boss, teamName, members, machine }: { 
             {label:"Positioning",content:positioning}
             ]}/>
             <ReferenceDetails label="Map, replay and mechanics">
+                {guide && <p>Attack cues reviewed {guide.cueReview}. {guide.observations?.map(source=>
+                    <a key={source.url} className="sourceLink" href={source.url} target="_blank" rel="noreferrer">{source.label} </a>)}</p>}
                 {replay ? <p><a href={replay.url} target="_blank" rel="noreferrer">{replay.creator} replay · {replay.tier} · {replay.map}</a><br/>{plan.replayMatches ? "Same five characters and Machine of War; confirm your map and tier." : "Reference lineup differs from your selection; its turn order cannot be copied unchanged."}<br/>{replay.lineup.join(" · ")} + {replay.machine}.</p> : null}
                 <p><a href={RAID_PLAYBOOK_SOURCES.replays.url} target="_blank" rel="noreferrer">Find the matching boss / map / tier replay</a> · <a href={RAID_PLAYBOOK_SOURCES.maps.url} target="_blank" rel="noreferrer">Map gallery</a></p>
                 <p>{plan.machineNote}</p>
