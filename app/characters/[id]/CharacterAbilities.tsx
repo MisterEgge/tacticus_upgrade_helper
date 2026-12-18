@@ -1,5 +1,5 @@
 import AbilityIcon from "../../components/AbilityIcon";
-import ResourceName,{ResourceText} from "../../components/ResourceName";
+import ResourceName from "../../components/ResourceName";
 import Link from "next/link";
 import CollapsibleSection from "../../components/CollapsibleSection";
 import ReferenceDetails from "../../components/ReferenceDetails";
@@ -14,8 +14,8 @@ function NextAction({plan,alliance}:{plan:AbilityReadiness;alliance:string}) {
  if(plan.state==="TARGET MET")return <strong aria-label="No upgrade needed">✓</strong>;
  if(plan.state==="UNKNOWN"||plan.state==="GATED")return <strong>{plan.gates.join(" · ")}</strong>;
  if(plan.state==="BADGES NEEDED")return <><strong>Collect badges for level {plan.nextLevel}</strong>{plan.badges.filter(badge=>(badge.shortfall??0)>0).map(badge=><small key={badge.rarity}><ResourceName id={`badge:${alliance==="Imperium"?"Imperial":alliance}:${badge.rarity}`} name={`${badge.shortfall} ${badge.rarity} short`}/> · {badge.owned} owned / {badge.needed} needed</small>)}</>;
- if(plan.state==="CHECK BADGES")return <><strong>XP and rarity allow level {plan.nextLevel} · sync badges</strong><small>Badge balance unknown · check coins</small></>;
- return <><strong className="ready">Next level {plan.nextLevel} eligible · badges covered</strong><small><ResourceText text="Check coins before upgrading"/></small></>;
+ if(plan.state==="CHECK BADGES")return <strong>XP and rarity allow level {plan.nextLevel} · sync badges</strong>;
+ return <strong className="ready">Next level {plan.nextLevel} eligible · badges covered</strong>;
 }
 
 export default function CharacterAbilities({unit,guide,guidance,evidence,badgeInventory}:{unit:RosterUnit;guide:AbilityGuideRow|undefined;guidance:CharacterAbilityGuidance|undefined;evidence:AbilityEvidence[];badgeInventory:AbilityBadgeInventory|null|undefined}) {

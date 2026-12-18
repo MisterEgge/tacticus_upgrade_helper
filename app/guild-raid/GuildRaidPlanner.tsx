@@ -145,7 +145,6 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
             {label:"Side bosses",content:<RaidSideBossGuide boss={boss}/>},
             {label:"Upgrades",content:<><LaviscusRoadmap roster={roster} members={members} machine={machine ?? undefined} orbInventory={orbInventory}/>
         <CollapsibleSection title="Character ability targets" defaultOpen={false} className="panel detailPanel">
-            <p className="sub">Upgrade steps respect current XP and rarity. Check badges and coins before spending.</p>
             <div className="tableWrap"><table aria-label="Raid ability targets"><thead><tr><th>Character</th><th>Rank / level</th><th>Ability steps and targets</th></tr></thead><tbody>{members.map(member => <tr key={member.name}>
                 <td><Link className="characterLink" href={`/characters/${member.id}`}><CharacterName name={member.name} id={member.id} icon={member.icon}/></Link><small>{team.core.includes(member.name) ? "Core" : team.flex.includes(member.name) ? "Flex" : "Substitute"}</small></td>
                 <td>{member.rank === null ? "—" : <RankBadge rank={member.rank}/>}<small>Level {member.xpLevel ?? "—"}</small></td>

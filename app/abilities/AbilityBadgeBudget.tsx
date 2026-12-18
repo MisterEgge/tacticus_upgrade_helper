@@ -70,6 +70,5 @@ export default function AbilityBadgeBudget({rows,badgeInventory,defenseTeams,off
             </table></div></section> : <p className="sub">No selected characters need badges through this tier.</p>}
             </div>
         </section>;}}</AllianceTabs>
-        <p className="sub">Check badges and coins before upgrading.</p>
     </>;
 }

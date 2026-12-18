@@ -41,7 +41,7 @@ export function raidRarityPlan(members:Member[],roster:Unit[],checkpoints:Roadma
   const reserved=available===null?null:shardsReady&&readyToInvest?Math.min(available,row.next.orbs):0;
   if(available!==null)remaining.set(key,available-(reserved??0));
   const orbShortfall=available===null?null:Math.max(0,row.next.orbs-(shardsReady&&readyToInvest?reserved??0:available));
-  const action=row.shardShortfall===null||row.mythicShortfall===null?"Sync shard inventory.":!readyToInvest?"Build rank and key abilities; farm shards in parallel.":!shardsReady?"Collect missing shards.":available===null?"Sync orb inventory.":orbShortfall!>0?"Collect missing orbs.":"Promote now; check coins in-game.";
+  const action=row.shardShortfall===null||row.mythicShortfall===null?"Sync shard inventory.":!readyToInvest?"Build rank and key abilities; farm shards in parallel.":!shardsReady?"Collect missing shards.":available===null?"Sync orb inventory.":orbShortfall!>0?"Collect missing orbs.":row.next.orbs>0?"Shards and orbs covered.":"Shards covered.";
   return {...row,reserved,orbShortfall,action};
  });
  return {rows,invalid,profile};

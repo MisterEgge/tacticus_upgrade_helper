@@ -16,12 +16,12 @@ export function orderedEquipmentChoices(slots:CharacterEquipmentSlot[]) {
 }
 export function equipmentAction(slot:CharacterEquipmentSlot):{label:string;detail:string;ready:boolean} {
  if(slot.state==="EQUIP NOW")return {label:`Equip ${slot.target}`,detail:`Inventory copy reserved · level ${slot.allocatedLevel??1}`,ready:true};
- if(slot.state==="LEVEL INVENTORY")return {label:`Refine ${slot.target}`,detail:`Inventory replacement needs level ${slot.minimumLevel} · check coins and salvage`,ready:false};
- if(slot.state==="LEVEL UP")return {label:`Refine equipped ${slot.target}`,detail:"Check coins and salvage",ready:false};
+ if(slot.state==="LEVEL INVENTORY")return {label:`Refine ${slot.target}`,detail:`Inventory replacement needs level ${slot.minimumLevel}`,ready:false};
+ if(slot.state==="LEVEL UP")return {label:`Refine equipped ${slot.target}`,detail:`Current level ${slot.currentLevel}`,ready:false};
  if(slot.state==="UNKNOWN")return {label:"Review gear compatibility or refinement",detail:slot.target,ready:false};
  if(slot.freeCopies>0)return {label:`Inventory alternative: ${slot.target}`,detail:"Shared copy · no allocation assigned",ready:false};
  const shops=[...new Set(slot.acquisition.flatMap(source=>source.offers.map(offer=>offer.shop)))];
- return {label:`Get ${slot.target}`,detail:shops.length?`${shops.join(" / ")} · check current stock`:"No eligible shop route recorded",ready:false};
+ return {label:`Get ${slot.target}`,detail:shops.length?shops.join(" / "):"No eligible shop route recorded",ready:false};
 }
 export function ascensionAction(plan:AscensionStep):{label:string;detail:string;ready:boolean} {
  const costs=[`${plan.shardsNeeded} ${plan.shardType==="Mythic"?"Mythic ":""}shards`,...(plan.orbsNeeded?[`${plan.orbsNeeded} ${plan.alliance} ${plan.orbRarity} orbs`]:[])].join(" + ");
@@ -30,7 +30,7 @@ export function ascensionAction(plan:AscensionStep):{label:string;detail:string;
  if((plan.shardShortfall??0)>0)return {label:`Collect shards for ${plan.label.replace(/^Ascend to /,"").replace(/^Promote next star$/,"next star")}`,detail:`${plan.shardShortfall} ${plan.shardType} shards short · ${plan.shardsOwned} / ${plan.shardsNeeded} owned`,ready:false};
  if(plan.state==="UNKNOWN")return {label:plan.label,detail:plan.shardsNeeded?`${costs} · sync missing stock`:"Sync progression",ready:false};
  const missing=[...(plan.shardShortfall?[`${plan.shardShortfall} ${plan.shardType==="Mythic"?"Mythic ":""}shards short`]:[]),...(plan.orbShortfall?[`${plan.orbShortfall} ${plan.alliance} ${plan.orbRarity} orbs short`]:[])];
- return {label:plan.label,detail:missing.length?missing.join(" · "):"Shards and orbs covered · check coins",ready:plan.state==="RESOURCES COVERED"};
+ return {label:plan.label,detail:missing.length?missing.join(" · "):"Shards and orbs covered",ready:plan.state==="RESOURCES COVERED"};
 }
 
 /** Compact roster actions use the same targets, gates and shared equipment
@@ -47,7 +47,7 @@ export function characterRosterRow(unit:RosterUnit,guide:AbilityGuideRow|undefin
  const priority=(state:string)=>["LEVEL ELIGIBLE","BADGES NEEDED","CHECK BADGES","GATED","UNKNOWN"].indexOf(state);
  const ability=[...abilities].sort((a,b)=>priority(a.plan.state)-priority(b.plan.state))[0];
  if(ability){const plan=ability.plan;
-  const detail=plan.state==="LEVEL ELIGIBLE"?"Badges covered · check coins":plan.state==="BADGES NEEDED"?plan.badges.filter(badge=>(badge.shortfall??0)>0).map(badge=>`${badge.shortfall} ${unit.grandAlliance} ${badge.rarity} badges short`).join(" · "):plan.state==="CHECK BADGES"?"Sync badges · check coins":plan.gates.join(" · ");
+  const detail=plan.state==="LEVEL ELIGIBLE"?"Badges covered":plan.state==="BADGES NEEDED"?plan.badges.filter(badge=>(badge.shortfall??0)>0).map(badge=>`${badge.shortfall} ${unit.grandAlliance} ${badge.rarity} badges short`).join(" · "):plan.state==="CHECK BADGES"?"Sync badges":plan.gates.join(" · ");
   actions.push({kind:"ability",label:`${ability.label}${plan.nextLevel?` → ${plan.nextLevel}`:" needs review"}`,detail:`${detail}${guide?.recommended?` · target ${ability.target}`:" · provisional target 17"}${abilities.length>1?" · both abilities need work":""}`,ready:plan.state==="LEVEL ELIGIBLE",href:`${href}#abilities`});
  }
  const ascension=characterAscension({progressionIndex:unit.progressionIndex,alliance:unit.grandAlliance,shards:unit.shards,mythicShards:unit.mythicShards},orbs);

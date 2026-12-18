@@ -34,7 +34,7 @@ test("character ability actions track gates and stock, preserve nested expansion
  fireEvent.click(parentToggle);assert.equal(budgetToggle.getAttribute("aria-expanded"),"true");
  const eligibleProps={...props,unit:{...unit,xpLevel:44}};
  view.rerender(createElement(CharacterAbilities,eligibleProps));
- assert.ok(view.getByText("Next level 42 eligible · badges covered"));assert.match(view.container.textContent!,/Check coins before upgrading/);
+ assert.ok(view.getByText("Next level 42 eligible · badges covered"));assert.doesNotMatch(view.container.textContent!,/check coins/i);
  view.rerender(createElement(CharacterAbilities,{...eligibleProps,badgeInventory:{Chaos:[{rarity:"Legendary",amount:2}]}}));
  assert.ok(view.getByText("Collect badges for level 42"));assert.match(view.getByText("1 Legendary short").closest("small")!.textContent!,/1 Legendary short · 2 owned \/ 3 needed/);
  view.rerender(createElement(CharacterAbilities,{...eligibleProps,guide:undefined,guidance:undefined,evidence:[],unit:{...unit,abilities:[{id:"a",level:1}],xpLevel:20},badgeInventory:null}));
