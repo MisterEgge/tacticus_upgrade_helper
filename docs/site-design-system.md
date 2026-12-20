@@ -34,8 +34,10 @@ Use this guide for every new page and when revising an existing one. The goal is
 
 ## Visual language
 
-- Continue the existing dark navy surfaces, restrained borders, cool-blue links, and game rarity colors.
+- Continue the existing dark navy surfaces, restrained borders, cool-blue links, and authentic game badges. Keep rarity colors in the artwork. All rarity names use the same neutral text color, including filter buttons and fallback labels.
 - Keep a clear type scale: page title, section heading, item name, then muted supporting detail.
+- Match font weight by role across every page. Use 700 for character and equipment names, 400 for supporting details such as rarity, level and counts. Keep the same weight in both columns of a comparison, inside buttons and in collapsed summaries. Indicate selection with the control background and border. Avoid nested bold wrappers and one-off weight overrides.
+- Compare computed color, size and weight across equivalent rows at phone and desktop widths before shipping. Check shared components and their parent styles, including when artwork fails to load.
 - Use one spacing rhythm and consistent card radii. Prefer alignment and whitespace over extra dividers, labels, or explanatory copy.
 - Avoid decorative panels that do not group related information or clarify a decision.
 - At desktop widths, make better use of horizontal space; at phone widths, reflow content without page-level horizontal overflow.

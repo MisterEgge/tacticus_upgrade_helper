@@ -21,11 +21,13 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .equipmentRarityFilter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .equipmentRarityFilter button{display:inline-flex;align-items:center;gap:5px;border:1px solid #526784;border-radius:8px;padding:6px 10px;color:#edf1f7;background:#101923;cursor:pointer}
 .equipmentRarityFilter button[aria-pressed=true]{border-color:#abd6ff;background:#233b54;box-shadow:inset 0 -3px #abd6ff}
-.gearRarity{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;font-size:14px;font-weight:700}
-.gearRarity[data-rarity=Legendary]{color:#ffce60}
-.gearRarity[data-rarity=Epic]{color:#dbacff}
-.gearRarity[data-rarity=Rare]{color:#8dcaff}
-.gearRarity[data-rarity=Uncommon]{color:#91eaa3}
+.characterCell strong,.resourceName[data-resource-id^="I_"],.equipmentPanel .resourceName,.gearTransferCard .resourceName,.characterEquipment .resourceName{font-weight:700}
+.equipmentPanel .resourceName,.gearTransferCard .resourceName,.characterEquipment .resourceName{font-size:14px;overflow-wrap:anywhere}
+.gearRarity,.gearLevel,.equipmentRarityFilter button,.gearTransferCard small.gearLevel{color:#c5d2e3;font-size:13px;font-weight:400}
+.gearRarity{display:inline-flex;align-items:center;vertical-align:middle;gap:4px}
+.gearRarityArt{display:contents}
+.gearRarityArt>span:not(.gameBadge){display:none}
+.gearLevel{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:3px 0 0}
 .abilityTarget{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.abilityTarget small{margin:0}.abilityTarget span{color:#c6d0dd;font-size:13px}.abilityTarget strong+small{margin-top:1px}
 .abilityViews{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.abilityViews label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9da9ba}.abilityViews select,.abilityViews button{font:inherit;background:#1b2330;border:1px solid #65758b;border-radius:8px;color:#edf1f7;padding:8px}.abilityViews button{cursor:pointer}.abilityViews button:disabled{opacity:.5}.teamChips{display:flex;gap:6px;flex-wrap:wrap}.teamChips button{font-size:12px}
 .warModeTabs{margin:24px 0 0}.warModeTabs button.active{background:#273344;color:#edf1f7;border-color:#9ccaff}
@@ -54,7 +56,7 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .characterCell { display:flex; align-items:center; gap:10px; min-width:150px; }
 .portrait { width:42px; height:42px; border-radius:10px; object-fit:cover; object-position:top center; background:#1b2330; border:1px solid #303b4b; }
 
-.fallback{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#9da9ba}.below{color:#f1c96b}.rarity{font-weight:800}.rarity.legendary{color:#f1c96b}.rarity.epic{color:#d6a4ff}.rarity.rare{color:#8dbdff}.rarity.uncommon{color:#7ee2a8}
+.fallback{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#9da9ba}.below{color:#f1c96b}
 
 .tableTools{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.tableTools input{width:min(420px,100%);background:#0c1118;border:1px solid #303b4b;border-radius:10px;color:#edf1f7;padding:11px 13px;font:inherit;outline:none}.tableTools input:focus{border-color:#65758b}.tableTools span{color:#7f8b9c;font-size:12px;white-space:nowrap}.sortButton{appearance:none;background:none;border:0;color:inherit;font:inherit;font-weight:inherit;padding:0;cursor:pointer}.sortButton:hover{color:#fff}.characterLink{color:inherit;text-decoration:none}.characterLink:hover strong{text-decoration:underline}.detailHeader{margin-top:22px}.detailHeader .characterCell{font-size:inherit}.detailHeader .portrait{width:72px;height:72px;border-radius:14px}
 
@@ -207,7 +209,7 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .orbRecipients{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start}.orbRecipients>div{min-width:0}.orbRecipients a{display:inline-block}.orbRecipients small{margin-top:2px}
 
 /* Character rarity palette and actual game star artwork. */
-.rarity.common{color:#bdc3cf}.rarity.mythic{color:#ff9670}
+
 .progressionBadge{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap}
 .progressionStars{display:inline-flex;align-items:center;gap:1px;flex-shrink:0;height:20px}
 .progressionStars img{display:block;object-fit:contain;width:18px;height:18px}
@@ -470,7 +472,7 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .characterGearSlot { margin-bottom:16px; border:1px solid #39485b; border-radius:8px; }
 .characterGearSlot .campaignSectionToggle { padding:12px; gap:8px; align-items:center; border-radius:inherit; }
 .characterGearSlot .campaignSectionBody { padding:0 12px 12px; }
-.characterGearSlot h3,.gearSwapLevel,.gearSwapSummary { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
+.characterGearSlot h3,.gearSwapSummary { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0; }
 .characterGearSlot .tableWrap { margin-top:8px; }
 .equipmentPanel .characterGearSlot table { min-width:0; table-layout:fixed; }
 .characterGearSlot td { vertical-align:top; }
@@ -485,9 +487,7 @@ h1, h2, p, td, .card span, .card small, .accountIdentity, .accountRaid { overflo
 .gearTransferCard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:12px 24px; padding:16px; border:1px solid #303b4b; border-radius:12px; background:#101720; }
 .gearTransferRoute,.gearTransferReplacement { display:grid; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); gap:10px; align-items:center; min-width:0; }
 .gearTransferCard small { font-size:12px; margin:0 0 5px; }
-.gearTransferCard .gearTransferItemMeta { display:flex; align-items:center; gap:6px; margin-top:4px; }
 .gearTransferCard .characterCell { align-items:center; flex-wrap:wrap; }
-.gearTransferCard .resourceName { font-size:13px; }
 .gearTransferCard .characterLink { display:block; }
 .gearTransferCard .characterCell strong { overflow-wrap:anywhere; font-size:14px; }
 .gearTransferArrow { color:#9ccaff; font-size:20px; text-align:center; }
@@ -580,7 +580,7 @@ th,td { padding:12px 14px; }
 .equipmentOpportunityGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:12px; }
 .equipmentOpportunityCard { display:grid; align-content:start; gap:10px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:var(--radius-card); background:var(--surface-inset); }
 .equipmentOpportunityHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
-.equipmentOpportunityHeader .resourceName { min-width:0; font-size:14px; font-weight:750; overflow-wrap:anywhere; }
+.equipmentOpportunityHeader .resourceName { min-width:0; }
 .equipmentOpportunityQuantity { display:flex; align-items:baseline; gap:5px; flex:none; padding:5px 9px; border:1px solid #46536a; border-radius:999px; background:#141c27; }
 .equipmentOpportunityQuantity strong { font-size:16px; }
 .equipmentOpportunityQuantity small { margin:0; font-size:11px; }

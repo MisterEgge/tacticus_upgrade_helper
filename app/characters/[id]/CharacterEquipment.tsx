@@ -1,6 +1,6 @@
 import GearTransferSource from "../../components/GearTransferSource";
 import type {ReallocationProps} from "../../reallocation/ReallocationPlanner";
-import RarityBadge from "../../components/RarityBadge";
+import {GearLevel} from "../../components/GearRarity";
 import ResourceName,{ResourceText} from "../../components/ResourceName";
 import CollapsibleSection from "../../components/CollapsibleSection";
 import ReferenceDetails from "../../components/ReferenceDetails";
@@ -23,7 +23,7 @@ export default function CharacterEquipment({unit,slots,shops,powerLevel,transfer
    const choices=orderedEquipmentChoices(slots.filter(slot=>slot.slotId===item.slotId)),primary=choices[0];
    const atRarityCap=item.rarity==="Legendary"&&unit.rarity==="Legendary";
    const upgrade=primary?<><Upgrade choice={primary} shops={shops} powerLevel={powerLevel}/>{choices.length>1?<ReferenceDetails label={`Other upgrade options (${choices.length-1})`}>{choices.slice(1).map(choice=><Upgrade key={`${choice.itemRarity}:${choice.acquisition[0]?.id??choice.target}`} choice={choice} shops={shops} powerLevel={powerLevel}/>)}</ReferenceDetails>:null}</>:atRarityCap?<small>At the Legendary rarity target; no higher-rarity upgrade is shown.</small>:<small>No verified replacement target. Current gear or compatibility may need review.</small>;
-   return <tr key={item.slotId}><td><strong><ResourceName id={item.id} name={item.name??item.id}/></strong><small><RarityBadge rarity={item.rarity??"Unknown"}/> · level {item.level}</small></td><td>{transferContext?<GearTransferSource context={transferContext} characterId={unit.id} slotId={item.slotId}>{upgrade}</GearTransferSource>:upgrade}</td></tr>;
+   return <tr key={item.slotId}><td><ResourceName id={item.id} name={item.name??item.id}/><GearLevel rarity={item.rarity} level={item.level}/></td><td>{transferContext?<GearTransferSource context={transferContext} characterId={unit.id} slotId={item.slotId}>{upgrade}</GearTransferSource>:upgrade}</td></tr>;
   })}</tbody></table></div>:<p className="sub">No equipped gear recorded at the last sync.</p>}
  </CollapsibleSection></div>;
 }
