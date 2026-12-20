@@ -21,7 +21,7 @@ type BattleRewards={rewards?:{potential?:Array<{id:string;effective_rate?:number
 export default async function Home(){
  const report=await getReport();
  if(!report)return <main><Nav/><div className="empty"><h2>No report yet</h2><p>Run <code>npm run refresh</code>, then reload.</p></div></main>;
- const [{rows,equipment},catalog,breakpoints,ratings,offenseText,battleText]=await Promise.all([
+ const [{rows,equipment,focused,teams},catalog,breakpoints,ratings,offenseText,battleText]=await Promise.all([
   getAccountActions(report),getCharacterCatalog(),getAbilityBreakpoints(),getUtilityRatings(report),
   readFile("config/war_offense_teams.json","utf8"),readFile("data/game/campaign-battles.json","utf8")
  ]);
@@ -52,6 +52,6 @@ export default async function Home(){
   .filter((target,index,all)=>all.findIndex(candidate=>candidate.id===target.id)===index).slice(0,6)
   .map(target=>({id:target.id,name:target.name,icon:catalog.characters.find(character=>character.id===target.id)?.icon,rarity:progressionRarity(target.progressionIndex)??"Unknown",reasons:target.reasons}));
  return <main><Nav/><header><div><p className="eyebrow">ACCOUNT OVERVIEW</p><h1>Dashboard</h1></div></header>
-  <DashboardUpgradeTabs nextRows={nextRows} rows={rows} ratings={ratings} onslaughtTargets={onslaughtTargets}/>
+  <DashboardUpgradeTabs nextRows={nextRows} rows={rows} focused={focused} teams={teams} preferences={equipment.planning.preferences} raidCore={ratings.filter(row=>row.mainRaidCore).map(row=>row.name)} onslaughtTargets={onslaughtTargets}/>
  </main>;
 }

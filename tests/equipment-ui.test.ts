@@ -69,6 +69,21 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.match(ready.getByRole("table").textContent!,/Exitor-Rho/);
  fireEvent.change(view.getByLabelText("Search equipment upgrades"),{target:{value:"no equipment"}});
  assert.equal((ready.queryByRole("table"))===null,true);
+ // Include a second ready tier in a team scope that previously bypassed filtering.
+ const mixed=rows.map(row=>({...row,slots:row.slots.map(slot=>slot.character==="Trajann"&&slot.state==="EQUIP NOW"
+  ?{...slot,itemRarity:"Epic" as const,allocatedItemId:"I_Crit_E001",acquisition:[{...slot.acquisition[0]!,id:"I_Crit_E001",name:"Epic knife"}]}:slot)}));
+ view.rerender(createElement(EquipmentTable,{key:"rarity",transferContext:{...transferContext,raidNames:["Trajann","Exitor-Rho"]},inventory:report.unequippedInventory,rows:mixed}));
+ const filter=within(view.getByRole("group",{name:"Gear rarity"}));
+ const readyText=()=>within(view.getByRole("region",{name:"Equip now"})).getByRole("table").textContent!;
+ fireEvent.click(filter.getByRole("button",{name:/Epic/}));
+ assert.match(readyText(),/Trajann.*Epic knife.*Epic/s);
+ assert.doesNotMatch(readyText(),/Exitor-Rho/);
+ fireEvent.click(filter.getByRole("button",{name:/Legendary/}));
+ assert.match(readyText(),/Exitor-Rho.*Grand Mantle.*Legendary/s);
+ assert.doesNotMatch(readyText(),/Trajann/);
+ fireEvent.click(filter.getByRole("button",{name:/All/}));
+ assert.match(readyText(),/Trajann/);
+ assert.match(readyText(),/Exitor-Rho/);
  view.rerender(createElement(EquipmentTable,{transferContext:{...transferContext,raidNames:["Kariyan"],defenseTeams:[{name:"Defense",used:1,members:[{name:"Trajann"}]}],offenseTeams:[{name:"Offense",used:1,members:[{name:"Exitor-Rho"}]}]},inventory:report.unequippedInventory,key:"raid-first",rows:raidPlan.rows}));
  assert.equal((view.getByLabelText("Equipment upgrade focus") as HTMLSelectElement).value,"raid");
  const currentReady=()=>within(view.getByRole("region",{name:"Equip now"}));

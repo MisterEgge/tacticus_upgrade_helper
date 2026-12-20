@@ -1,5 +1,6 @@
 "use client";
 
+import GearRarity from "../components/GearRarity";
 import Link from "next/link";
 import CharacterName from "../components/CharacterName";
 import EquipmentSlot from "../components/EquipmentSlot";
@@ -9,6 +10,7 @@ import type { ReactNode } from "react";
 export type EquipmentOpportunity = {
     id: string;
     name: string;
+    rarity?: string | undefined;
     quantity: number;
     quantityLabel?: string;
     slots: string[];
@@ -30,6 +32,7 @@ export default function EquipmentOpportunityGrid({ items }: { items: EquipmentOp
                     <ResourceName id={item.id} name={item.name}/>
                     <span className="equipmentOpportunityQuantity"><strong>{item.quantity}</strong><small>{item.quantityLabel ?? (item.quantity === 1 ? "copy" : "copies")}</small></span>
                 </header>
+                {item.rarity&&<GearRarity rarity={item.rarity}/>}
                 <div className="equipmentOpportunitySlots">{item.slots.map(slotId => <EquipmentSlot key={slotId} slotId={slotId}/>)}</div>
                 <div className="equipmentOpportunityAction">{item.action}</div>
                 <details className="equipmentOpportunityRecipients">

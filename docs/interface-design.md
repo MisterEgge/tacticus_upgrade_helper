@@ -34,6 +34,11 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Show boss cues for every team, even without a verified team rotation. Match each visible marking or risk condition to the ability, timing and move that preserves damage. Distinguish immediate reactions from delayed hits.
 - Label player-observed movement as an estimate and link its evidence. Avoid fixed turn scripts or landing tiles when map geometry, targets or support effects can change them. Reset the selected cue when changing bosses.
 
+## Dashboard and equipment priorities
+
+- Keep Raid and War in separate dashboard tabs ordered by account preferences. Use the selected Raid lineup and active War teams, including saved substitutions. Respect pins, surface ready upgrades and apply the relevant roadmap or tier caps. Keep the combined account queue in Next.
+- Show gear rarity in words beside the game badge. Use purple for Epic and gold for Legendary. Filter the displayed results within each equipment task, including ready copies and team goals. Show counts for available tiers and hide redundant controls when only one tier remains. Filtering must preserve reservations.
+
 ## Equipment · Specific Character
 
 - Search the synced owned roster. Group swaps by the receiving slot. Keep the slot number, equipped item, rarity, level, and swap count visible in its heading area.

@@ -3,7 +3,7 @@ import EquipmentOpportunityGrid, { type EquipmentOpportunity } from "./Equipment
 import { ResourceText } from "../components/ResourceName";
 import type {EquipmentShopOffer} from "../../src/domain/shops";
 
-type Recipient={character:string;characterId?:string;slotId:string;currentItem:string;currentItemId?:string|undefined;currentLevel:number;minimumLevel?:number};
+type Recipient={itemRarity?:string;character:string;characterId?:string;slotId:string;currentItem:string;currentItemId?:string|undefined;currentLevel:number;minimumLevel?:number};
 export type ShoppingItem={id:string;name:string;members:Array<{slot:Recipient}>;offers:EquipmentShopOffer[]};
 function Offer({offer}:{offer:EquipmentShopOffer}){
  return <div className="equipmentOpportunityOffer"><strong>{offer.shop}</strong><span><ResourceText text={offer.price}/> · {offer.rotation}</span>{offer.match==="pool"?<small>Random pool</small>:null}</div>;
@@ -17,6 +17,7 @@ export default function ShopShoppingList({items}:{items:ShoppingItem[]}){
    return {
     id:item.id,
     name:item.name,
+    rarity:item.members[0]?.slot.itemRarity,
     quantity:item.members.length,
     quantityLabel:"needed",
     slots:[...new Set(item.members.map(({slot})=>slot.slotId))],

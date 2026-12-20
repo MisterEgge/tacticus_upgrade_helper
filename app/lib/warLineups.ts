@@ -99,3 +99,17 @@ export const getWarLineups=cache(async (report:Report,catalog:{characters:Catalo
    .map(team=>({...team,flex:team.flex.filter(choice=>!protectedNames.has(choice.name))})),...offenseFallback];
  return {defense,defenseOptions:[...defense,...exactDefense],offense,offensePlan,observations};
 });
+
+export async function getWarGearTeams(report:Report,catalog:{characters:CatalogCharacter[]}){
+ const unitsByName=new Map(report.roster.map(unit=>[unit.name,unit]));
+ const lineups=await getWarLineups(report,catalog);
+ const unitsById=new Map(report.roster.map(unit=>[unit.id,unit]));
+ const gearTeam=(team:FullLineup)=>{
+  const unitFor=(value:string)=>unitsByName.get(value)??unitsById.get(value);
+  return {name:team.name,used:team.used,priority:team.priority??0,core:team.core??[],members:team.members.flatMap(name=>{const unit=unitFor(name);return unit?[{id:unit.id,name:unit.name}]:[];}),
+   flex:(team.flex??[]).flatMap(choice=>{const unit=unitFor(choice.id??choice.name??"");return unit?[{id:unit.id,name:unit.name}]:[];})};
+ };
+ const defenseTeams=lineups.defenseOptions.map(team=>({...gearTeam(team),...(team.tier?{tier:team.tier}:{}),...(team.slot!==undefined?{slot:team.slot}:{}),rosterBuilt:"reasons" in team}));
+ const offenseTeams=lineups.offense.map(gearTeam);
+ return {defenseTeams,offenseTeams};
+}

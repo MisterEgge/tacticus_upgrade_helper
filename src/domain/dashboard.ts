@@ -1,3 +1,24 @@
+import {characterPlanningPriority,type PlayerPriorities} from "./playerPriorities";
+
+type Step={kind:string;rank?:number;ready:boolean;label:string;detail:string;href:string};
+export type FocusCandidate={id:string;name:string;icon?:string|undefined;checkpoint:boolean;raid:Step[];silver:Step[];gold:Step[]};
+
+export function focusedUpgrades(rows:FocusCandidate[],mode:"raid"|"war",preferences:PlayerPriorities,raidCore:string[],war:ReadonlyMap<string,"gold"|"silver">){
+ // Favor reserved copies and attainable steps, then the current checkpoint and core.
+ const cost=(step:Step)=>step.ready?(step.kind==="equipment"?0:1):step.kind==="ability"?2:step.kind==="rank"?3:step.kind==="ascension"?4:5;
+ return rows.flatMap(row=>{
+  const goal=mode==="raid"?"raid":war.get(row.name);
+  if(!goal)return [];
+  const action=[...row[goal]].sort((a,b)=>cost(a)-cost(b))[0];
+  if(!action)return [];
+  const core=raidCore.includes(row.name);
+  const priority=characterPlanningPriority(preferences,row.id,[mode]);
+  const relevance=goal==="raid"?Number(row.checkpoint)*2+Number(core):0;
+  const tag=goal==="raid"?(core?"Raid core":"Raid flex"):goal==="gold"?"Gold":"Silver";
+  return [{...row,priority,relevance,action,tag}];
+ }).sort((a,b)=>b.priority-a.priority||Number(b.action.ready)-Number(a.action.ready)||b.relevance-a.relevance||cost(a.action)-cost(b.action)||a.name.localeCompare(b.name));
+}
+
 export type DashboardGearRow = { character: string };
 /** Raid membership precedes readiness; missing gear counts do not set spending priority. */
 export function rankAccountActions<T extends {name:string;actions:Array<{ready:boolean}>}>(rows:T[],raidNames:ReadonlySet<string>,planningScores?:Record<string,number>):T[]{

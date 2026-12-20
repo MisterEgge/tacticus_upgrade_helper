@@ -1,4 +1,4 @@
-import {getWarLineups,type FullLineup} from "./warLineups";
+import {getWarGearTeams} from "./warLineups";
 import {readFile} from "node:fs/promises";
 import {getCharacterCatalog,getAbilityBreakpoints} from "../lib/catalog";
 import {gearRoleFocus} from "../../src/domain/gearRoleFocus";
@@ -20,15 +20,7 @@ export async function getGearTransferContext(account?:{report:Report;catalog:Awa
  ]);
  if(!report)return null;
  const plan=account?.plan??await getAccountEquipmentPlan(report,catalog,shops);
- const lineups=await getWarLineups(report,catalog);
- const unitsById=new Map(report.roster.map(unit=>[unit.id,unit]));
- const gearTeam=(team:FullLineup)=>{
-  const unitFor=(value:string)=>plan.unitByName.get(value)??unitsById.get(value);
-  return {name:team.name,used:team.used,priority:team.priority??0,core:team.core??[],members:team.members.flatMap(name=>{const unit=unitFor(name);return unit?[{id:unit.id,name:unit.name}]:[];}),
-   flex:(team.flex??[]).flatMap(choice=>{const unit=unitFor(choice.id??choice.name??"");return unit?[{id:unit.id,name:unit.name}]:[];})};
- };
- const defenseTeams=lineups.defenseOptions.map(team=>({...gearTeam(team),...(team.tier?{tier:team.tier}:{}),...(team.slot!==undefined?{slot:team.slot}:{}),rosterBuilt:"reasons" in team}));
- const offenseTeams=lineups.offense.map(gearTeam);
+ const {defenseTeams,offenseTeams}=await getWarGearTeams(report,catalog);
  const raidOptions=[...new Set(Object.values(meta.bosses).flatMap(teams=>Object.values(teams).flatMap(team=>[...team.core,...team.flex].filter(name=>!team.excluded?.includes(name)))))];
  const {requiredCampaignNames:campaignNames,requiredCampaignUnknown:campaignUnknown,campaignHelperNames,campaignHelperGoals}=plan.planning;
  const campaignHelpers=campaignHelperNames.filter(name=>!campaignNames.includes(name)&&!campaignUnknown.includes(name));
