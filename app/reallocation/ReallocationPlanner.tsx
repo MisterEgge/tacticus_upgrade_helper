@@ -4,7 +4,7 @@ import Link from "next/link";
 import CharacterName from "../components/CharacterName";
 import ResourceName from "../components/ResourceName";
 import EquipmentSlot,{equipmentSlotLabel} from "../components/EquipmentSlot";
-import GearRarity from "../components/GearRarity";
+import {GearLevel} from "../components/GearRarity";
 import {gearRoles,planLegendaryReallocation,type ReallocationTarget,type ReallocationUnit,type GearHolding,type GearTransfer} from "../../src/domain/legendaryReallocation";
 import {selectedWarGearGoals,type EquipmentWarTeam} from "../../src/domain/equipmentGoals";
 import {WAR_PLAN_STORAGE_KEY} from "../../src/domain/warBadgeTargets";
@@ -66,9 +66,9 @@ export function GearTransferTable({transfers,hideEmpty=false}:{transfers:GearTra
    <div className="gearTransferInstruction" role="group" aria-label={`Transfer from ${item.character} to ${item.recipient}`}>
     <div className="gearTransferRecipient"><strong>Upgrade</strong><Link className="characterLink" href={`/characters/${encodeURIComponent(item.recipientId)}#equipment`}><CharacterName name={item.recipient} id={item.recipientId}/></Link><EquipmentSlot slotId={item.recipientSlot}/><small>{item.role}</small></div>
    <div className="gearTransferReplacement" role="group" aria-label={`Replace equipment in ${equipmentSlotLabel(item.recipientSlot)}`}>
-    <div><small>Replace</small><ResourceName id={item.replacesId} name={item.replacesName}/><small className="gearTransferItemMeta">{item.replacesRarity?<GearRarity rarity={item.replacesRarity}/>:null}Level {item.replacesLevel}</small></div>
+    <div><small>Replace</small><ResourceName id={item.replacesId} name={item.replacesName}/><GearLevel rarity={item.replacesRarity} level={item.replacesLevel}/></div>
     <span className="gearTransferArrow" aria-hidden="true">→</span>
-    <div><small>With</small><ResourceName id={item.itemId} name={item.itemName}/><small className="gearTransferItemMeta">{item.rarity?<GearRarity rarity={item.rarity}/>:null}Level {item.level}</small></div>
+    <div><small>With</small><ResourceName id={item.itemId} name={item.itemName}/><GearLevel rarity={item.rarity} level={item.level}/></div>
    </div>
    <div className="gearTransferDonor"><strong>Take from</strong><Holder item={item}/><EquipmentSlot slotId={item.slotId}/><small>{/No recorded|No active role/.test(item.reason)?"Bench":item.reason}</small></div>
    </div>
