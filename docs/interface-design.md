@@ -36,7 +36,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Dashboard and equipment priorities
 
-- Keep Raid and War in separate dashboard tabs ordered by account preferences. Use the selected Raid lineup and active War teams, including saved substitutions. Respect pins, surface ready upgrades and apply the relevant roadmap or tier caps. Keep the combined account queue in Next.
+- Open Upgrade focus on the first enabled mode. Show Campaigns, Raid and War in the player's saved order, followed by Next, then excluded modes and resource tabs. Campaigns uses the planner’s verified unfinished base and Elite 3★ recommendations, one next unmet rank per owned character. Exclude cleared difficulties, unknown progress and Campaign Events. Use the selected Raid lineup and active War teams, including saved substitutions. Respect pins, surface ready upgrades and apply the relevant roadmap or tier caps. Keep the combined account queue in Next.
 - Show gear rarity in words beside the game badge. Use the game's badge for color and the same neutral, regular-weight label at every tier. Reuse GearLevel for equipped, replacement and donor items. Filter the displayed results within each equipment task, including ready copies and team goals. Show counts for available tiers and hide redundant controls when only one tier remains. Filtering must preserve reservations.
 
 ## Equipment · Specific Character

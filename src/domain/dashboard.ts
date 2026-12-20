@@ -1,4 +1,25 @@
-import {characterPlanningPriority,type PlayerPriorities} from "./playerPriorities";
+import type {CampaignRecommendation} from "./campaigns";
+import {characterPlanningPriority,PRIORITY_MODES,type PlayerPriorities} from "./playerPriorities";
+
+export function dashboardModes(preferences:PlayerPriorities){
+ return [...preferences.modes,...PRIORITY_MODES.filter(mode=>!preferences.modes.includes(mode))];
+}
+
+export function campaignFocus(plan:ReadonlyArray<{name:string;basePriorities:CampaignRecommendation[];elitePriorities:CampaignRecommendation[]}>,clears:readonly string[],preferences:PlayerPriorities){
+ const seen=new Set<string>();
+ return plan.flatMap(({name,basePriorities,elitePriorities})=>
+  [basePriorities,elitePriorities].flatMap((goals,index)=>{
+   const tag=index?name+" Elite":name;
+   if(clears.includes(tag))return [];
+   return goals.flatMap(goal=>{
+    if(goal.currentRank===null||goal.targetRankIndex===null||goal.recommendationPriority<=0||seen.has(goal.characterId))return [];
+    seen.add(goal.characterId);
+    return [{id:goal.characterId,name:goal.characterName,tag,current:goal.currentRank,target:goal.targetRankIndex,
+     priority:characterPlanningPriority(preferences,goal.characterId,["campaign"]),score:goal.recommendationPriority}];
+   });
+  })
+ ).sort((a,b)=>b.priority-a.priority||b.score-a.score);
+}
 
 type Step={kind:string;rank?:number;ready:boolean;label:string;detail:string;href:string};
 export type FocusCandidate={id:string;name:string;icon?:string|undefined;checkpoint:boolean;raid:Step[];silver:Step[];gold:Step[]};

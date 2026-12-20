@@ -8,7 +8,7 @@ import type {CharacterRosterRow} from "./lib/characterUpgradeSummary";
 import {useEffect,useState} from "react";
 import {selectedWarGearGoals,type EquipmentWarTeam} from "../src/domain/equipmentGoals";
 import {WAR_PLAN_STORAGE_KEY} from "../src/domain/warBadgeTargets";
-import {focusedUpgrades,type FocusCandidate} from "../src/domain/dashboard";
+import {dashboardModes,type campaignFocus,focusedUpgrades,type FocusCandidate} from "../src/domain/dashboard";
 import type {PlayerPriorities} from "../src/domain/playerPriorities";
 import type {ReactNode} from "react";
 
@@ -23,11 +23,12 @@ function CharacterList({rows,empty}:{rows:Array<{id:string;name:string;icon?:str
 }
 
 type Props={
+ campaignRows:ReturnType<typeof campaignFocus>;
  nextRows:CharacterRosterRow[];rows:CharacterRosterRow[];onslaughtTargets:OnslaughtTarget[];
  focused:FocusCandidate[];preferences:PlayerPriorities;raidCore:string[];
  teams:{defenseTeams:EquipmentWarTeam[];offenseTeams:EquipmentWarTeam[]};
 };
-export default function DashboardUpgradeTabs({nextRows,rows,focused,preferences,raidCore,teams,onslaughtTargets}:Props){
+export default function DashboardUpgradeTabs({campaignRows,nextRows,rows,focused,preferences,raidCore,teams,onslaughtTargets}:Props){
  const [saved,setSaved]=useState<unknown>(null);
  useEffect(()=>{
   const read=()=>{try{setSaved(JSON.parse(localStorage.getItem(WAR_PLAN_STORAGE_KEY)??"null"));}catch{setSaved(null);}};
@@ -37,22 +38,32 @@ export default function DashboardUpgradeTabs({nextRows,rows,focused,preferences,
   return ()=>{window.removeEventListener("storage",read);window.removeEventListener("focus",read);};
  },[]);
  const war=selectedWarGearGoals(teams.defenseTeams,teams.offenseTeams,saved);
- const modeTabs=(["raid","war"] as const).map(mode=>{
+ const modeTabs=dashboardModes(preferences).map(mode=>{
+  if(mode==="campaign"){
+   const list=campaignRows.slice(0,8).map(({id,name,tag,current,target})=>({
+    id,name,tags:[tag],detail:<Link href={`/characters/${encodeURIComponent(id)}`}><RankBadge rank={current}/> → <RankBadge rank={target}/> 3★ goal</Link>
+   }));
+   return {label:"Campaigns",content:<>
+    <div className="dashboardResourceLinks"><Link href="/campaigns">Campaign planner →</Link></div>
+    <CharacterList rows={list} empty="No outstanding rank goals for confirmed unfinished campaigns."/>
+   </>};
+  }
   const label=mode==="raid"?"Raid":"War";
   const list=focusedUpgrades(focused,mode,preferences,raidCore,war).slice(0,8).map(({id,name,icon,action,tag})=>({
    id,name,icon,tags:[tag],detail:<div><Link href={action.href}>{action.kind==="rank"?<RankBadge rank={action.rank} decorative/>:null}{action.label}</Link><small>{action.detail}</small></div>
   }));
-  return {label,order:preferences.modes.includes(mode)?preferences.modes.indexOf(mode):4,content:<>
+  return {label,content:<>
    <div className="dashboardResourceLinks"><Link href={mode==="raid"?"/guild-raid":"/war-defense"}>{label} planner →</Link></div>
    <CharacterList rows={list} empty={`No upgrade actions for your selected ${label} lineup.`}/>
   </>};
- }).sort((a,b)=>a.order-b.order);
+ });
  const badgeRows=rows.filter(row=>row.badgesNeeded).slice(0,8).map(row=>({id:row.id,name:row.name,icon:row.icon,detail:row.actions.find(action=>action.kind==="ability")?.detail??"Ability badge shortage"}));
  const orbRows=rows.filter(row=>row.orbsNeeded).slice(0,8).map(row=>({id:row.id,name:row.name,icon:row.icon,detail:row.actions.find(action=>action.kind==="ascension")?.detail??"Orb shortage"}));
  const immediateRows=nextRows.map(row=>({id:row.id,name:row.name,icon:row.icon,detail:<>{row.actions.slice(0,2).map(action=><div key={action.kind}><Link href={action.href}>{action.label}</Link><small>{action.detail}</small></div>)}</>}));
  const tabs=[
+  ...modeTabs.slice(0,preferences.modes.length),
   {label:`Next (${immediateRows.length})`,content:<CharacterList rows={immediateRows} empty="No immediate upgrade actions found."/>},
-  ...modeTabs,
+  ...modeTabs.slice(preferences.modes.length),
   {label:`Onslaught (${onslaughtTargets.length})`,content:<CharacterList rows={onslaughtTargets.map(target=>({id:target.id,name:target.name,icon:target.icon,tags:[target.rarity],detail:target.reasons.slice(0,2).join(" · ")}))} empty="No current Onslaught honor targets found."/>},
   {label:`Orbs & badges (${orbRows.length+badgeRows.length})`,content:<>
    <div className="dashboardResourceLinks"><Link href="/orbs">Orb planner →</Link><Link href="/abilities">Badge budget →</Link><Link href="/onslaught">Onslaught planner →</Link></div>
