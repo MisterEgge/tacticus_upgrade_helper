@@ -4,7 +4,7 @@ import {useState} from "react";
 import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
 import EquipmentSlot from "../components/EquipmentSlot";
-import RarityBadge from "../components/RarityBadge";
+import GearRarity from "../components/GearRarity";
 import ResourceName from "../components/ResourceName";
 import type {ReallocationProps} from "../reallocation/ReallocationPlanner";
 import {equippedUpgrades} from "../../src/domain/equippedUpgrades";
@@ -91,5 +91,5 @@ export default function SpecificCharacterEquipment({context, roles, protectedRol
 }
 
 function GearLevel({rarity, level}: {rarity: string; level: number}) {
-    return <small className="gearSwapLevel"><RarityBadge rarity={rarity} decorative/> {rarity} · Level {level}</small>;
+    return <small className="gearSwapLevel"><GearRarity rarity={rarity}/> · Level {level}</small>;
 }

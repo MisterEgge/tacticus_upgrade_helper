@@ -2,7 +2,7 @@
 import EquipmentOpportunityGrid, { type EquipmentOpportunity } from "./EquipmentOpportunityGrid";
 import {groupEquipmentShopping} from "../../src/domain/equipmentShopping";
 
-type Slot={character:string;characterId?:string;slotId:string;minimumLevel?:number;currentItem:string;currentLevel:number;allocatedItemId?:string;acquisition:Array<{id:string;name:string}>};
+type Slot={itemRarity?:string;character:string;characterId?:string;slotId:string;minimumLevel?:number;currentItem:string;currentLevel:number;allocatedItemId?:string;acquisition:Array<{id:string;name:string}>};
 export default function InventoryRefinements({slots,inventory}:{slots:Slot[];inventory:ReadonlyArray<{id:string;amount:number;level:number}>}){
  const choices=slots.flatMap(slot=>{
   const source=slot.acquisition.find(source=>source.id===slot.allocatedItemId)??slot.acquisition.find(source=>inventory.some(copy=>copy.id===source.id&&copy.amount>0&&copy.level<(slot.minimumLevel??1)));
@@ -15,6 +15,7 @@ export default function InventoryRefinements({slots,inventory}:{slots:Slot[];inv
   return {
    id:item.id,
    name:item.name,
+    rarity:item.members[0]?.slot.itemRarity,
    quantity:owned,
    quantityLabel:"owned",
    slots:[...new Set(item.members.map(({slot})=>slot.slotId))],

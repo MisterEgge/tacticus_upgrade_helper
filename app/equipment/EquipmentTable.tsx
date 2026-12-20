@@ -3,7 +3,7 @@ import {useGearTransfers,GearTransferTable,type ReallocationProps} from "../real
 import EquipmentSlot,{equipmentSlotLabel} from "../components/EquipmentSlot";
 import ShopShoppingList from "./ShopShoppingList";
 import {groupEquipmentShopping} from "../../src/domain/equipmentShopping";
-import RarityBadge from "../components/RarityBadge";
+import GearRarity from "../components/GearRarity";
 
 import InventoryRefinements from "./InventoryRefinements";
 import ResourceName,{ResourceIcon} from "../components/ResourceName";
@@ -30,7 +30,21 @@ function UpgradeItem({slot}:{slot:Slot}){
  return <span className="itemName">{source?<ItemIcon id={source.id}/>:null}{source?<strong>{source.name}</strong>:<strong>{slot.target}</strong>}</span>;
 }
 function UpgradeTable({slots,kind}:{slots:Slot[];kind:"ready"|"level"}){
- return <div className="tableWrap"><table><thead><tr><th>Character</th><th>{kind==="ready"?"Equip this":"Item to level"}</th><th>{kind==="ready"?"Replace":"Next goal"}</th></tr></thead><tbody>{slots.map(slot=><tr key={`${slot.character}:${slot.slotId}:${slot.itemRarity}`}><td><CharacterName name={slot.character} id={slot.characterId}/><EquipmentSlot slotId={slot.slotId}/><small>{slot.goalLabel}</small></td><td>{kind==="ready"?<><UpgradeItem slot={slot}/><small>Level {slot.allocatedLevel??1}</small></>:<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small>Level {slot.currentLevel}</small></>}</td><td>{kind==="ready"?<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small><RarityBadge rarity={slot.currentRarity}/> / level {slot.currentLevel}</small></>:slot.target}</td></tr>)}</tbody></table></div>;
+ return <div className="tableWrap"><table><thead><tr><th>Character</th><th>{kind==="ready"?"Equip this":"Item to level"}</th><th>{kind==="ready"?"Replace":"Next goal"}</th></tr></thead><tbody>{slots.map(slot=><tr key={`${slot.character}:${slot.slotId}:${slot.itemRarity}`}><td><CharacterName name={slot.character} id={slot.characterId}/><EquipmentSlot slotId={slot.slotId}/><small>{slot.goalLabel}</small></td><td>{kind==="ready"?<><UpgradeItem slot={slot}/><small><GearRarity rarity={slot.itemRarity}/> Level {slot.allocatedLevel??1}</small></>:<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small><GearRarity rarity={slot.currentRarity}/> Level {slot.currentLevel}</small></>}</td><td>{kind==="ready"?<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><small><GearRarity rarity={slot.currentRarity}/> Level {slot.currentLevel}</small></>:slot.target}</td></tr>)}</tbody></table></div>;
+}
+
+function RarityFilter<T>({items,rarity,children}:{items:T[];rarity:(item:T)=>string|undefined;children:(items:T[])=>React.ReactNode}){
+ const [selected,setSelected]=useState("");
+ const tiers=equipmentTargetRarities.filter(tier=>items.some(item=>rarity(item)===tier));
+ const active=tiers.length>1&&tiers.some(tier=>tier===selected)?selected:"";
+ return <>
+  {tiers.length>1&&<div role="group" aria-label="Gear rarity" className="equipmentRarityFilter">
+   {["",...tiers].map(tier=><button type="button" key={tier} aria-pressed={active===tier} onClick={()=>setSelected(tier)}>
+    {tier?<GearRarity rarity={tier}/>:"All"} ({tier?items.filter(item=>rarity(item)===tier).length:items.length})
+   </button>)}
+  </div>}
+  {children(active?items.filter(item=>rarity(item)===active):items)}
+ </>;
 }
 
 export default function EquipmentTable({rows:initialRows,inventory,transferContext,initialTab}:{initialTab?:string|undefined;transferContext:ReallocationProps;rows:Row[];inventory:ReadonlyArray<{id:string;amount:number;level:number}>})
@@ -42,13 +56,12 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
  const enabledModes=transferContext.planningPreferences?.modes;
  const reassigned=planningScores?allocateEquipmentActions(initialRows.flatMap(row=>row.slots.map(slot=>{const {allocatedItemId,allocatedLevel,...candidate}=slot;return {...candidate,planningPriority:planningScores[row.character]??0};})),[...inventory]):null;
  const rows=reassigned?initialRows.map(row=>({...row,slots:reassigned.filter(slot=>slot.character===row.character)})):initialRows;
- const [selected,setSelected]=useState<Record<EquipmentTargetRarity,boolean>>({Uncommon:false,Rare:false,Epic:true,Legendary:true});
  const goalScope=scope==="teams"||scope==="raid"||scope==="war";
  const scopedRows=rows.flatMap(row=>{
   if(scope==="priorities"&&(planningScores?.[row.character]??0)<=0)return [];
   const goal=equipmentTeamGoal(row.character,row.rarity,raid,warGoals,scope==="priorities"?(enabledModes?.includes("raid")&&raid.has(row.character)?"raid":enabledModes?.includes("war")&&warGoals.has(row.character)?"war":"all"):scope==="character"?"all":scope);
   if(goalScope&&!goal||scope==="campaign"&&!planningRoles[row.character]?.includes("campaign"))return [];
-  const slots=row.slots.filter(slot=>slot.state==="EQUIP NOW"||(goal?equipmentOptionFitsGoal(slot.currentRarity,slot.itemRarity,row.rarity,goal):selected[slot.itemRarity]&&["Common",...equipmentTargetRarities,"Mythic"].indexOf(slot.itemRarity)>=["Common",...equipmentTargetRarities,"Mythic"].indexOf(slot.currentRarity))).map(slot=>goal?{...slot,goalLabel:goal.priority===100?goal.label:`${goal.label} · ${goal.rarity} ${goal.level}`}:slot);
+  const slots=row.slots.filter(slot=>slot.state==="EQUIP NOW"||(goal?equipmentOptionFitsGoal(slot.currentRarity,slot.itemRarity,row.rarity,goal):["Common",...equipmentTargetRarities,"Mythic"].indexOf(slot.itemRarity)>=["Common",...equipmentTargetRarities,"Mythic"].indexOf(slot.currentRarity))).map(slot=>goal?{...slot,goalLabel:goal.priority===100?goal.label:`${goal.label} · ${goal.rarity} ${goal.level}`}:slot);
   return [{...row,slots,goal}];
  }).sort((a,b)=>(scope==="priorities"?(planningScores?.[b.character]??0)-(planningScores?.[a.character]??0):Number(raid.has(b.character))-Number(raid.has(a.character)))||(b.goal?.priority??0)-(a.goal?.priority??0));
  const [query,setQuery]=useState("");
@@ -73,20 +86,19 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
    {goalScope && <p>Raid targets Epic or Legendary. War minimums are Epic 9 for Gold and Rare 7 for Silver. Keep stronger gear. Defense reserves are excluded.</p>}
    <p>Account priorities determine who gets each copy. Block upgrades favor higher chances. Refinement estimates use three hits and the equipped booster.</p>
   </ReferenceDetails>
-  {!goalScope?<fieldset className="equipmentRarityFilter"><legend>Target rarity</legend>{equipmentTargetRarities.map(rarity=><label key={rarity}><input type="checkbox" checked={selected[rarity]} onChange={event=>setSelected(current=>({...current,[rarity]:event.target.checked}))}/><RarityBadge rarity={rarity}/></label>)}</fieldset>:null}
   <ViewTabs label="Equipment tasks" defaultTab={initialTab==="transfers"?"Transfers":initialTab==="refine"?"Refine":initialTab==="shop"?"Shop upgrades":"Equip now"} tabs={[
-  {label:"Equip now",content:<CollapsibleSection title="Equip now" summary={`${ready.length} ready`} className="equipmentActions" showToggleLabel>
+  {label:"Equip now",content:<RarityFilter items={ready} rarity={slot=>slot.itemRarity}>{ready=><CollapsibleSection title="Equip now" summary={`${ready.length} ready`} className="equipmentActions" showToggleLabel>
    {ready.length?<UpgradeTable slots={ready} kind="ready"/>:<p className="sub">{query.trim()?"No inventory upgrades match this search.":"No inventory upgrades for this focus."}</p>}
    {outsideReady>0?<button className="sourceLink" onClick={()=>setScope("all")}>{outsideReady} equip-now actions outside this focus · View full roster</button>:null}
-  </CollapsibleSection>},
-  {label:"Transfers",content:<GearTransferTable transfers={visibleTransfers}/>},
-  {label:"Refine",content:<>
+  </CollapsibleSection>}</RarityFilter>},
+  {label:"Transfers",content:<RarityFilter items={visibleTransfers} rarity={item=>item.rarity}>{items=><GearTransferTable transfers={items}/>}</RarityFilter>},
+  {label:"Refine",content:<RarityFilter items={levelActions} rarity={slot=>slot.itemRarity}>{levelActions=><>
   <InventoryRefinements slots={levelActions.filter(slot=>slot.state==="LEVEL INVENTORY")} inventory={inventory}/>
   {levelActions.some(slot=>slot.state==="LEVEL UP")?<CollapsibleSection title="Level equipped gear" defaultOpen={false} summary={`${levelActions.filter(slot=>slot.state==="LEVEL UP").length} equipped items`}><UpgradeTable slots={levelActions.filter(slot=>slot.state==="LEVEL UP")} kind="level"/></CollapsibleSection>:null}
 
   {!levelActions.length?<p className="sub">No refinement upgrades in this focus.</p>:null}
-  </>},
-  {label:"Shop upgrades",content:<section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><h2>Shopping list <small>{shoppingItems.length} item choices</small></h2><ShopShoppingList items={shoppingItems}/></section>}
+  </>}</RarityFilter>},
+  {label:"Shop upgrades",content:<RarityFilter items={shoppingItems} rarity={item=>item.members[0]?.slot.itemRarity}>{shoppingItems=><section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><h2>Shopping list <small>{shoppingItems.length} item choices</small></h2><ShopShoppingList items={shoppingItems}/></section>}</RarityFilter>}
   ]}/>
   </>}
 
