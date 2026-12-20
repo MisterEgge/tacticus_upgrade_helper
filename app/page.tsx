@@ -9,7 +9,8 @@ import {onslaughtPriorities} from "../src/domain/onslaught";
 import {progressionRarity} from "../src/domain/characterProgression";
 import {getAccountWarDefense} from "./lib/warDefensePlan";
 import {warBadgeTargets,type WarBadgeTeam} from "../src/domain/warBadgeTargets";
-import {rankAccountActions} from "../src/domain/dashboard";
+import {getCampaignPlan} from "./lib/campaignPlan";
+import {campaignFocus,rankAccountActions} from "../src/domain/dashboard";
 import {readFile} from "node:fs/promises";
 import {getCampaignTargets} from "./lib/catalog";
 import {campaignOrbGoals} from "../src/domain/orbCampaignGoals";
@@ -26,7 +27,8 @@ export default async function Home(){
   readFile("config/war_offense_teams.json","utf8"),readFile("data/game/campaign-battles.json","utf8")
  ]);
  const ratingByName=new Map(ratings.map(row=>[row.name,row]));
- const campaignTargets=await getCampaignTargets();
+ const [campaignTargets,{plan}]=await Promise.all([getCampaignTargets(),getCampaignPlan(report,catalog)]);
+ const campaignRows=campaignFocus(plan,report.manualClears??[],equipment.planning.preferences);
  const campaignBattles=Object.values(JSON.parse(battleText)) as CampaignBattleDefinition[];
  const progress=planningProgress(report,campaignBattles);
  const nextRows=rankAccountActions(rows,new Set(equipment.raidNames),equipment.planning.scores).slice(0,6);
@@ -52,6 +54,6 @@ export default async function Home(){
   .filter((target,index,all)=>all.findIndex(candidate=>candidate.id===target.id)===index).slice(0,6)
   .map(target=>({id:target.id,name:target.name,icon:catalog.characters.find(character=>character.id===target.id)?.icon,rarity:progressionRarity(target.progressionIndex)??"Unknown",reasons:target.reasons}));
  return <main><Nav/><header><div><p className="eyebrow">ACCOUNT OVERVIEW</p><h1>Dashboard</h1></div></header>
-  <DashboardUpgradeTabs nextRows={nextRows} rows={rows} focused={focused} teams={teams} preferences={equipment.planning.preferences} raidCore={ratings.filter(row=>row.mainRaidCore).map(row=>row.name)} onslaughtTargets={onslaughtTargets}/>
+  <DashboardUpgradeTabs campaignRows={campaignRows} nextRows={nextRows} rows={rows} focused={focused} teams={teams} preferences={equipment.planning.preferences} raidCore={ratings.filter(row=>row.mainRaidCore).map(row=>row.name)} onslaughtTargets={onslaughtTargets}/>
  </main>;
 }

@@ -330,6 +330,20 @@ try
     assert.deepEqual(priorityNames(priorities[0]),buildOrder.slice(1));
     assert.deepEqual(priorityNames(priorities[1]),buildOrder);
     mixed.window.close();
+    const previousPriorities=accountPriorityCookie;
+    await pinTestCharacters([report.roster[0].id],['war','campaign','raid']);
+    const focusPage=new JSDOM(await get('/'));
+    const focusTabs=focusPage.window.document.querySelector('[aria-label="Dashboard upgrade categories"]');
+    const focusModes=[...focusTabs.querySelectorAll('[role=tab]')];
+    assert.deepEqual(focusModes.slice(0,3).map(button=>button.textContent),['War','Campaigns','Raid']);
+    assert.equal(focusModes[0].getAttribute('aria-selected'),'true');
+    const campaignFocusPanel=focusPage.window.document.getElementById(focusModes[1].getAttribute('aria-controls'));
+    assert.equal(priorityNames(campaignFocusPanel)[0],report.roster[0].name);
+    assert.deepEqual(priorityNames(campaignFocusPanel).sort(),[...buildOrder].sort());
+    assert.deepEqual([...campaignFocusPanel.querySelectorAll('.dashboardActionTags')].map(tag=>tag.textContent).sort(),
+        ['Indomitus Mirror','Indomitus Mirror','Indomitus Mirror Elite']);
+    focusPage.window.close();
+    accountPriorityCookie=previousPriorities;
     report.campaignProgress.pop();
     report.roster = savedRoster;
     report.roster.push({...report.roster[0],id:'orksWeirdboy',name:'Zapspitta',rank:9});

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dashboardFocus,focusedUpgrades } from "../src/domain/dashboard";
+import { dashboardFocus,focusedUpgrades,campaignFocus,dashboardModes } from "../src/domain/dashboard";
 
 test("dashboard combines multiple equipment needs into one character focus", () =>
 {
@@ -29,4 +29,15 @@ test("dashboard keeps mode actions separate and ranks pinned members before read
  assert.ok(raid.every(row=>row.action.label==="Raid"));
  assert.deepEqual(focusedUpgrades(rows,"war",prefs,[],war).map(row=>row.action.label),["26","35"]);
  assert.deepEqual(focusedUpgrades(rows,"war",prefs,[],new Map()),[]);
+});
+
+test("dashboard follows priority order and advances only to open campaign goals",()=>{
+ const prefs={version:1 as const,modes:["war" as const,"campaign" as const],characters:[]};
+ assert.deepEqual(dashboardModes(prefs),["war","campaign","raid"]);
+ const goal={campaign:"Example",characterId:"member",characterName:"Member",currentRank:2,targetRankIndex:5,rankStepsRemaining:3,recommendationPriority:20,reason:""};
+ const plan=[{name:"Example",basePriorities:[goal],elitePriorities:[{...goal,targetRankIndex:10}]}];
+ assert.deepEqual(campaignFocus(plan,[],prefs).map(row=>row.target),[5]);
+ assert.deepEqual(campaignFocus(plan,["Example"],prefs).map(row=>row.target),[10]);
+ assert.deepEqual(campaignFocus(plan,["Example","Example Elite"],prefs),[]);
+ assert.deepEqual(campaignFocus([],[],prefs),[]);
 });
