@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import CharacterName from "../../components/CharacterName";
 import type { CounterCharacter, GuildWarCounterKnowledge, GuildWarDefenseCohort } from "../../../src/domain/guildWarCounters";
 
@@ -39,7 +38,7 @@ export default function DefenseCohortCard({
             {
 
                 const character = roster.get(id)!;
-                return <Link key={id} href={`/characters/${id}`}><CharacterName name={character.name} id={id} icon={character.icon}/></Link>;
+                return <span key={id}><CharacterName name={character.name} id={id} icon={character.icon}/></span>;
 
             })}</div>
             <small>{core.supported ? "Meets the source's supported-sample label" : "Below the source's supported-sample label"} · The source defines supported as at least 30 attacks across 10 wars. Attack core only; other attackers may be unspecified.</small>

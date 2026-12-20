@@ -16,7 +16,7 @@ type OnslaughtTarget={id:string;name:string;icon?:string|undefined;rarity:string
 
 function CharacterList({rows,empty}:{rows:Array<{id:string;name:string;icon?:string|undefined;detail:ReactNode;tags?:string[]}>;empty:string}){
  return rows.length?<div className="dashboardActionList">{rows.map(row=><article className="dashboardActionItem" key={row.id}>
-  <Link href={`/characters/${encodeURIComponent(row.id)}`}><CharacterName id={row.id} name={row.name} icon={row.icon}/></Link>
+  <CharacterName id={row.id} name={row.name} icon={row.icon}/>
   {row.tags?.length?<div className="dashboardActionTags">{row.tags.map(tag=><span key={tag}>{tag}</span>)}</div>:null}
   <div className="dashboardActionDetail">{row.detail}</div>
  </article>)}</div>:<p className="sub">{empty}</p>;
@@ -41,7 +41,7 @@ export default function DashboardUpgradeTabs({campaignRows,nextRows,rows,focused
  const modeTabs=dashboardModes(preferences).map(mode=>{
   if(mode==="campaign"){
    const list=campaignRows.slice(0,8).map(({id,name,tag,current,target})=>({
-    id,name,tags:[tag],detail:<Link href={`/characters/${encodeURIComponent(id)}`}><RankBadge rank={current}/> → <RankBadge rank={target}/> 3★ goal</Link>
+    id,name,tags:[tag],detail:<span><RankBadge rank={current}/> → <RankBadge rank={target}/> 3★ goal</span>
    }));
    return {label:"Campaigns",content:<>
     <div className="dashboardResourceLinks"><Link href="/campaigns">Campaign planner →</Link></div>
@@ -74,7 +74,7 @@ export default function DashboardUpgradeTabs({campaignRows,nextRows,rows,focused
   </>}
  ];
  return <section className="panel overviewPanel" aria-label="Account upgrade overview">
-  <div className="sectionTitle"><div><h2>Upgrade focus</h2></div><Link className="viewLink" href="/characters">All characters →</Link></div>
+  <div className="sectionTitle"><div><h2>Upgrade focus</h2></div></div>
   <ViewTabs label="Dashboard upgrade categories" defaultTab={tabs[0]!.label} tabs={tabs}/>
  </section>;
 }

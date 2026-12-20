@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import CharacterName from "../../components/CharacterName";
 import ViewTabs from "../../components/ViewTabs";
 import DefenseCohortCard from "./DefenseCohortCard";
@@ -78,7 +77,7 @@ export default function GuildWarCounterGuide({ characters, knowledge }: { charac
                 {candidateGroups.map(({ group, characters: candidates }) => <section key={group.label}>
                     <h4>{group.label}</h4>
                     <p>{group.rationale}</p>
-                    {candidates.length ? <div className="warCounterTeamMembers">{candidates.map(character => <Link key={character.id} href={`/characters/${character.id}`}><CharacterName name={character.name} id={character.id} icon={character.icon}/></Link>)}</div> : null}
+                    {candidates.length ? <div className="warCounterTeamMembers">{candidates.map(character => <span key={character.id}><CharacterName name={character.name} id={character.id} icon={character.icon}/></span>)}</div> : null}
                     {sourceList(group.sourceIds, knowledge)}
                 </section>)}
                 <small className="warMechanicDisclaimer">Mechanic match only — not a tested Guild War result.</small>
@@ -104,7 +103,7 @@ export default function GuildWarCounterGuide({ characters, knowledge }: { charac
                     {mechanicNote ? <aside className="warCounterMechanic"><strong>Tactical note — not a verified counter</strong><p>{mechanicNote.note}</p><small className="warCounterConfidence">{mechanicNote.confidence} confidence</small>{sourceList([mechanicNote.sourceId], knowledge)}</aside> : null}
                     <h2>Mechanic-based options</h2>{mechanicResults(selected)}
                     {counters.length ? <ul className="warCounterList">{counters.map(counter => <li key={counter.unitId}>
-                        <Link href={`/characters/${counter.character.id}`}><CharacterName name={counter.character.name} id={counter.character.id} icon={counter.character.icon}/></Link>
+                        <CharacterName name={counter.character.name} id={counter.character.id} icon={counter.character.icon}/>
                         <p>{counter.rationale}</p><small className="warCounterConfidence">{counter.confidence} confidence</small>{sourceList(counter.sourceIds, knowledge)}
                     </li>)}</ul> : <p className="empty">No verified counter unit is cataloged for this defender yet. This is a research gap, not evidence that no counter exists.</p>}
                     {relatedDefenseCohorts.length ? <div className="warCounterRelated"><h3>Team-level evidence involving this defender</h3><p>These are results against the complete defense cohorts, not isolated counters to this character.</p>{relatedDefenseCohorts.map(cohort => <DefenseCohortCard key={cohort.name} cohort={cohort} characters={characters} knowledge={knowledge}/>)}</div> : null}
@@ -131,7 +130,7 @@ export default function GuildWarCounterGuide({ characters, knowledge }: { charac
         <h2>Guild War lineup evidence</h2>
         {matchingTeams.length ? <div className="warCounterMatches">{matchingTeams.map((matchup, index) => <article key={`${matchup.defenseIds.join("-")}-${index}`}>
             <h2>Researched {defenseTier} matchup</h2>
-            <div className="warCounterTeamMembers">{matchup.offenseIds.map(id => { const character = idToCharacter.get(id)!; return <Link key={id} href={`/characters/${id}`}><CharacterName name={character.name} id={id} icon={character.icon}/></Link>; })}</div>
+            <div className="warCounterTeamMembers">{matchup.offenseIds.map(id => { const character = idToCharacter.get(id)!; return <span key={id}><CharacterName name={character.name} id={id} icon={character.icon}/></span>; })}</div>
             <p>{matchup.rationale}</p><small className="warCounterConfidence">{matchup.confidence} confidence</small>{sourceList(matchup.sourceIds, knowledge)}
         </article>)}</div> : <p className="empty">No exact five-versus-five result is cataloged for this defense and tier.</p>}
         {matchingDefenseCohorts.map(match => <DefenseCohortCard key={match.cohort.name} cohort={match.cohort} characters={characters} knowledge={knowledge} sharedDefenders={match.sharedDefenders}/>)}

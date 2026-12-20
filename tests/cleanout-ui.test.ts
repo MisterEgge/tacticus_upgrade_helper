@@ -22,7 +22,7 @@ test("cleanout search, decisions, per-level copy details and independent collaps
  const copyRows=within(stacks).getAllByRole("row").slice(1);
  assert.deepEqual(within(copyRows[0]!).getAllByRole("cell").map(cell=>cell.textContent),["7","1","1","0","0"]);
  assert.deepEqual(within(copyRows[1]!).getAllByRole("cell").map(cell=>cell.textContent),["1","5","0","5","0"]);
- assert.ok(within(details).getByRole("link",{name:"Recipient A"}));
+ assert.ok(within(details).getByText("Recipient A"));
  const review=within(view.getByRole("region",{name:"Manual review"}));
  fireEvent.click(review.getByRole("button",{name:/Manual review/}));
  assert.match(review.getAllByRole("table")[0]!.textContent!,/SITUATIONAL — REVIEW/);

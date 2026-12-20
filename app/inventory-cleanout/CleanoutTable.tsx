@@ -3,7 +3,6 @@ import RarityBadge from "../components/RarityBadge";
 
 import ResourceName from "../components/ResourceName";
 import {useState} from "react";
-import Link from "next/link";
 import CollapsibleSection from "../components/CollapsibleSection";
 import ReferenceDetails from "../components/ReferenceDetails";
 import type {CleanoutRow} from "../../src/domain/inventoryCleanout";
@@ -27,7 +26,7 @@ export default function CleanoutTable({rows,reserveLocked}:{rows:CleanoutRow[];r
       <ReferenceDetails label={`Copy and recipient details · ${row.name}`}>
        <div className="tableWrap"><table><thead><tr><th>Level</th><th>Copies</th><th>Keep</th><th>Salvage candidates</th><th>Allocated</th></tr></thead><tbody>{row.stacks.map(stack=><tr key={stack.level}><td>{stack.level}</td><td>{stack.amount}</td><td>{stack.keep}</td><td>{stack.scrap}</td><td>{stack.allocated}</td></tr>)}</tbody></table></div>
        {row.futureRecipients&&!reserveLocked?<p>{row.futureRecipients} locked-character slot(s) would use future reserves. They are excluded from the selected owned-roster scope.</p>:null}
-       <ul>{row.recipients.map(recipient=><li key={recipient.id}>{recipient.owned?<Link className="sourceLink" href={`/characters/${encodeURIComponent(recipient.id)}`}>{recipient.name}</Link>:<strong>{recipient.name} · locked</strong>}<small>{recipient.reason}</small></li>)}</ul>
+       <ul>{row.recipients.map(recipient=><li key={recipient.id}>{recipient.owned?<strong>{recipient.name}</strong>:<strong>{recipient.name} · locked</strong>}<small>{recipient.reason}</small></li>)}</ul>
       </ReferenceDetails>
      </td></tr>)}</tbody></table></div>
    </CollapsibleSection>:null;

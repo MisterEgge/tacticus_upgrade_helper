@@ -41,7 +41,7 @@ test("defense presents five-character assignments and persists owned machine cho
  assert.equal(group.queryAllByRole("table").length,0);
  assert.equal(group.getAllByRole("img",{name:"active ability level 35 of gold lineup cap 35, cap met"}).length,11);
  assert.equal(group.getAllByRole("listitem").length,5);
- assert.equal(group.getAllByRole("link").filter(link=>link.getAttribute("href")?.startsWith("/characters/")).length,11);
+ assert.equal(group.queryAllByRole("link").filter(link=>link.getAttribute("href")?.startsWith("/characters/")).length,0);
  assert.equal(group.queryByText("Flex choices"),null);
  const silverRegion=view.getByRole("region",{name:other.name});
  const silverTeam=within(silverRegion);
@@ -121,7 +121,7 @@ test("defense presents five-character assignments and persists owned machine cho
  assert.ok(view.getByRole("region",{name:newDefenseTeam.name}));
  fireEvent.click(view.getByRole("tab",{name:"Offense teams"}));
  assert.ok(view.getByText("1 offense teams"));
- assert.ok(view.container.querySelector('a[href="/characters/P"]'));
+ assert.ok(view.container.querySelector('img[src="/characters/P.png"]'));
  assert.deepEqual(JSON.parse(localStorage.getItem(WAR_PLAN_STORAGE_KEY)!).reviewedRoster,["5","6","7","8","9","A","B","C","D","E","P","Q","R","S","T"]);
  fireEvent.click(view.getByRole("button",{name:"Reassess teams"}));
  assert.ok(results.getByText("No team assignments or flex selections changed."));
@@ -157,7 +157,7 @@ test("defense presents five-character assignments and persists owned machine cho
  assert.equal(deployment.getAllByLabelText("Below Gold I minimum rank").length,1);
  assert.equal(deployment.getAllByLabelText("Epic piece, Epic level 1, below gear cap").length,5);
  fireEvent.click(offenseTen.getByRole("button",{name:"Use flex"}));
- assert.ok(offenseTen.getByRole("link",{name:/Extra flex 10/}));
+ assert.ok(offenseTen.getByText("Extra flex 10"));
  assert.ok(view.getByRole("heading",{name:"Strong unassigned characters"}));
  assert.ok(view.getByText("Kharn"));
  assert.equal(offenseTen.queryByText("War cap"),null);

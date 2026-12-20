@@ -41,7 +41,7 @@ export async function getAccountActions(report:Report) {
     action.kind==="ascension"?(tier?!warTierProgressionMet(unit.progressionIndex,tier):unit.progressionIndex<12):
     action.kind!=="ability"||!!targets&&(activeTargetLevel>1||passiveTargetLevel>1));
    const rank=tier?warTierMinimumRank(tier):raidTarget?.rank;
-   return rank!==undefined&&unit.rank<rank?[...options,{kind:"rank",rank,ready:false,label:"Rank → "+RANK_NAMES[rank],detail:RANK_NAMES[unit.rank]??"",href:"/characters/"+encodeURIComponent(unit.id)}]:options;
+   return rank!==undefined&&unit.rank<rank?[...options,{kind:"rank",rank,ready:false,label:"Rank → "+RANK_NAMES[rank],detail:RANK_NAMES[unit.rank]??"",href:tier?"/war-defense":"/guild-raid"}]:options;
   }
   return {id:unit.id,name:unit.name,icon:unit.icon,raid:actions(),silver:actions("silver"),gold:actions("gold"),checkpoint:!!raidTarget};
  });

@@ -18,7 +18,10 @@ type RewardBattle = CampaignBattleDefinition & {
 
 export function campaignShardDrops(battles:RewardBattle[]) {
     const drops = new Map<string,Set<string>>();
-    for (const battle of battles) {
+    // Base missions set the order. Only append unique drops from later difficulties.
+    const difficulty = (battle:RewardBattle) => Number(/ (Elite|Extremis)( Challenge)?$/.test(battle.campaign) || ["Elite","EliteMirror","Extremis"].includes(battle.campaignType));
+    const ordered = [...battles].sort((a,b)=>difficulty(a)-difficulty(b)||a.nodeNumber-b.nodeNumber);
+    for (const battle of ordered) {
         const campaign = battle.campaign.replace(/ (Standard|Elite|Extremis)( Challenge)?$/, "");
         for (const reward of battle.rewards?.potential ?? []) {
             const id = /^(?:shards|mythicShards)_(.+)$/.exec(reward.id)?.[1];

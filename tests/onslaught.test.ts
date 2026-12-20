@@ -200,14 +200,14 @@ test("honor UI separates faction lists, persists manual sectors per account and 
  assert.match(chaosTable.textContent!,/Optional resource farming/);
  fireEvent.click(view.getByRole("tab",{name:"Xenos"}));
  const xenos=within(view.getByRole("table",{name:"Xenos Epic honor priorities"}));
- assert.equal(xenos.queryByRole("link",{name:/Snotflogga/}),null);
+ assert.equal(xenos.queryByText("Snotflogga"),null);
  const passive=view.getByText("Use regular shard sources instead").closest("details")!;
  assert.equal(passive.hasAttribute("open"),false);
  fireEvent.click(within(passive).getByText("Use regular shard sources instead"));
  assert.ok(within(passive).getByRole("link",{name:"Salvage Run strongboxes"}));
  fireEvent.click(view.getByRole("tab",{name:"Imperial"}));
  assert.match(view.getByRole("region",{name:"Imperial honor priorities"}).textContent!,/250 shards short of Legendary/);
- const rareRow=view.getByRole("link",{name:/Rare upgrade/}).closest("tr")!;
+ const rareRow=view.getByText("Rare upgrade").closest("tr")!;
  assert.ok(within(rareRow).getByRole("img",{name:"Rare · 1 red star"}));
  assert.equal(rareRow.querySelectorAll('[src="/progression/red-star.png"]').length,1);
  assert.match(rareRow.textContent!,/Rare → Epic/);
@@ -225,7 +225,7 @@ test("honor UI separates faction lists, persists manual sectors per account and 
  assert.match(view.getByRole("region",{name:"Imperial honor priorities"}).textContent!,/10–11 regular shards/);
  fireEvent.click(view.getByRole("checkbox",{name:"Include optional Mythic honor goals"}));
  fireEvent.click(view.getByRole("tab",{name:"Xenos"}));
- assert.ok(view.getByRole("link",{name:/Blue star/}));
+ assert.ok(view.getByText("Blue star"));
  fireEvent.click(view.getByRole("tab",{name:"Imperial"}));
  assert.equal((view.getByRole("combobox",{name:"Imperial sector"}) as HTMLSelectElement).value,"gold");
  // An account change remounts the component on the page; settings stay scoped.

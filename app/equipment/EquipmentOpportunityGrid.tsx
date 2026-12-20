@@ -1,7 +1,6 @@
 "use client";
 
 import GearRarity from "../components/GearRarity";
-import Link from "next/link";
 import CharacterName from "../components/CharacterName";
 import EquipmentSlot from "../components/EquipmentSlot";
 import ResourceName from "../components/ResourceName";
@@ -39,9 +38,9 @@ export default function EquipmentOpportunityGrid({ items }: { items: EquipmentOp
                     <summary>Needs it ({recipients.length})</summary>
                     <ul>
                         {recipients.map(recipient => <li key={recipient.characterId ?? recipient.character}>
-                            <Link className="characterLink" href={`/characters/${encodeURIComponent(recipient.characterId ?? recipient.character)}#equipment`}>
+                            <span className="characterLink">
                                 <CharacterName name={recipient.character} id={recipient.characterId}/>
-                            </Link>
+                            </span>
                         </li>)}
                     </ul>
                 </details>

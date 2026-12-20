@@ -36,10 +36,10 @@ export function ascensionAction(plan:AscensionStep):{label:string;detail:string;
 /** Compact roster actions use the same targets, gates and shared equipment
  * allocations as the detail pages, rather than the report's level-17 audit. */
 export function characterRosterRow(unit:RosterUnit,guide:AbilityGuideRow|undefined,slots:CharacterEquipmentSlot[],badges:AbilityBadgeInventory|null|undefined,orbs:OrbInventory|null|undefined,verified=true):CharacterRosterRow {
- if(!verified)return {...unit,actions:[{kind:"ability",label:"Unit planning needs verification",detail:"Outside the character catalog",ready:false,href:`/characters/${encodeURIComponent(unit.id)}`}],gearWork:false,badgesNeeded:false,orbsNeeded:false};
- const href=`/characters/${encodeURIComponent(unit.id)}`,actions:RosterAction[]=[];
+ if(!verified)return {...unit,actions:[{kind:"ability",label:"Unit planning needs verification",detail:"Outside the character catalog",ready:false,href:"/"}],gearWork:false,badgesNeeded:false,orbsNeeded:false};
+ const actions:RosterAction[]=[];
  const gear=orderedEquipmentChoices(slots)[0];
- if(gear){const action=equipmentAction(gear);const count=new Set(slots.map(slot=>slot.slotId)).size;actions.push({kind:"equipment",...action,resourceId:gear.state==="LEVEL UP"?gear.currentItemId:gear.allocatedItemId??gear.acquisition[0]?.id,detail:`${action.detail}${count>1?` · ${count} gear slots need work`:""}`,href:`${href}#equipment`});}
+ if(gear){const action=equipmentAction(gear);const count=new Set(slots.map(slot=>slot.slotId)).size;actions.push({kind:"equipment",...action,resourceId:gear.state==="LEVEL UP"?gear.currentItemId:gear.allocatedItemId??gear.acquisition[0]?.id,detail:`${action.detail}${count>1?` · ${count} gear slots need work`:""}`,href:"/equipment"});}
  const abilities=(["Active","Passive"] as const).map((label,index)=>{
   const target=(index===0?guide?.activeTargetLevel:guide?.passiveTargetLevel)??17;
   return {label,target,plan:abilityReadiness({level:unit.abilities[index]?.level??null,target,xpLevel:unit.xpLevel,rarity:unit.rarity,alliance:unit.grandAlliance},badges)};
@@ -48,9 +48,9 @@ export function characterRosterRow(unit:RosterUnit,guide:AbilityGuideRow|undefin
  const ability=[...abilities].sort((a,b)=>priority(a.plan.state)-priority(b.plan.state))[0];
  if(ability){const plan=ability.plan;
   const detail=plan.state==="LEVEL ELIGIBLE"?"Badges covered":plan.state==="BADGES NEEDED"?plan.badges.filter(badge=>(badge.shortfall??0)>0).map(badge=>`${badge.shortfall} ${unit.grandAlliance} ${badge.rarity} badges short`).join(" · "):plan.state==="CHECK BADGES"?"Sync badges":plan.gates.join(" · ");
-  actions.push({kind:"ability",label:`${ability.label}${plan.nextLevel?` → ${plan.nextLevel}`:" needs review"}`,detail:`${detail}${guide?.recommended?` · target ${ability.target}`:" · provisional target 17"}${abilities.length>1?" · both abilities need work":""}`,ready:plan.state==="LEVEL ELIGIBLE",href:`${href}#abilities`});
+  actions.push({kind:"ability",label:`${ability.label}${plan.nextLevel?` → ${plan.nextLevel}`:" needs review"}`,detail:`${detail}${guide?.recommended?` · target ${ability.target}`:" · provisional target 17"}${abilities.length>1?" · both abilities need work":""}`,ready:plan.state==="LEVEL ELIGIBLE",href:"/abilities"});
  }
  const ascension=characterAscension({progressionIndex:unit.progressionIndex,alliance:unit.grandAlliance,shards:unit.shards,mythicShards:unit.mythicShards},orbs);
- if(ascension.state!=="MAXED"&&ascension.state!=="OPTIONAL")actions.push({kind:"ascension",...ascensionAction(ascension),href:`${href}#progression`});
+ if(ascension.state!=="MAXED"&&ascension.state!=="OPTIONAL")actions.push({kind:"ascension",...ascensionAction(ascension),href:"/orbs"});
  return {...unit,actions,gearWork:slots.length>0,badgesNeeded:abilities.some(row=>row.plan.state==="BADGES NEEDED"),orbsNeeded:ascension.state!=="OPTIONAL"&&ascension.shardShortfall===0&&(ascension.orbShortfall??0)>0};
 }
