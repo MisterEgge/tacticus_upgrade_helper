@@ -34,9 +34,12 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Show boss cues for every team, even without a verified team rotation. Match each visible marking or risk condition to the ability, timing and move that preserves damage. Distinguish immediate reactions from delayed hits.
 - Label player-observed movement as an estimate and link its evidence. Avoid fixed turn scripts or landing tiles when map geometry, targets or support effects can change them. Reset the selected cue when changing bosses.
 
+- Keep character portraits and names in context. The Characters roster and individual character pages are retired. Never link to them. Route actionable upgrades directly to the appropriate mode, equipment, badge or orb planner.
+- Order Available Shards by first obtainable mission in the base campaign. Deduplicate across difficulties and append additional rewards from harder missions in mission order.
+
 ## Dashboard and equipment priorities
 
-- Open Upgrade focus on the first enabled mode. Show Campaigns, Raid and War in the player's saved order, followed by Next, then excluded modes and resource tabs. Campaigns uses the planner’s verified unfinished base and Elite 3★ recommendations, one next unmet rank per owned character. Exclude cleared difficulties, unknown progress and Campaign Events. Use the selected Raid lineup and active War teams, including saved substitutions. Respect pins, surface ready upgrades and apply the relevant roadmap or tier caps. Keep the combined account queue in Next.
+- Keep every Upgrade focus tab visible by wrapping extra tabs. Open Upgrade focus on the first enabled mode. Show Campaigns, Raid and War in the player's saved order, followed by Next, then excluded modes and resource tabs. Campaigns uses the planner’s verified unfinished base and Elite 3★ recommendations, one next unmet rank per owned character. Exclude cleared difficulties, unknown progress and Campaign Events. Use the selected Raid lineup and active War teams, including saved substitutions. Respect pins, surface ready upgrades and apply the relevant roadmap or tier caps. Keep the combined account queue in Next.
 - Show gear rarity in words beside the game badge. Use the game's badge for color and the same neutral, regular-weight label at every tier. Reuse GearLevel for equipped, replacement and donor items. Filter the displayed results within each equipment task, including ready copies and team goals. Show counts for available tiers and hide redundant controls when only one tier remains. Filtering must preserve reservations.
 
 ## Equipment · Specific Character

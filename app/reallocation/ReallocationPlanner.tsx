@@ -1,6 +1,5 @@
 "use client";
 import {useEffect,useState} from "react";
-import Link from "next/link";
 import CharacterName from "../components/CharacterName";
 import ResourceName from "../components/ResourceName";
 import EquipmentSlot,{equipmentSlotLabel} from "../components/EquipmentSlot";
@@ -14,7 +13,7 @@ import {characterPlanningPriority,type PlayerPriorities,type PriorityMode} from 
 import {CAMPAIGN_THREE_STAR_EVENT,campaignThreeStarComplete,campaignThreeStarStorageKey} from "../../src/domain/campaigns";
 
 export type ReallocationProps={units:ReallocationUnit[];targets:ReallocationTarget[];characters:EquipmentCharacter[];equipment:Record<string,EquipmentDefinition>;raidNames:string[];raidOptions:string[];campaignNames:string[];campaignUnknown:string[];campaignHelpers?:string[];campaignHelperGoals?:Record<string,{campaign:string;finalBattle:number|null}[]>;focus:Record<string,EquipmentFocus>;defenseTeams:EquipmentWarTeam[];offenseTeams:EquipmentWarTeam[];planningScores?:Record<string,number>;planningPreferences?:PlayerPriorities;planningRoles?:Record<string,PriorityMode[]>};
-function Holder({item}:{item:GearHolding}){return <Link className="characterLink" href={`/characters/${encodeURIComponent(item.characterId)}`}><CharacterName name={item.character} id={item.characterId}/></Link>;}
+function Holder({item}:{item:GearHolding}){return <span className="characterLink"><CharacterName name={item.character} id={item.characterId}/></span>;}
 
 export function useGearTransfers(props:ReallocationProps){
  const [saved,setSaved]=useState<unknown>(null),[ready,setReady]=useState(false),[warUnknown,setWarUnknown]=useState(false);
@@ -64,7 +63,7 @@ export function GearTransferTable({transfers,hideEmpty=false}:{transfers:GearTra
  if(hideEmpty&&!transfers.length)return null;
  return <section className="gearTransfers" aria-label="Suggested gear transfers">{transfers.length?<h2>Transfers ({transfers.length})</h2>:null}{transfers.length?<ol className="gearTransferList">{transfers.map(item=><li className="gearTransferCard" key={`${item.characterId}:${item.slotId}`}>
    <div className="gearTransferInstruction" role="group" aria-label={`Transfer from ${item.character} to ${item.recipient}`}>
-    <div className="gearTransferRecipient"><strong>Upgrade</strong><Link className="characterLink" href={`/characters/${encodeURIComponent(item.recipientId)}#equipment`}><CharacterName name={item.recipient} id={item.recipientId}/></Link><EquipmentSlot slotId={item.recipientSlot}/><small>{item.role}</small></div>
+    <div className="gearTransferRecipient"><strong>Upgrade</strong><span className="characterLink"><CharacterName name={item.recipient} id={item.recipientId}/></span><EquipmentSlot slotId={item.recipientSlot}/><small>{item.role}</small></div>
    <div className="gearTransferReplacement" role="group" aria-label={`Replace equipment in ${equipmentSlotLabel(item.recipientSlot)}`}>
     <div><small>Replace</small><ResourceName id={item.replacesId} name={item.replacesName}/><GearLevel rarity={item.replacesRarity} level={item.replacesLevel}/></div>
     <span className="gearTransferArrow" aria-hidden="true">→</span>

@@ -5,7 +5,6 @@ import RankBadge from "../components/RankBadge";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import ReferenceDetails from "../components/ReferenceDetails";
 import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
@@ -146,7 +145,7 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
             {label:"Upgrades",content:<><LaviscusRoadmap roster={roster} members={members} machine={machine ?? undefined} orbInventory={orbInventory}/>
         <CollapsibleSection title="Character ability targets" defaultOpen={false} className="panel detailPanel">
             <div className="tableWrap"><table aria-label="Raid ability targets"><thead><tr><th>Character</th><th>Rank / level</th><th>Ability steps and targets</th></tr></thead><tbody>{members.map(member => <tr key={member.name}>
-                <td><Link className="characterLink" href={`/characters/${member.id}`}><CharacterName name={member.name} id={member.id} icon={member.icon}/></Link><small>{team.core.includes(member.name) ? "Core" : team.flex.includes(member.name) ? "Flex" : "Substitute"}</small></td>
+                <td><span className="characterLink"><CharacterName name={member.name} id={member.id} icon={member.icon}/></span><small>{team.core.includes(member.name) ? "Core" : team.flex.includes(member.name) ? "Flex" : "Substitute"}</small></td>
                 <td>{member.rank === null ? "—" : <RankBadge rank={member.rank}/>}<small>Level {member.xpLevel ?? "—"}</small></td>
                 <td><strong>Active <AbilityIcon id={member.id} kind="active" level={member.activeLevel} target={member.activeTarget}/></strong><small>{abilityTargetMet(member.activeLevel, member.activeTarget) ? null : raidAbilityStep(member.activeLevel, member.activeTarget, member.xpLevel, member.rarity)}</small>
                     <strong>Passive <AbilityIcon id={member.id} kind="passive" level={member.passiveLevel} target={member.passiveTarget}/></strong><small>{abilityTargetMet(member.passiveLevel, member.passiveTarget) ? null : raidAbilityStep(member.passiveLevel, member.passiveTarget, member.xpLevel, member.rarity)}</small>

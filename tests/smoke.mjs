@@ -97,9 +97,9 @@ try
     report.roster.push({ ...report.roster[0], id: 'test-machine-outside-character-catalog', name: 'Synthetic excluded unit' });
     const reportPath = path.join(cwd, 'output/upgrade-report.json');
     await writeFile(reportPath, JSON.stringify(report));
-    const machineDetail=await get('/characters/test-machine-outside-character-catalog');
-    assert.match(machineDetail,/Character planning unavailable · unit type needs verification/);
-    assert.doesNotMatch(machineDetail,/Next level \d+ eligible|provisional baseline|Next level cost/);
+    for (const path of ['/characters','/characters/necroSpyder']) {
+        assert.equal((await fetch('http://127.0.0.1:3197'+path)).status,404);
+    }
     const unknownBadges=new JSDOM(await get('/abilities'));
     const unknownBadgeRow=[...unknownBadges.window.document.querySelectorAll('[aria-label="Xenos badge totals"] tbody tr')].find(row=>row.cells[0].textContent==='Uncommon');
     assert.match(unknownBadgeRow.textContent,/UncommonSync account/);
@@ -114,7 +114,7 @@ try
     const orbDom = new JSDOM(orbs);
     const uncommonRow = orbDom.window.document.querySelector('[aria-label="Uncommon orb shopping"] tbody tr');
     assert.deepEqual([...uncommonRow.cells].slice(2).map(cell => cell.textContent), ["7", "10", "3"]);
-    assert.ok(uncommonRow.querySelector('a[href="/characters/necroSpyder"]'));
+    assert.ok(uncommonRow.querySelector('img[src="/characters/necroSpyder.png"]'));
     orbDom.window.close();
     assert.doesNotMatch(orbs, /Synthetic excluded unit/);
     report.roster[0] = { ...report.roster[0], progressionIndex: 8, shards: 50, rarity: 'Rare' };
@@ -126,7 +126,7 @@ try
     const epicTable = readyDom.window.document.querySelector('[aria-label="Epic orb shopping"]');
     assert.deepEqual([...epicTable.querySelectorAll('th')].map(cell => cell.textContent), ["Alliance", "Characters", "Owned", "Needed", "Short"]);
     assert.deepEqual([...epicTable.querySelector('tbody tr').cells].slice(2).map(cell => cell.textContent), ["4", "10", "6"]);
-    assert.ok(epicTable.querySelector('a[href="/characters/necroSpyder"]'));
+    assert.ok(epicTable.querySelector('img[src="/characters/necroSpyder.png"]'));
     assert.equal(epicTable.querySelectorAll('table').length, 0);
     assert.doesNotMatch(epicTable.textContent, /Ascend to Epic|10 Xenos Epic|Shards ready|allocated/);
     readyDom.window.close();
@@ -144,11 +144,11 @@ try
     await pinTestCharacters(['darkaCompanion']);
     const shardBlocked = await get('/orbs');
     const blockedDom = new JSDOM(shardBlocked);
-    assert.equal(blockedDom.window.document.querySelector('a[href="/characters/darkaCompanion"]'), null);
+    assert.equal(blockedDom.window.document.querySelector('img[src="/characters/darkaCompanion.png"]'), null);
     blockedDom.window.close();
     const honorForcas = new JSDOM(await get('/onslaught'));
     const imperialHonors = honorForcas.window.document.querySelector('[aria-label="Imperial honor priorities"]');
-    assert.ok(imperialHonors.querySelector('a[href="/characters/darkaCompanion"]'));
+    assert.ok(imperialHonors.querySelector('img[src="/characters/darkaCompanion.png"]'));
     assert.ok(imperialHonors.querySelector('[aria-label="Rare · 1 red star"] img[src="/progression/red-star.png"]'));
     assert.match(imperialHonors.textContent, /Rare → Epic.*5 shards short of Epic/s);
     assert.match(imperialHonors.textContent, /45 \/ 50 shards for Epic/);
@@ -166,7 +166,7 @@ try
     const quietChaos = new JSDOM(await get('/onslaught'));
     const chaosHonors = quietChaos.window.document.querySelector('[aria-label="Chaos honor priorities"]');
     assert.equal(chaosHonors.querySelectorAll('tbody tr').length, 3);
-    assert.ok(chaosHonors.querySelector('a[href="/characters/thousTzaangor"]'));
+    assert.ok(chaosHonors.querySelector('img[src="/characters/thousTzaangor.png"]'));
     assert.match(chaosHonors.textContent, /Epic → Legendary/);
     assert.match(chaosHonors.textContent, /5 shards short of Legendary/);
     assert.match(chaosHonors.textContent, /Next rarity · 250 shards short of Legendary/);
@@ -177,21 +177,16 @@ try
     report.roster.push({ ...report.roster[0], id: 'orksRuntherd', name: 'Snotflogga', faction: 'Orks', shards: 0 });
     await writeFile(reportPath, JSON.stringify(report));
     const passiveHonor = new JSDOM(await get('/onslaught'));
-    assert.equal(passiveHonor.window.document.querySelector('[aria-label="Xenos honor priorities"] tbody a[href="/characters/orksRuntherd"]'), null);
+    assert.equal(passiveHonor.window.document.querySelector('[aria-label="Xenos honor priorities"] tbody img[src="/characters/orksRuntherd.png"]'), null);
     assert.match(passiveHonor.window.document.querySelector('main').textContent, /Snotflogga · Salvage Run strongboxes/);
     passiveHonor.window.close();
     report.roster.pop();
-    await writeFile(reportPath, JSON.stringify(report));
-    const forcasDetail = await get('/characters/darkaCompanion');
-    assert.match(forcasDetail, /Collect shards for Epic/);
-    assert.match(forcasDetail, /5 regular shards short · 45 \/ 50 owned/);
-    assert.doesNotMatch(forcasDetail, /Orb totals and stores/);
     forcas.shards = 50;
     await writeFile(reportPath, JSON.stringify(report));
     const unblocked = new JSDOM(await get('/orbs'));
     const epicGroup = unblocked.window.document.querySelector('[aria-label="Epic orbs"]');
-    assert.ok(epicGroup?.querySelector('a[href="/characters/darkaCompanion"]'));
-    const imperialRow = epicGroup.querySelector('a[href="/characters/darkaCompanion"]').closest("tr");
+    assert.ok(epicGroup?.querySelector('img[src="/characters/darkaCompanion.png"]'));
+    const imperialRow = epicGroup.querySelector('img[src="/characters/darkaCompanion.png"]').closest("tr");
     assert.deepEqual([...imperialRow.cells].slice(2).map(cell => cell.textContent), ["0", "10", "10"]);
     unblocked.window.close();
     report.roster.pop();
@@ -234,14 +229,21 @@ try
         }
         const ids = [...list.querySelectorAll('img.portrait')].map(img=>img.getAttribute('src'));
         const sources = ['', ' Elite',' Standard',' Extremis',' Standard Challenge',' Extremis Challenge'].map(suffix=>tab.textContent+suffix);
-        const expected = new Set(shardBattles.filter(b=>sources.includes(b.campaign)).flatMap(b=>b.rewards?.potential??[])
+        const missions = shardBattles.filter(b=>sources.includes(b.campaign));
+        const tier = b=>/ (Elite|Extremis)( Challenge)?$/.test(b.campaign)?1:0;
+        missions.sort((a,b)=>tier(a)-tier(b)||a.nodeNumber-b.nodeNumber);
+        const expected = new Set(missions.flatMap(b=>b.rewards?.potential??[])
             .filter(r=>/^(shards|mythicShards)_/.test(r.id)&&(r.effective_rate??r.chance_numerator)>0).map(r=>r.id.split('_')[1]));
         if (!expected.size && tab.textContent==='Armageddon') {
             for (const name of ['Mataneo','Lucien','Nicodemus','Cezare','Mephiston']) expected.add(trioCatalog.characters.find(c=>c.name===name).id);
         }
         assert.ok(expected.size,tab.textContent);
-        assert.deepEqual(new Set(ids),new Set([...expected].map(id=>'/characters/'+id+'.png')),tab.textContent);
+        assert.deepEqual(ids,[...expected].map(id=>'/characters/'+id+'.png'),tab.textContent);
         assert.equal(new Set(ids).size,ids.length);
+        if(tab.textContent==='Indomitus'){
+            assert.deepEqual(ids.map(src=>src.split('/').pop().replace('.png','')),
+                ['necroWarden','ultraTigurius','ultraEliminatorSgt','ultraInceptorSgt','ultraApothecary','adeptRetributor','necroDestroyer','necroSpyder','necroPlasmancer','necroOverlord']);
+        }
         const panel = progressPanel(campaignTabs, tab.textContent);
         const group = panel.textContent.includes(' · Extremis') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
         assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tab.textContent);
@@ -335,6 +337,8 @@ try
     const focusPage=new JSDOM(await get('/'));
     const focusTabs=focusPage.window.document.querySelector('[aria-label="Dashboard upgrade categories"]');
     const focusModes=[...focusTabs.querySelectorAll('[role=tab]')];
+    assert.equal(focusModes.length,6);
+    assert.equal(focusPage.window.document.querySelector('a[href^="/characters"]'),null);
     assert.deepEqual(focusModes.slice(0,3).map(button=>button.textContent),['War','Campaigns','Raid']);
     assert.equal(focusModes[0].getAttribute('aria-selected'),'true');
     const campaignFocusPanel=focusPage.window.document.getElementById(focusModes[1].getAttribute('aria-controls'));
@@ -426,10 +430,11 @@ try
     adjusted.window.close();
     accountPriorityCookie = originalCookie;
     Object.assign(report,beforeCampaignAccuracy);await writeFile(reportPath,JSON.stringify(report));
-    for (const route of ['/', '/equipment', '/equipment-demand', '/abilities', '/orbs', '/ratings', '/characters', '/characters/necroSpyder', '/inventory', '/guild-raid', '/war-defense'])
+    for (const route of ['/', '/equipment', '/equipment-demand', '/abilities', '/orbs', '/ratings', '/inventory', '/guild-raid', '/war-defense'])
     {
 
         const html = await get(route);
+        assert.doesNotMatch(html,/href="\/characters(?:\/|")/,route);
         assert.match(html, /class="accountBar"/);
         assert.match(html, /SYNTHETIC TEST FIXTURE/);
         assert.doesNotMatch(html, /<small>ACCOUNT<\/small>/);
@@ -492,15 +497,8 @@ try
     assert.match(equipmentReady.textContent,/Exitor-Rho.*Grand Mantle/s);assert.doesNotMatch(equipmentReady.textContent,/Trajann/);
     assert.equal(raidEquipment.window.document.querySelector('[aria-label="Equipment upgrade focus"]').value,'priorities');
     raidEquipment.window.close();
-    const rhoEquipment=await withRaid('/characters/'+rhoId);
-    assert.match(rhoEquipment.window.document.querySelector('#equipment').textContent,/Equip Grand Mantle/);rhoEquipment.window.close();
-    const benchEquipment=await withRaid('/characters/'+benchMeta.id);
-    assert.doesNotMatch(benchEquipment.window.document.querySelector('#equipment').textContent,/Equip Grand Mantle/);benchEquipment.window.close();
     const raidCleanout=await withRaid('/inventory-cleanout');
     assert.match(raidCleanout.window.document.querySelector('[aria-label="Equip before cleaning out"] tbody').textContent,/Exitor-Rho.*Grand Mantle/s);raidCleanout.window.close();
-    const raidRoster=await withRaid('/characters');
-    const rhoRosterRow=raidRoster.window.document.querySelector('a[href="/characters/'+rhoId+'"]').closest('tr');
-    assert.match(rhoRosterRow.textContent,/Equip Grand Mantle/);raidRoster.window.close();
     Object.assign(report,beforeEquipment);await writeFile(reportPath,JSON.stringify(report));
     const unowned = await fetch('http://127.0.0.1:3197/api/raid-selection', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, machine: 'Biovore' }) });
     assert.equal(unowned.status, 400);
@@ -628,55 +626,14 @@ try
     report.roster.push({...report.roster[0],id:tyrith.id,name:'Tyrith',rarity:'Legendary',progressionIndex:12,items:[{slotId:'Slot1',id:'I_Crit_E010',name:'Adorned Ceremonial Knife',rarity:'Epic',level:1}]});
     report.equipmentAllocation.buyWatch.push({character:'Tyrith',characterId:tyrith.id,slotId:'Slot1',preferredLegendaryItemIds:['I_Crit_L010'],preferredLegendaryItems:['Grand Ceremonial Knife']});
     await writeFile(reportPath,JSON.stringify(report));
-    const tyrithPage=await get('/characters/'+tyrith.id);
-    assert.match(tyrithPage,/Grand Ceremonial Knife/);
-    assert.match(tyrithPage,/Crusade Shop.*?Daily \(UTC\).*?715 Crusade Credits.*?Random item pool.*?Ad refresh/s);
     const rho=catalog.characters.find(character=>character.name==='Exitor-Rho');
     assert.ok(rho);
     report.roster.push({...report.roster[0],id:rho.id,name:rho.name,faction:'AdeptusMechanicus',rarity:'Legendary',progressionIndex:12,items:[{slotId:'Slot2',id:'I_Defensive_L003',name:'Grand Plated Greaves',rarity:'Legendary',progressionIndex:12,level:1}]});
     report.unequippedInventory.push({id:'I_Defensive_L004',amount:1,level:1});
     await writeFile(reportPath,JSON.stringify(report));
-    const rhoPage=await get('/characters/'+rho.id);
-    assert.match(rhoPage,/Grand Mantle/);
-    assert.match(rhoPage,/Equip Grand Mantle/);
-    assert.match(rhoPage,/Inventory copy reserved · level 1/);
-    assert.match(await get('/characters/'+rho.id,true),/data-resource-id="I_Defensive_L004".*?<img/s);
-    // Shared transfer props include other characters' targets; check this character's rendered recommendations.
-    assert.doesNotMatch(rhoPage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,""),/Fine Mantle|data-resource-id="I_Defensive_R004"/);
     const abraxas=catalog.characters.find(character=>character.name==='Abraxas');
     report.roster.push({...report.roster[0],id:abraxas.id,name:'Abraxas',faction:'ThousandSons',rarity:'Legendary',progressionIndex:15,items:[{slotId:'Slot2',id:'I_Block_L006',name:'Warpforged Sigil of Corruption',rarity:'Legendary',level:11}]});
     report.unequippedInventory.push({id:'I_Block_L003',amount:1,level:1},{id:'I_Block_E006',amount:2,level:1});
-    await writeFile(reportPath,JSON.stringify(report));
-    const blockPage=await get('/characters/'+abraxas.id);
-    assert.match(blockPage,/Refine Optimal Force Field/);
-    assert.match(blockPage,/needs level 9/);
-    assert.doesNotMatch(blockPage,/Equip Optimal Force Field/);
-    const bellator=catalog.characters.find(character=>character.name==='Bellator');
-    const abilityUnit={...report.roster[0],id:bellator.id,name:'Bellator',progressionIndex:15,xpLevel:41,grandAlliance:'Imperial',abilities:[{id:'active',level:41},{id:'passive',level:35}],items:[]};
-    report.roster.push(abilityUnit);
-    const savedBadges=report.abilityBadges;
-    delete report.abilityBadges;
-    await writeFile(reportPath,JSON.stringify(report));
-    const gatedAbility=await get('/characters/'+bellator.id);
-    assert.match(gatedAbility,/Ability upgrades/);
-    assert.match(gatedAbility,/Level character to 42/);
-    assert.match(gatedAbility,/35\/35/);
-    assert.match(gatedAbility,/Badges to reach targets/);
-    abilityUnit.xpLevel=44;
-    await writeFile(reportPath,JSON.stringify(report));
-    assert.match(await get('/characters/'+bellator.id),/XP and rarity allow level 42 · sync badges/);
-    report.abilityBadges={...savedBadges,Imperial:[{rarity:'Legendary',amount:2}]};
-    await writeFile(reportPath,JSON.stringify(report));
-    assert.match(await get('/characters/'+bellator.id),/1 Legendary short · 2 owned \/ 3 needed/);
-    report.abilityBadges.Imperial[0].amount=3;
-    await writeFile(reportPath,JSON.stringify(report));
-    const eligibleAbility=await get('/characters/'+bellator.id);
-    assert.match(eligibleAbility,/Next level 42 eligible · badges covered/);
-    assert.doesNotMatch(eligibleAbility,/check coins/i);
-    abilityUnit.progressionIndex=9;abilityUnit.abilities[0].level=35;
-    await writeFile(reportPath,JSON.stringify(report));
-    assert.match(await get('/characters/'+bellator.id),/Ascend to Legendary/);
-    abilityUnit.progressionIndex=15;
     await writeFile(reportPath,JSON.stringify(report));
     const cleanout=await get('/inventory-cleanout?scope=owned');
     assert.match(cleanout,/Owned-roster scope/);
@@ -718,7 +675,7 @@ try
     await writeFile(reportPath, JSON.stringify(report));
     const updatedRaid = await withAutoFocus('/guild-raid');
     assert.match(updatedRaid, /Mortarion · Kariyan · Laviscus · Trajann · Gulgortz · Atlacoya/);
-    assert.match(updatedRaid, /href="\/characters\/custoAtlacoya"/);
+    assert.match(updatedRaid, /custoAtlacoya/);
     assert.match(updatedRaid, /Aesoth is absent: no Stand Vigil aura/);
     for (const route of ['/', '/equipment', '/abilities']) {
         assert.match(await withAutoFocus(route), /Mortarion · Kariyan · Laviscus · Trajann · Gulgortz · Atlacoya/);

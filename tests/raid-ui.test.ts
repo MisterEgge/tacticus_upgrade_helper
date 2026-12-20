@@ -78,11 +78,11 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     fireEvent.click(view.getByRole("button",{name:"Rarity upgrades"}));
     const rarityTable=within(view.getByRole("table",{name:"Raid rarity priority"}));
     assert.equal(rarityTable.getAllByRole("row").length,6);
-    assert.ok(rarityTable.getByRole("link",{name:/^Atlacoya(?: Atlacoya)?$/}));
-    assert.equal(rarityTable.queryByRole("link",{name:/^Aesoth(?: Aesoth)?$/}),null);
-    assert.equal(rarityTable.queryByRole("link",{name:/^Biovore(?: Biovore)?$/}),null);
-    assert.ok(upgradeTable().getByRole("link", { name: /^Atlacoya(?: Atlacoya)?$/ }));
-    assert.equal(upgradeTable().queryByRole("link", { name: /^Aesoth(?: Aesoth)?$/ }), null);
+    assert.ok(rarityTable.getByText("Atlacoya"));
+    assert.equal(rarityTable.queryByText("Aesoth"),null);
+    assert.equal(rarityTable.queryByText("Biovore"),null);
+    assert.ok(upgradeTable().getByText("Atlacoya"));
+    assert.equal(upgradeTable().queryByText("Aesoth"), null);
     assert.match(now().getByText("Atlacoya").parentElement!.textContent!, /1\/35/);
     assert.equal(now().queryByRole("link", {name:/Plan rank materials/}), null);
 
@@ -91,7 +91,7 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.deepEqual(view.getAllByLabelText(/Character slot/).map(select => (select as HTMLSelectElement).value), ["Kariyan", "Laviscus", "Trajann", "Gulgortz", "Vitruvius"]);
     assert.equal((view.getByLabelText("Machine of War") as HTMLSelectElement).value, "Biovore");
     assert.match(guide().getByRole("region", { name: "Turn 1 actions" }).textContent!, /Gunners lane before moving/);
-    assert.ok(upgradeTable().getByRole("link", { name: /^Vitruvius(?: Vitruvius)?$/ }));
+    assert.ok(upgradeTable().getByText("Vitruvius"));
     fireEvent.change(view.getByLabelText("Team Comp"), { target: { value: "Ad-Mech" } });
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
     fireEvent.click(guide().getByRole("button",{name:/Pound Them to Dust/}));
@@ -145,8 +145,8 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.match(preferred.getByText(/Atlacoya/).textContent!,/Atlacoya/);
     assert.match(guide().getByRole("region",{name:"Turn 1 actions"}).textContent!,/Kharn/);
     assert.equal(guide().queryByText("Atlacoya"),null);
-    assert.equal(upgradeTable().queryByRole("link",{name:/^Atlacoya(?: Atlacoya)?$/}),null);
-    assert.ok(upgradeTable().getByRole("link",{name:/^Kharn(?: Kharn)?$/}));
+    assert.equal(upgradeTable().queryByText("Atlacoya"),null);
+    assert.ok(upgradeTable().getByText("Kharn"));
 
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Tervigon" } });
     fireEvent.change(view.getByLabelText("Team Comp"), { target: { value: "Big Hit" } });
@@ -159,14 +159,14 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
 
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Ghazghkull" } });
     assert.deepEqual([4, 5].map(slot => (view.getByLabelText(`Character slot ${slot}`) as HTMLSelectElement).value), ["Aesoth", "Vitruvius"]);
-    assert.equal(upgradeTable().queryByRole("link", { name: /^Gulgortz(?: Gulgortz)?$/ }), null);
+    assert.equal(upgradeTable().queryByText("Gulgortz"), null);
     assert.equal(now().queryByText("Gulgortz"), null);
     assert.ok(now().getByText("Aesoth"));
     assert.ok(now().getByText("Vitruvius"));
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Magnus" } });
     assert.deepEqual([4, 5].map(slot => (view.getByLabelText(`Character slot ${slot}`) as HTMLSelectElement).value), ["Ragnar", "Helbrecht"]);
     assert.ok(view.getByRole("button",{name:/Raid team roadmap/}));
-    assert.ok(upgradeTable().getByRole("link", { name: /^Helbrecht(?: Helbrecht)?$/ }));
+    assert.ok(upgradeTable().getByText("Helbrecht"));
 
     owned.delete("Vitruvius");
     const reducedTeams = Object.fromEntries(Object.entries(bosses).map(([boss, options]) => [boss,
@@ -176,9 +176,9 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     view.rerender(createElement(AppRouterContext.Provider, { value: router }, createElement(GuildRaidPlanner,
         { key: "missing-core", teams: reducedTeams, source: meta._meta, roster: reducedRoster, mainSelection: selection })));
     assert.equal(upgradeTable().getAllByRole("row").length, 6);
-    assert.ok(upgradeTable().getByRole("link", { name: /^Anuphet(?: Anuphet)?$/ }));
-    assert.ok(upgradeTable().getByRole("link", { name: /^Gulgortz(?: Gulgortz)?$/ }));
-    assert.equal(upgradeTable().queryByRole("link", { name: /^Trajann(?: Trajann)?$/ }), null);
+    assert.ok(upgradeTable().getByText("Anuphet"));
+    assert.ok(upgradeTable().getByText("Gulgortz"));
+    assert.equal(upgradeTable().queryByText("Trajann"), null);
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
     assert.ok(now().getByText("Anuphet"));
     assert.equal(now().queryByRole("link", {name:/Plan rank materials/}), null);

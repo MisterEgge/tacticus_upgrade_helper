@@ -184,7 +184,7 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  fireEvent.change(view.getByLabelText("Search equipment upgrades"),{target:{value:"Slot 1"}});
  assert.ok(view.getByRole("region",{name:"Suggested gear transfers"}));
  view.rerender(createElement(GearTransferSource,{context:liveContext,characterId:transferReport.roster[0]!.id,slotId:"Slot1",children:"Buy replacement"}));
- assert.ok(view.getByRole("link",{name:"Maladus"}));
+ assert.ok(view.getAllByText(/Maladus/).length);
  assert.equal((view.queryByText("Buy replacement"))===null,true);
  view.rerender(createElement(GearTransferSource,{context:{...liveContext,raidNames:[...liveContext.raidNames,"Maladus"]},characterId:transferReport.roster[0]!.id,slotId:"Slot1",children:"Buy replacement"}));
  assert.ok(view.getByText("Buy replacement"));
@@ -208,9 +208,9 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  fireEvent.click(view.getByText("Needs it (2)"));
  const recipientList=view.getByText("Needs it (2)").closest("details")!;
  assert.equal(recipientList.open,true);
- assert.equal(within(recipientList).getAllByRole("link").length,2);
+ assert.equal(within(recipientList).queryAllByRole("link").length,0);
  assert.doesNotMatch(recipientList.textContent!,/Slot|Replace|Advanced Force Field Amplifier|level 2/);
- assert.ok(within(recipientList).getByRole("link",{name:/Mataneo/}));
+ assert.ok(within(recipientList).getByText("Mataneo"));
  // A compatible Legendary character with Epic greaves really does get the Pauldron.
  const pauldronReport={...report,roster:[unit("Mataneo","I_Defensive_E003","Adorned Plated Greaves","BloodAngels")],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}};
  const pauldronPlan=buildEquipmentPlan(pauldronReport,catalog,shops,new Set(["Mataneo"]));

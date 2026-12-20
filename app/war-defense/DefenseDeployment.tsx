@@ -1,6 +1,5 @@
 "use client";
 import {useState} from "react";
-import Link from "next/link";
 import {CharacterPortrait} from "../components/CharacterName";
 import WarUnitReadiness from "./WarUnitReadiness";
 import {moveDeployment,suggestedDeployment,validDeployment} from "../../src/domain/warDeployment";
@@ -16,7 +15,7 @@ export default function DefenseDeployment({members,saved,onChange,mode="defense"
   <div className="warOrderActions"><button type="button" aria-pressed={editing} onClick={()=>setEditing(value=>!value)}>{editing?"Done":"Edit order"}</button>{custom?<button type="button" onClick={()=>{onChange(suggestion.ids);setAnnouncement("Starting order restored");}}>Reset order</button>:null}</div>
   <ol>{ids.map((id,index)=>{const member=members.find(value=>value.id===id)!;return <li key={id}>
    <span className="warDeploymentNumber" aria-label={`Slot ${index+1}`}>{index+1}</span>
-   <Link href={`/characters/${id}`} className="warDefenseCharacter"><CharacterPortrait name={member.name} id={id} icon={member.icon}/><strong>{member.name}</strong></Link>
+   <span className="warDefenseCharacter"><CharacterPortrait name={member.name} id={id} icon={member.icon}/><strong>{member.name}</strong></span>
    <WarUnitReadiness unit={member} tier={tier}/>
    {editing?<div className="warOrderButtons"><button type="button" aria-label={`Move ${member.name} earlier`} disabled={index===0} onClick={()=>{onChange(moveDeployment(ids,id,-1));setAnnouncement(`${member.name} moved to slot ${index}`);}}>←</button><button type="button" aria-label={`Move ${member.name} later`} disabled={index===ids.length-1} onClick={()=>{onChange(moveDeployment(ids,id,1));setAnnouncement(`${member.name} moved to slot ${index+2}`);}}>→</button></div>:null}
   </li>})}</ol>

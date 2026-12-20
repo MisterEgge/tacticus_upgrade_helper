@@ -4,7 +4,6 @@ import RaidRarityPlan from "./RaidRarityPlan";
 import type {OrbInventory} from "../../src/domain/orbPlanner";
 import ReferenceDetails from "../components/ReferenceDetails";
 import CollapsibleSection from "../components/CollapsibleSection";
-import Link from "next/link";
 import { rankName } from "../../src/domain/ranks";
 import { LAVISCUS_ROADMAP_SOURCE, nextRoadmapTargets, roadmapTargetMet, type RoadmapTarget } from "../../src/domain/laviscusRoadmap";
 import { selectedRaidRoadmap, type RaidUpgradeMember } from "../../src/domain/raidRoadmap";
@@ -54,7 +53,7 @@ export default function LaviscusRoadmap({ roster, members, machine, orbInventory
             return <details className="roadmapCheckpoint" key={checkpoint.number}><summary><span className="campaignChevron" aria-hidden="true">⌄</span><span><strong>Checkpoint {checkpoint.number}: <RankText text={checkpoint.title}/></strong><small>{complete ? "Target met" : checkpoint.number === next ? "Work on this next" : "Later goal"}</small></span></summary><div className="roadmapTargets">{checkpoint.targets.length ? checkpoint.targets.map(target =>
                 {
                     const unit = units.get(target.name);
-                    return <div className="roadmapTarget" key={target.name}><strong>{unit && target.name !== "Biovore" ? <Link href={`/characters/${encodeURIComponent(unit.id)}`}>{target.name}</Link> : target.name}</strong><TargetDetails target={target} unit={unit}/></div>;
+                    return <div className="roadmapTarget" key={target.name}><strong>{target.name}</strong><TargetDetails target={target} unit={unit}/></div>;
                 }) : <p>Choose an owned buffer to see account-specific targets.</p>}</div></details>;
         })}</div>
         <div className="roadmapIntro"><ReferenceDetails label="Roadmap source and ability order"><p>This is an account plan adapted from <a href={LAVISCUS_ROADMAP_SOURCE} target="_blank" rel="noreferrer">the Laviscus source roadmap</a>. Selected source characters keep their documented checkpoints. Other selected characters use Gold I → Diamond I → Diamond III → Adamantine II planning stages and their own ability guidance. These ranks are planning goals, not verified boss minimums; the ability targets below retain each target's evidence. Unselected and unowned characters are excluded from current upgrade work.</p><p>Kariyan, Boss, and Khârn passive before active; Biovore primary before secondary. Biovore is a separate machine of war, not a sixth lineup character. Mine placement can help at low levels. The Biovore checkpoints appear when your selected Mythic Biovore and at least one Mythic attacker can use its damage bonus. {machine ? `The selected machine is ${machine}; upgrade targets for other machines need research.` : "No owned machine selected."}</p></ReferenceDetails></div>
