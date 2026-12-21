@@ -21,7 +21,7 @@ export function campaignFocus(plan:ReadonlyArray<{name:string;basePriorities:Cam
  ).sort((a,b)=>b.priority-a.priority||b.score-a.score);
 }
 
-type Step={kind:string;rank?:number;ready:boolean;label:string;detail:string;href:string};
+export type Step={kind:string;resourceId?:string|undefined;ability?:{kind:"active"|"passive";level:number|null;target:number};rank?:number;ready:boolean;label:string;detail:string;href:string};
 export type FocusCandidate={id:string;name:string;icon?:string|undefined;checkpoint:boolean;raid:Step[];silver:Step[];gold:Step[]};
 
 export function focusedUpgrades(rows:FocusCandidate[],mode:"raid"|"war",preferences:PlayerPriorities,raidCore:string[],war:ReadonlyMap<string,"gold"|"silver">){

@@ -7,8 +7,8 @@ import type {RosterUnit} from "./report";
 import type {buildEquipmentPlan} from "./equipmentPlan";
 
 export type CharacterEquipmentSlot=ReturnType<typeof buildEquipmentPlan>["rows"][number]["slots"][number];
-export type RosterAction={kind:"equipment"|"ability"|"ascension";label:string;detail:string;ready:boolean;href:string;resourceId?:string|undefined};
-export type CharacterRosterRow=RosterUnit&{actions:RosterAction[];gearWork:boolean;badgesNeeded:boolean;orbsNeeded:boolean};
+export type RosterAction={kind:"equipment"|"ability"|"ascension";label:string;detail:string;ready:boolean;href:string;ability?:{kind:"active"|"passive";level:number|null;target:number};resourceId?:string|undefined};
+export type CharacterRosterRow=RosterUnit&{badgeActions?:RosterAction[];actions:RosterAction[];gearWork:boolean;badgesNeeded:boolean;orbsNeeded:boolean};
 
 const equipmentScore=(slot:CharacterEquipmentSlot)=>slot.state==="EQUIP NOW"?0:slot.state==="LEVEL INVENTORY"?1:slot.state==="LEVEL UP"?2:slot.acquisition.some(source=>source.offers.length)?3:slot.state==="UNKNOWN"?5:4;
 export function orderedEquipmentChoices(slots:CharacterEquipmentSlot[]) {
@@ -42,15 +42,18 @@ export function characterRosterRow(unit:RosterUnit,guide:AbilityGuideRow|undefin
  if(gear){const action=equipmentAction(gear);const count=new Set(slots.map(slot=>slot.slotId)).size;actions.push({kind:"equipment",...action,resourceId:gear.state==="LEVEL UP"?gear.currentItemId:gear.allocatedItemId??gear.acquisition[0]?.id,detail:`${action.detail}${count>1?` · ${count} gear slots need work`:""}`,href:"/equipment"});}
  const abilities=(["Active","Passive"] as const).map((label,index)=>{
   const target=(index===0?guide?.activeTargetLevel:guide?.passiveTargetLevel)??17;
-  return {label,target,plan:abilityReadiness({level:unit.abilities[index]?.level??null,target,xpLevel:unit.xpLevel,rarity:unit.rarity,alliance:unit.grandAlliance},badges)};
+  return {label,target,index,plan:abilityReadiness({level:unit.abilities[index]?.level??null,target,xpLevel:unit.xpLevel,rarity:unit.rarity,alliance:unit.grandAlliance},badges)};
  }).filter(row=>row.plan.state!=="TARGET MET");
  const priority=(state:string)=>["LEVEL ELIGIBLE","BADGES NEEDED","CHECK BADGES","GATED","UNKNOWN"].indexOf(state);
  const ability=[...abilities].sort((a,b)=>priority(a.plan.state)-priority(b.plan.state))[0];
- if(ability){const plan=ability.plan;
+ function abilityAction(ability:typeof abilities[number]):RosterAction {
+  const plan=ability.plan;
   const detail=plan.state==="LEVEL ELIGIBLE"?"Badges covered":plan.state==="BADGES NEEDED"?plan.badges.filter(badge=>(badge.shortfall??0)>0).map(badge=>`${badge.shortfall} ${unit.grandAlliance} ${badge.rarity} badges short`).join(" · "):plan.state==="CHECK BADGES"?"Sync badges":plan.gates.join(" · ");
-  actions.push({kind:"ability",label:`${ability.label}${plan.nextLevel?` → ${plan.nextLevel}`:" needs review"}`,detail:`${detail}${guide?.recommended?` · target ${ability.target}`:" · provisional target 17"}${abilities.length>1?" · both abilities need work":""}`,ready:plan.state==="LEVEL ELIGIBLE",href:"/abilities"});
+  return {kind:"ability",ability:{kind:ability.index===0?"active":"passive",level:unit.abilities[ability.index]?.level??null,target:ability.target},label:`${ability.label}${plan.nextLevel?` → ${plan.nextLevel}`:" needs review"}`,detail:`${detail}${guide?.recommended?` · target ${ability.target}`:" · provisional target 17"}${abilities.length>1?" · both abilities need work":""}`,ready:plan.state==="LEVEL ELIGIBLE",href:"/abilities"};
  }
+ if(ability)actions.push(abilityAction(ability));
+ const badgeActions=abilities.filter(row=>row.plan.state==="BADGES NEEDED").map(abilityAction);
  const ascension=characterAscension({progressionIndex:unit.progressionIndex,alliance:unit.grandAlliance,shards:unit.shards,mythicShards:unit.mythicShards},orbs);
  if(ascension.state!=="MAXED"&&ascension.state!=="OPTIONAL")actions.push({kind:"ascension",...ascensionAction(ascension),href:"/orbs"});
- return {...unit,actions,gearWork:slots.length>0,badgesNeeded:abilities.some(row=>row.plan.state==="BADGES NEEDED"),orbsNeeded:ascension.state!=="OPTIONAL"&&ascension.shardShortfall===0&&(ascension.orbShortfall??0)>0};
+ return {...unit,actions,badgeActions,gearWork:slots.length>0,badgesNeeded:badgeActions.length>0,orbsNeeded:ascension.state!=="OPTIONAL"&&ascension.shardShortfall===0&&(ascension.orbShortfall??0)>0};
 }

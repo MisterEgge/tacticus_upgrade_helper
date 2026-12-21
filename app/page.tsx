@@ -1,4 +1,5 @@
 import Nav from "./components/Nav";
+import "./dashboard.css";
 import DashboardUpgradeTabs from "./DashboardUpgradeTabs";
 import {getReport,planningProgress} from "./lib/report";
 import {getAccountActions} from "./lib/accountActions";
@@ -6,7 +7,6 @@ import {getCharacterCatalog,getAbilityBreakpoints} from "./lib/catalog";
 import {getUtilityRatings} from "./lib/utilityRatings";
 import {abilityGuideRows} from "../src/domain/abilities";
 import {onslaughtPriorities} from "../src/domain/onslaught";
-import {progressionRarity} from "../src/domain/characterProgression";
 import {getAccountWarDefense} from "./lib/warDefensePlan";
 import {warBadgeTargets,type WarBadgeTeam} from "../src/domain/warBadgeTargets";
 import {getCampaignPlan} from "./lib/campaignPlan";
@@ -52,7 +52,7 @@ export default async function Home(){
  const onslaughtTargets=onslaughtPriorities(candidates,report.orbInventory??null,report.abilityBadges??null,war,{},false)
   .flatMap(group=>group.rows).sort((a,b)=>(b.utility.planningPriority??0)-(a.utility.planningPriority??0)||a.priority-b.priority||a.relevance-b.relevance||a.name.localeCompare(b.name))
   .filter((target,index,all)=>all.findIndex(candidate=>candidate.id===target.id)===index).slice(0,6)
-  .map(target=>({id:target.id,name:target.name,icon:catalog.characters.find(character=>character.id===target.id)?.icon,rarity:progressionRarity(target.progressionIndex)??"Unknown",reasons:target.reasons}));
+  .map(target=>({id:target.id,name:target.name,icon:catalog.characters.find(character=>character.id===target.id)?.icon,reward:target.reward,alliance:target.alliance,progression:target.progressionIndex,reasons:target.reasons}));
  return <main><Nav/><header><div><p className="eyebrow">ACCOUNT OVERVIEW</p><h1>Dashboard</h1></div></header>
   <DashboardUpgradeTabs campaignRows={campaignRows} nextRows={nextRows} rows={rows} focused={focused} teams={teams} preferences={equipment.planning.preferences} raidCore={ratings.filter(row=>row.mainRaidCore).map(row=>row.name)} onslaughtTargets={onslaughtTargets}/>
  </main>;
