@@ -30,6 +30,13 @@ test("Forcas's shard blocker precedes orb recommendations on roster and detail s
  assert.equal(characterRosterRow({...forcas,shards:50},undefined,[],{},{}).orbsNeeded,true);
 });
 
+test("Dashboard keeps the blocked ability visible alongside a ready upgrade",()=>{
+ const row=characterRosterRow({...unit,xpLevel:44},{...guide,passiveTargetLevel:20},[],{Chaos:[{rarity:"Legendary",amount:3}]},{});
+ assert.equal(row.actions[0]?.ready,true);
+ assert.deepEqual(row.badgeActions?.map(action=>action.ability),[{kind:"passive",level:17,target:20}]);
+ assert.match(row.badgeActions![0]!.detail,/badges short/);
+});
+
 test("character next steps use practical targets, exact ascension costs and optional extra stars",()=>{
  const gated=characterRosterRow(unit,guide,[],{Chaos:[{rarity:"Legendary",amount:3}]},{});
  assert.deepEqual(gated.actions.map(action=>action.kind),["ability"]);

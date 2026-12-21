@@ -1,0 +1,40 @@
+.overviewPanel .dashboardActionItem {
+  padding: 0;
+  overflow-wrap: anywhere;
+  background: linear-gradient(115deg, #142032, #0c121b 70%);
+  border-color: #303e51;
+}
+.dashboardIdentity, .dashboardObjective, .dashboardRewards, .dashboardRanks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.dashboardIdentity {
+  padding: 10px 14px;
+  justify-content: space-between;
+  border-bottom: 1px solid #293649;
+}
+.dashboardIdentity .portrait {width: 46px; height: 46px}
+.dashboardIdentity .dashboardActionTags {margin: 0}
+.overviewPanel .dashboardActionDetail {
+  margin: 0;
+  padding: 0 14px;
+  background: #090e1670;
+}
+.dashboardObjective {
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.dashboardObjective + .dashboardObjective {border-top: 1px solid #27303d}
+.dashboardObjective > span:last-child:not(:first-child) {flex: 1 1 130px}
+.dashboardActionDetail small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b3c0d1;
+}
+.dashboardRewards {color: #e5edf8}
+.dashboardRewards + small {padding: 6px 0 12px}
+.dashboardRanks {gap: 6px; color: #cadaee}
+.dashboardObjective > .resourceIcon {width: 40px; height: 40px; flex-basis: 40px}
