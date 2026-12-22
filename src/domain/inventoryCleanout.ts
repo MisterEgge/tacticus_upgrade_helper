@@ -76,7 +76,8 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
  const requests=catalog.flatMap(character=>{
   const unit=owned.get(character.id);
   const unlockTier=unit?-1:tier(character.initialRarity??"");
-  const choices=available.filter(row=>!row.belowMinimum&&tier(row.rarity)>=unlockTier&&equipmentCompatibility(equipment[row.id]!,character)==="compatible");
+  // Unlock rarity sets the target. The account floor determines usable substitutes.
+  const choices=available.filter(row=>!row.belowMinimum&&equipmentCompatibility(equipment[row.id]!,character)==="compatible");
   return character.equipment.flatMap((type,index)=>{
    const ordinal=character.equipment.slice(0,index).filter(t=>t===type).length;
    const equipped=unit?.items.filter(item=>equipment[item.id]?.type===type)??[];
@@ -91,13 +92,16 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
     if(row.type!==type)return [];
     const old=held&&equipment[held.id];
     const preferred=preferredEquipmentItemId(character,character.traits??[],character.equipment,row.rarity,held?.id??row.id,equipment);
-    if(preferred&&preferred!==row.id)return [];
+    const alternate=!!preferred&&preferred!==row.id;
+    if(unit&&alternate)return [];
     if(held&&old&&!preferred){
      if(equipmentFamily(row.id)!==equipmentFamily(held.id))return [];
      if(tier(row.rarity)<tier(old.rarity))return [];
     }
     const future=unit&&tier(row.rarity)>tier(progressionRarity(unit.progressionIndex)!);
-    const reason=!unit?(unlockTier<0?"Future unlock":character.initialRarity+" unlock"):future?"Future ascension":!held?"Empty slot":
+    const unlockReason=tier(row.rarity)<unlockTier?`Temporary gear · ${character.initialRarity} target`:
+     alternate?"Temporary gear · preferred variant unavailable":unlockTier<0?"Future unlock":`${character.initialRarity} unlock`;
+    const reason=!unit?unlockReason:future?"Future ascension":!held?"Empty slot":
      preferred?type==="I_Block"?"Preferred block chance":type==="I_Crit"?"Act of Faith crit damage":"Health + armor":
      old?.rarity===row.rarity?"Higher level":"Higher rarity";
     const stats=equipment[row.id]!.baseStats;
@@ -105,8 +109,9 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
     const chance=stats?.critChance??stats?.blockChance??stats?.critChanceBonus??stats?.blockChanceBonus??0;
     const minLevel=held&&old?.rarity===row.rarity&&!preferred?held.level+1:1;
     if(row.stacks[0]!.level<minLevel)return [];
-    return [{row,reason,minLevel,chance}];
-   }).sort((a,b)=>tier(b.row.rarity)-tier(a.row.rarity)||b.chance-a.chance||b.row.stacks[0]!.level-a.row.stacks[0]!.level||a.row.id.localeCompare(b.row.id));
+    return [{row,reason,minLevel,chance,alternate}];
+   }).sort((a,b)=>tier(b.row.rarity)-tier(a.row.rarity)||Number(a.alternate)-Number(b.alternate)||
+    b.chance-a.chance||b.row.stacks[0]!.level-a.row.stacks[0]!.level||a.row.id.localeCompare(b.row.id));
    return options.length?[{character,owned:!!unit,unlockTier,options}]:[];
   });
  }).sort((a,b)=>Number(b.owned)-Number(a.owned)||a.options.length-b.options.length||b.unlockTier-a.unlockTier||a.character.id.localeCompare(b.character.id));

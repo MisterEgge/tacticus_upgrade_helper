@@ -46,7 +46,7 @@ export default async function InventoryCleanout({searchParams}:{searchParams:Pro
   </CollapsibleSection>}
   <ReferenceDetails label="How gear is reserved">
    <p>Each slot gets one pick. Planned gear comes first, including copies that need refinement. Other slots follow Equipment preferences for block chance, health and armor, or Act of Faith crit damage. Otherwise, upgrades stay in the equipped family.</p>
-   <p>Owned characters get first pick. Locked characters need compatible gear at their unlock rarity or higher when known. An empty slot favors higher rarity, then higher chance when preferences are tied.</p>
+   <p>Owned characters get first pick. If gear at a locked character’s unlock rarity is unavailable, keep the best compatible substitute down to your spare gear minimum. A better copy frees up the substitute for another slot or salvage.</p>
    <p>Spare gear starts at Common before level 20, Rare from level 20, and Epic with a blue star at level 20 or higher or with a Mythic character. Leveled gear and assigned replacements stay protected at any rarity.</p>
   </ReferenceDetails>
  </main>;
