@@ -1,4 +1,6 @@
+import "./cleanout.css";
 import ReferenceDetails from "../components/ReferenceDetails";
+import ResourceName from "../components/ResourceName";
 import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
 import Nav from "../components/Nav";
@@ -12,8 +14,9 @@ import CleanoutTable from "./CleanoutTable";
 export default async function InventoryCleanout({searchParams}:{searchParams:Promise<{scope?:string}>}) {
  const [report,catalog,shops,pool,params]=await Promise.all([getReport(),getCharacterCatalog(),getShopCatalog(),getEquipmentCharacters(),searchParams]);
  if(!report)return <main><Nav/><div className="empty">Run <code>npm run refresh</code>.</div></main>;
- const reserveLocked=params.scope!=="owned";
- const ready=(await getAccountEquipmentPlan(report,catalog,shops)).tieredSlots.filter(slot=>slot.state==="EQUIP NOW");
+ const reserveLocked=params.scope==="all";
+ const planned=(await getAccountEquipmentPlan(report,catalog,shops)).tieredSlots.filter(slot=>slot.state==="EQUIP NOW"||slot.state==="LEVEL INVENTORY");
+ const ready=planned.filter(slot=>slot.state==="EQUIP NOW");
  const sourceMatches=pool&&shops&&pool.sourceCommit===shops.sourceCommit;
  const recipients=sourceMatches?[...pool.characters]:[];
  // The live equipped slots prove equipment types for newly released owned characters.
@@ -21,13 +24,21 @@ export default async function InventoryCleanout({searchParams}:{searchParams:Pro
   const types=unit.items.map(item=>shops?.equipment[item.id]?.type).filter((type):type is string=>Boolean(type));
   if(types.length===unit.items.length)recipients.push({id:unit.id,name:unit.name,faction:unit.faction,equipment:types,traits:[]});
  }
- const rows=inventoryCleanout(report.unequippedInventory,report.roster,ready,recipients,sourceMatches?shops.equipment:{},{reserveLocked});
+ const rows=inventoryCleanout(report.unequippedInventory,report.roster,planned,recipients,sourceMatches?shops.equipment:{},{reserveLocked});
  return <main><Nav/><header><div><h1>Inventory Cleanout</h1></div></header>
-  <form className="panel goalForm" action="/inventory-cleanout"><label>Keep equipment for<select name="scope" defaultValue={reserveLocked?"all":"owned"}><option value="all">Owned + locked characters</option><option value="owned">Owned roster only</option></select></label><button type="submit">Update reserves</button><small>{reserveLocked?"Locked characters receive their own future reserves.":"Keeps equipment for owned characters; future unlocks are listed separately."}</small></form>
-  <CollapsibleSection title="Equip before cleaning out" summary={`${ready.length} reserved replacements`} defaultOpen={ready.length>0}>
-   {ready.length?<div className="tableWrap"><table><thead><tr><th>Character</th><th>Equip from inventory</th><th>Copy level</th></tr></thead><tbody>{ready.map(slot=><tr key={`${slot.character}:${slot.slotId}`}><td><CharacterName name={slot.character} id={slot.characterId}/></td><td><strong>{slot.target}</strong></td><td>{slot.allocatedLevel??1}</td></tr>)}</tbody></table></div>:<p className="sub">No immediate replacement allocations. Useful and future copies are still protected below.</p>}
-  </CollapsibleSection>
+  <div className="cleanoutScope">
+   <span>Reserve for</span>
+   <a aria-current={!reserveLocked?"page":undefined} href="/inventory-cleanout?scope=owned">Owned roster</a>
+   <a aria-current={reserveLocked?"page":undefined} href="/inventory-cleanout?scope=all">Owned + locked</a>
+  </div>
+  {!sourceMatches&&<p role="alert">Salvage paused. Equipment and character data are missing or out of sync.</p>}
   <CleanoutTable rows={rows} reserveLocked={reserveLocked}/>
-  <ReferenceDetails label="Salvage safety checks"><p>Only excess level-1 copies qualify. Keep planned copies first, then the strongest remaining gear. Review leveled copies and lower-chance block items manually.</p><p>Check unresolved compatibility and level requirements before salvaging.</p><small>Source snapshot: {shops?.sourceCommit??"unavailable"} · {sourceMatches?`${pool.characters.length} source characters plus verified owned slots`:"source mismatch or missing character data — salvage disabled"}</small></ReferenceDetails>
+  {ready.length>0&&<CollapsibleSection title="Equip before cleaning out" summary={`${ready.length} reserved replacements`} defaultOpen={false}>
+   <div className="tableWrap"><table><thead><tr><th>Character</th><th>Equip from inventory</th><th>Copy level</th></tr></thead><tbody>{ready.map(slot=><tr key={`${slot.character}:${slot.slotId}`}><td><CharacterName name={slot.character} id={slot.characterId}/></td><td><ResourceName id={slot.allocatedItemId??""} name={slot.target}/></td><td>{slot.allocatedLevel??1}</td></tr>)}</tbody></table></div>
+  </CollapsibleSection>}
+  <ReferenceDetails label="How gear is reserved">
+   <p>Each slot gets one pick. Planned gear comes first, including copies that need refinement. Other slots follow Equipment preferences for block chance, health and armor, or Act of Faith crit damage. Otherwise, upgrades stay in the equipped family.</p>
+   <p>Owned characters get first pick. An empty slot favors higher rarity, then higher chance when preferences are tied.</p>
+  </ReferenceDetails>
  </main>;
 }

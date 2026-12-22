@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {inventoryCleanout} from "../src/domain/inventoryCleanout";
+import {preferredEquipmentItemId} from "../src/domain/equipmentOptions";
 import type {EquipmentCharacter,EquipmentDefinition} from "../src/domain/equipmentCompatibility";
 const chars:EquipmentCharacter[]=[{id:"a",name:"A",faction:"Faction",equipment:["I_Test"]},{id:"b",name:"B",faction:"Faction",equipment:["I_Test"]}];
 const eq:Record<string,EquipmentDefinition>=Object.fromEntries(["Rare","Epic","Legendary"].map((rarity,index)=>[`I_Test_${["R","E","L"][index]}001`,{type:"I_Test",rarity,name:rarity,allowedFactions:["Faction"],baseStats:{},statsByLevel:Array.from({length:11},()=>({}))}]));
@@ -8,7 +9,9 @@ const unit=(id="a",index=12,item="I_Test_E001",level=1)=>({id,name:id.toUpperCas
 
 test("cleanout uses exact faction/unit restrictions rather than every character with the same equipment type",()=>{
  const [row]=inventoryCleanout([{id:"I_Test_R001",level:1,amount:4}],[unit()],[],[chars[0]!,{...chars[1]!,faction:"Other"}],eq);
- assert.equal(row!.status,"SCRAP SAFE");assert.equal(row!.scrap,4);assert.deepEqual(row!.recipients.map(r=>r.id),["a"]);
+ assert.equal(row!.status,"SCRAP SAFE");assert.equal(row!.scrap,4);assert.deepEqual(row!.recipients,[]);
+ const [empty]=inventoryCleanout([{id:"I_Test_R001",level:1,amount:4}],[{...unit(),items:[]}],[],[chars[0]!,{...chars[1]!,faction:"Other"}],eq);
+ assert.deepEqual(empty!.recipients.map(r=>r.id),["a"]);
  const [specific]=inventoryCleanout([{id:"I_Test_R001",level:1,amount:4}],[unit()],[],chars,{...eq,I_Test_R001:{...eq.I_Test_R001!,allowedFactions:[],allowedUnits:["a"]}});
  assert.equal(specific!.scrap,4);
 });
@@ -54,4 +57,36 @@ test("a same-rarity preferred block replacement is reserved; lower-chance blocks
  assert.equal(shield.ownedReserve,1);assert.equal(shield.keep,1);assert.equal(shield.scrap,1);assert.match(shield.recipients[0]!.reason,/Preferred block/);
  const sigil=rows.find(row=>row.id==="I_Block_E006")!;
  assert.equal(sigil.status,"SITUATIONAL — REVIEW");assert.equal(sigil.scrap,0);
+});
+
+test("one slot keeps one upgrade across tiers, with a planned copy taking precedence",()=>{
+ const items=["I_Test_E001","I_Test_L001"].map(id=>({id,level:1,amount:2}));
+ const roster=[unit("a",12,"I_Test_R001")];
+ const rows=inventoryCleanout(items,roster,[],[chars[0]!],eq);
+ assert.deepEqual(rows.map(r=>[r.rarity,r.keep]),[["Epic",0],["Legendary",1]]);
+ const planned=inventoryCleanout(items,roster,[{characterId:"a",slotId:"Slot1",allocatedItemId:"I_Test_E001"}],[chars[0]!],eq);
+ assert.deepEqual(planned.map(r=>[r.rarity,r.keep]),[["Legendary",0],["Epic",1]]);
+});
+
+test("each catalog slot gets at most one baseline across variants in mixed and full rosters",async()=>{
+ const catalog=(await import("../data/game/equipment-characters.json")).default.characters;
+ const equipment=(await import("../data/game/shops.json")).default.equipment;
+ const items=Object.entries(equipment).filter(([,item])=>item.rarity==="Legendary").map(([id])=>({id,level:1,amount:500}));
+ for(const owned of [[],catalog.filter((_,i)=>i%2===0),catalog]){
+  const units=owned.map(c=>({...unit(c.id),items:[]}));
+  const rows=inventoryCleanout(items,units,[],catalog,equipment);
+  for(const c of catalog){
+   const picks=rows.filter(row=>row.recipients.some(r=>r.id===c.id));
+   for(const pick of picks){
+    const item=equipment[pick.id as keyof typeof equipment];
+    assert.equal(pick.recipients.find(r=>r.id===c.id)?.owned,owned.includes(c));
+    assert.equal(preferredEquipmentItemId(c,c.traits,c.equipment,item.rarity,pick.id,equipment),null,c.name+" "+pick.id);
+   }
+   for(const type of new Set(c.equipment)){
+    const count=picks.filter(row=>row.type===type).flatMap(row=>row.recipients.filter(r=>r.id===c.id)).length;
+    assert.equal(count,c.equipment.filter(t=>t===type).length,c.name+" "+type);
+   }
+  }
+  for(const row of rows)assert.equal(row.keep+row.scrap,row.amount);
+ }
 });
