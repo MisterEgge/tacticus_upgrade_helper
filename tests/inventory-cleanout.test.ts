@@ -74,10 +74,11 @@ test("each catalog slot gets at most one baseline across variants in mixed and f
  const catalog=cleanoutCatalog(pool.characters,characterData.characters);
  assert.equal(catalog.length,new Set([...pool.characters,...characterData.characters].map(c=>c.id)).size);
  const equipment=(await import("../data/game/shops.json")).default.equipment;
- const items=Object.entries(equipment).filter(([,item])=>item.rarity==="Legendary").map(([id])=>({id,level:1,amount:500}));
+ for(const rarity of ["Legendary","Epic"] as const){
+ const items=Object.entries(equipment).filter(([,item])=>item.rarity===rarity).map(([id])=>({id,level:1,amount:500}));
  for(const owned of [[],catalog.filter((_,i)=>i%2===0),catalog]){
   const units=owned.map(c=>({...unit(c.id),items:[]}));
-  const rows=inventoryCleanout(items,units,[],catalog,equipment);
+  const rows=inventoryCleanout(items,units,[],catalog,equipment,{reserveLocked:true,minimum:"Epic"});
   for(const c of catalog){
    const picks=rows.filter(row=>row.recipients.some(r=>r.id===c.id));
    for(const pick of picks){
@@ -91,6 +92,7 @@ test("each catalog slot gets at most one baseline across variants in mixed and f
    }
   }
   for(const row of rows)assert.equal(row.keep+row.scrap,row.amount);
+ }
  }
 });
 
@@ -122,13 +124,38 @@ test("four locked Necron armor slots share only compatible high-tier stock after
  }
 });
 
-test("unlock rarity raises the minimum for locked slots without discarding leveled or assigned gear",()=>{
+test("locked slots accept substitutes down to the account floor and protect leveled and assigned gear",()=>{
  const catalog=[{...chars[0]!,initialRarity:"Legendary"},{...chars[1]!,initialRarity:"Uncommon"}];
  const items=[{id:"I_Test_E001",amount:3,level:1},{id:"I_Test_R001",amount:4,level:1},{id:"I_Test_R001",amount:1,level:2}];
  const rows=inventoryCleanout(items,[],[],catalog,eq,{reserveLocked:true,minimum:"Epic"});
- assert.deepEqual(rows.find(row=>row.rarity==="Epic")!.recipients.map(r=>r.id),["b"]);
+ assert.deepEqual(rows.find(row=>row.rarity==="Epic")!.recipients.map(r=>r.id),["a","b"]);
+ assert.equal(rows.find(row=>row.rarity==="Rare")!.futureReserve,0);
  const owned=[{...unit("b",15),items:[]}];
  const planned=inventoryCleanout(items,owned,[{characterId:"b",slotId:"Slot1",allocatedItemId:"I_Test_R001",allocatedLevel:1}],catalog,eq,{reserveLocked:true,minimum:"Epic"});
  assert.equal(planned.find(row=>row.rarity==="Rare")!.keep,2);
- assert.equal(planned.find(row=>row.rarity==="Epic")!.keep,0);
+ assert.equal(planned.find(row=>row.rarity==="Epic")!.keep,1);
+});
+
+test("a locked slot uses a compatible alternate only when the preferred copy is unavailable",async()=>{
+ const equipment=(await import("../data/game/shops.json")).default.equipment;
+ const catalog=[{id:"fixture",name:"Future Necron",faction:"Necrons",equipment:["I_Defensive"],initialRarity:"Legendary"}];
+ for(const amount of [0,1]){
+  const rows=inventoryCleanout([{id:"I_Defensive_E003",amount:3,level:1},{id:"I_Defensive_E005",amount,level:1}],[],[],catalog,equipment,{reserveLocked:true,minimum:"Epic"});
+  assert.equal(rows.find(row=>row.id==="I_Defensive_E003")!.keep,1-amount);
+  assert.equal(rows.reduce((sum,row)=>sum+row.keep,0),1);
+ }
+});
+
+test("each available Legendary Pulse Pistol releases one Epic substitute for three locked T’au",async()=>{
+ const equipment=(await import("../data/game/shops.json")).default.equipment;
+ const catalog=cleanoutCatalog(pool.characters,characterData.characters).filter(c=>c.faction==="Tau"&&c.initialRarity==="Legendary").slice(0,3);
+ assert.equal(catalog.length,3);
+ for(let amount=0;amount<=3;amount++){
+  const rows=inventoryCleanout([{id:"I_Crit_L009",amount,level:1},{id:"I_Crit_E009",amount:3,level:1}],[],[],catalog,equipment,{reserveLocked:true,minimum:"Epic"});
+  const epic=rows.find(row=>row.rarity==="Epic")!;
+  assert.equal(epic.keep,3-amount);
+  assert.equal(epic.scrap,amount);
+  assert.equal(rows.find(row=>row.rarity==="Legendary")?.keep??0,amount);
+  assert.equal(new Set(rows.flatMap(row=>row.recipients.map(r=>r.id))).size,3);
+ }
 });

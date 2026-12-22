@@ -52,4 +52,11 @@ test("cleanout shows exact salvage counts, keeps review closed and supports sear
   fireEvent.click(panel.querySelector("summary")!);
   assert.ok(within(panel).getByText("Below your Epic minimum for spare gear."));
  }
+ const locked=inventoryCleanout([{id:"I_Crit_E009",amount:1,level:1}],[],[],
+  [{id:"fixture",name:"Future Tau",faction:"Tau",initialRarity:"Legendary",equipment:["I_Crit"]}],shops.equipment,{reserveLocked:true,minimum:"Epic"});
+ view.rerender(createElement(CleanoutTable,{key:"locked",rows:locked,reserveLocked:true}));
+ fireEvent.click(view.getByRole("button",{name:/Keep/}));
+ fireEvent.click(view.getByText("Keep 1").closest("summary")!);
+ assert.ok(view.getByText("Future Tau"));
+ assert.ok(view.getByText("Locked · Temporary gear · Legendary target"));
 });
