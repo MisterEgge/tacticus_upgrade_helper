@@ -17,6 +17,13 @@ export type RaidPlaybook = {
 export const RAID_PLAYBOOK_SOURCES = data.sources;
 export const RAID_PLAYBOOK_REVIEWED = data.reviewedOn;
 
+export function bossReplay(boss: string, lineup: string[], machine: string | null) {
+    const replay = (data.bosses as Record<string, BossGuide>)[boss]?.replay;
+    if (!replay) return null;
+    const shared = replay.lineup.filter(name => lineup.includes(name)).length;
+    return { replay, shared, matches: shared === 5 && lineup.length === 5 && machine === replay.machine };
+}
+
 // This is a conditional rotation, not a simulation of map movement, damage or boss AI.
 // Never give a selected substitute another character's active or aura.
 export function raidPlaybook(boss: string, teamName: string, lineup: string[], machine: string | null, firstBurst: 2 | 3 = 3): RaidPlaybook
@@ -26,7 +33,7 @@ export function raidPlaybook(boss: string, teamName: string, lineup: string[], m
     const available = !!bossGuide && ["Big Hit", "Lavistodes", "Custodes"].includes(teamName)
         && lineup.length === 5 && new Set(lineup).size === 5 && has("Kariyan") && has("Trajann");
     const reason = !["Big Hit", "Lavistodes", "Custodes"].includes(teamName)
-        ? "Turn orders for this archetype still need research. Use the boss replay library below."
+        ? "Turn orders for this archetype still need research. See replays above."
         : !bossGuide ? "Boss-specific constraints still need research before a rotation can be offered."
         : lineup.length !== 5 || new Set(lineup).size !== 5
             ? "Select five distinct owned characters to build a battle guide."
@@ -82,8 +89,7 @@ export function raidPlaybook(boss: string, teamName: string, lineup: string[], m
                         : "No verified setup active in this rotation. Normal attacks can still deal damage; Commander is not guaranteed this turn." });
         }
     }
-    const replay = bossGuide?.replay;
     return { available, reason, warnings, positions, turns, bossGuide,
-        replayMatches: !!replay && lineup.length === 5 && replay.lineup.every(has) && machine === replay.machine,
+        replayMatches: bossReplay(boss, lineup, machine)?.matches ?? false,
         machineNote: machine ? `${machine}: exact activation turn and placement need the matching map replay; no machine action is assumed to trigger character Commander or Outrage.` : "No Machine of War selected." };
 }

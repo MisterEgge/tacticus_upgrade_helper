@@ -22,7 +22,7 @@ export default function RaidBattleGuide({ boss, teamName, members, machine }: { 
         {plan.bossGuide ? <p className="raidBossRule">{plan.bossGuide.position}</p> : <p>No positioning notes recorded for this boss. Check the map replay.</p>}
         <ul className="raidPositions">{plan.positions.map(position => <li key={position.character}>{portrait(position.character)}<span>{position.text}</span></li>)}</ul>
         <p className="sub">Check the matching map and tier for exact hexes.</p>
-        <a className="sourceLink" href={RAID_PLAYBOOK_SOURCES.maps.url} target="_blank" rel="noreferrer">Open map gallery</a>{replay ? <> · <a className="sourceLink" href={replay.url} target="_blank" rel="noreferrer">Watch boss replay</a></> : null}
+        <a className="sourceLink" href={RAID_PLAYBOOK_SOURCES.maps.url} target="_blank" rel="noreferrer">Open map gallery</a>
     </div>;
     return <section className="panel detailPanel raidGuidePanel" aria-label="Raid battle guide">
         <div className="raidBattleGuide">
