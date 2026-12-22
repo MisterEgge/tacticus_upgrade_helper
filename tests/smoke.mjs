@@ -498,6 +498,8 @@ try
     assert.equal(raidEquipment.window.document.querySelector('[aria-label="Equipment upgrade focus"]').value,'priorities');
     raidEquipment.window.close();
     const raidCleanout=await withRaid('/inventory-cleanout');
+    assert.equal(raidCleanout.window.document.querySelector('.cleanoutScope [aria-current="page"]').textContent,"Owned + locked");
+    assert.match(raidCleanout.window.document.body.textContent,/for future unlocks/);
     assert.match(raidCleanout.window.document.querySelector('[aria-label="Equip before cleaning out"] tbody').textContent,/Exitor-Rho.*Grand Mantle/s);raidCleanout.window.close();
     Object.assign(report,beforeEquipment);await writeFile(reportPath,JSON.stringify(report));
     const unowned = await fetch('http://127.0.0.1:3197/api/raid-selection', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, machine: 'Biovore' }) });
