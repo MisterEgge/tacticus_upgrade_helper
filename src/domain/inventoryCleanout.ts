@@ -1,6 +1,6 @@
 import {equipmentCompatibility,equipmentFamily,equipmentStatsAtLevel,type EquipmentCharacter,type EquipmentDefinition} from "./equipmentCompatibility";
 import {progressionRarity,CHARACTER_RARITIES} from "./characterProgression";
-import {equipmentUpgradeOptions} from "./equipmentOptions";
+import {preferredEquipmentItemId} from "./equipmentOptions";
 
 export type CleanoutInventoryItem={id:string;name?:string;level:number;amount:number};
 export type CleanoutUnit={id:string;name:string;faction?:string;progressionIndex:number;items:Array<{slotId:string;id:string;rarity?:string;level:number}>};
@@ -11,7 +11,6 @@ export type CleanoutStatus="SCRAP SAFE"|"EXCESS"|"KEEP / RESERVED"|"UNKNOWN — 
 export type CleanoutRow={id:string;name:string;rarity:string;type:string;amount:number;keep:number;scrap:number;status:CleanoutStatus;reason:string;ownedReserve:number;futureReserve:number;futureRecipients:number;planned:number;invested:number;recipients:CleanoutRecipient[];stacks:CleanoutStack[]};
 
 const tier=(rarity:string)=>CHARACTER_RARITIES.indexOf(rarity as typeof CHARACTER_RARITIES[number]);
-const metrics:Record<string,string[]>={I_Crit:["critChance","critDamage"],I_Block:["blockChance","blockDamage"],I_Defensive:["hp","armor"],I_Booster_Crit:["critChanceBonus","critDamageBonus"],I_Booster_Block:["blockChanceBonus","blockDamageBonus"]};
 
 /** Audit exact compatibility against a named snapshot; future reserves are optional and explicit.
  * Leveled surplus and lower-chance block alternatives require a manual decision, never automatic salvage.
@@ -28,7 +27,7 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
  }
  const owned=new Map(units.map(unit=>[unit.id,unit]));
  const uniqueDemands=[...demands.reduce((map,demand,index)=>map.set(demand.characterId&&demand.slotId?`${demand.characterId}:${demand.slotId}`:`demand:${index}`,demand),new Map<string,CleanoutDemand>()).values()];
- return [...grouped].map(([id,stacks]):CleanoutRow=>{
+ const rows=[...grouped].map(([id,stacks]):CleanoutRow=>{
   stacks.sort((a,b)=>b.level-a.level);
   const planned=uniqueDemands.filter(demand=>(demand.allocatedItemId??demand.recommendedItemId)===id);
   const item=equipment[id],amount=stacks.reduce((sum,stack)=>sum+stack.amount,0);
@@ -41,44 +40,73 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
   const compatible=catalog.filter(character=>equipmentCompatibility(item,character)==="compatible");
   if(catalog.some(character=>equipmentCompatibility(item,character)==="unknown"))return unknown("At least one possible recipient has unresolved exact compatibility.");
   if(!compatible.length)return unknown("No compatible character is verified in the equipment source snapshot.");
-  let unresolved=false;
-  const best=equipmentStatsAtLevel(item,stacks[0]!.level)!;
   for(const character of compatible){
    const unit=owned.get(character.id);
-   const count=character.equipment.filter(type=>type===item.type).length;
-   if(!unit){row.futureRecipients+=count;row.recipients.push({id:character.id,name:character.name,owned:false,need:true,reason:"Locked character · reserve for future equipment"});continue;}
-   const rarity=progressionRarity(unit.progressionIndex);
-   if(!rarity){unresolved=true;row.recipients.push({id:unit.id,name:unit.name,owned:true,need:true,reason:"Unknown progression"});continue;}
-   const equipped=unit.items.filter(held=>equipment[held.id]?.type===item.type);
-   let needed=Math.max(0,count-equipped.length);
-   const reasons:string[]=[];
-   if(needed)reasons.push("Missing equipped slot");
-   for(const held of equipped){
-    const old=equipment[held.id],stats=equipmentStatsAtLevel(old,held.level);
-    if(!old||!stats){unresolved=true;reasons.push("Equipped item stats unresolved");continue;}
-    const preferred=equipmentUpgradeOptions({id:unit.id,faction:character.faction,rarity:"Mythic"},{equipment:character.equipment,traits:character.traits??[]},held,equipment).some(option=>option.id===id);
-    let need=false,reason="Equipped gear already covers this option";
-    if(tier(item.rarity)>tier(old.rarity)){need=true;reason=tier(item.rarity)>tier(rarity)?"Future ascension · higher-rarity equipment":"Higher-rarity equipment upgrade";}
-    else if(preferred){need=true;reason=item.type==="I_Block"?"Preferred block chance · check refinement level":item.type==="I_Crit"&&character.traits?.includes("ActOfFaith")?"Preferred crit damage · Act of Faith · check refinement level":"Preferred health + armor";}
-    else if(equipmentFamily(id)===equipmentFamily(held.id)&&tier(item.rarity)===tier(old.rarity)&&stacks[0]!.level>held.level){need=true;reason="Higher-level inventory copy";}
-    else if(tier(item.rarity)>=tier(old.rarity)&&equipmentFamily(id)!==equipmentFamily(held.id)){
-     const keys=metrics[item.type];
-     if(!keys){unresolved=true;reason="Cross-family stats are unresolved";}
-     else if(keys.some(key=>(best as Record<string,number>)[key]===undefined&&(stats as Record<string,number>)[key]===undefined)){
-      // Zero hp/armor values are often omitted; these are the only safe zero defaults.
-      if(item.type!=="I_Defensive"){unresolved=true;reason="Cross-family stats are incomplete";}
-     }
-     if(keys?.some(key=>((best as Record<string,number>)[key]??0)>((stats as Record<string,number>)[key]??0))){need=true;reason="Different item family · situational alternative";}
-    }
-    if(need)needed++;
-    reasons.push(reason);
-   }
-   row.ownedReserve+=needed;
-   row.recipients.push({id:unit.id,name:unit.name,owned:true,need:needed>0,reason:[...new Set(reasons)].join(" · ")||"Equipped gear already covers this option"});
+   if(unit&&(!progressionRarity(unit.progressionIndex)||unit.items.some(held=>{
+    const old=equipment[held.id];
+    return !old||old.type===item.type&&(!equipmentStatsAtLevel(old,held.level)||tier(old.rarity)<0);
+   })))return unknown("Check character progression and equipped item levels before salvaging.");
   }
-  if(unresolved)return unknown("Recipient progression or equipped item stats are unresolved; keep every copy pending review.");
+  row.status="KEEP / RESERVED";
+  return row;
+ });
+
+ // A slot competes for one physical copy across all tiers and variants.
+ // Start with planned copies, then fill the most constrained owned slots first.
+ const available=rows.filter(row=>row.status==="KEEP / RESERVED");
+ const plannedSlots=new Map(uniqueDemands.map(d=>[d.characterId+":"+d.slotId,d.allocatedItemId??d.recommendedItemId]));
+ const requests=catalog.flatMap(character=>{
+  const unit=owned.get(character.id);
+  const choices=available.filter(row=>equipmentCompatibility(equipment[row.id]!,character)==="compatible");
+  return character.equipment.flatMap((type,index)=>{
+   const ordinal=character.equipment.slice(0,index).filter(t=>t===type).length;
+   const equipped=unit?.items.filter(item=>equipment[item.id]?.type===type)??[];
+   const held=equipped[ordinal];
+   const slotId=held?.slotId??"Slot"+(index+1);
+   const planned=(!held&&equipped.some(item=>item.slotId===slotId))?undefined:plannedSlots.get(character.id+":"+slotId);
+   if(planned){
+    rows.find(row=>row.id===planned)?.recipients.push({id:character.id,name:character.name,owned:true,need:true,reason:"Planned replacement"});
+    return [];
+   }
+   const options=choices.flatMap(row=>{
+    if(row.type!==type)return [];
+    const old=held&&equipment[held.id];
+    const preferred=preferredEquipmentItemId(character,character.traits??[],character.equipment,row.rarity,held?.id??row.id,equipment);
+    if(preferred&&preferred!==row.id)return [];
+    if(held&&old&&!preferred){
+     if(equipmentFamily(row.id)!==equipmentFamily(held.id))return [];
+     if(tier(row.rarity)<tier(old.rarity))return [];
+    }
+    const future=unit&&tier(row.rarity)>tier(progressionRarity(unit.progressionIndex)!);
+    const reason=!unit?"Future unlock":future?"Future ascension":!held?"Empty slot":
+     preferred?type==="I_Block"?"Preferred block chance":type==="I_Crit"?"Act of Faith crit damage":"Health + armor":
+     old?.rarity===row.rarity?"Higher level":"Higher rarity";
+    const stats=equipment[row.id]!.baseStats;
+    // Without a current family, break ties by reliability after trait preferences.
+    const chance=stats?.critChance??stats?.blockChance??stats?.critChanceBonus??stats?.blockChanceBonus??0;
+    const minLevel=held&&old?.rarity===row.rarity&&!preferred?held.level+1:1;
+    if(row.stacks[0]!.level<minLevel)return [];
+    return [{row,reason,minLevel,chance}];
+   }).sort((a,b)=>tier(b.row.rarity)-tier(a.row.rarity)||b.chance-a.chance||b.row.stacks[0]!.level-a.row.stacks[0]!.level||a.row.id.localeCompare(b.row.id));
+   return options.length?[{character,owned:!!unit,options}]:[];
+  });
+ }).sort((a,b)=>Number(b.owned)-Number(a.owned)||a.options.length-b.options.length||a.character.id.localeCompare(b.character.id));
+
+ for(const {character,owned:isOwned,options:choices} of requests){
+  for(const {row,reason,minLevel} of choices){
+   const stack=row.stacks.find(s=>s.level>=minLevel&&s.amount>s.allocated+s.keep);
+   if(!stack)continue;
+   stack.keep++;
+   if(isOwned)row.ownedReserve++;
+   else row.futureRecipients++;
+   row.recipients.push({id:character.id,name:character.name,owned:isOwned,need:true,reason});
+   break;
+  }
+ }
+ for(const row of available){
+  const {stacks,amount}=row,item=equipment[row.id]!;
   row.futureReserve=options.reserveLocked?row.futureRecipients:0;
-  const reserve=Math.min(amount,Math.max(row.ownedReserve,row.planned)+row.futureReserve);
+  const reserve=Math.min(amount,row.ownedReserve+row.planned+row.futureReserve);
   // Exact planned copy levels are protected before filling the rest with the best copies.
   for(const stack of stacks)stack.keep=stack.allocated;
   let left=Math.max(0,reserve-stacks.reduce((sum,stack)=>sum+stack.keep,0));
@@ -89,9 +117,9 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
   }
   row.keep=stacks.reduce((sum,stack)=>sum+stack.keep,0);row.scrap=amount-row.keep;
   const lowBlock=item.type==="I_Block"&&(item.baseStats?.blockChance??100)<30;
-  if(lowBlock){for(const stack of stacks){stack.keep=stack.amount;stack.scrap=0;}row.keep=amount;row.scrap=0;row.status="SITUATIONAL — REVIEW";row.reason="Lower block chance is not the default upgrade target, but its larger block can save a fragile character. Review manually; no automatic salvage.";return row;}
+  if(lowBlock){for(const stack of stacks){stack.keep=stack.amount;stack.scrap=0;}row.keep=amount;row.scrap=0;row.status="SITUATIONAL — REVIEW";row.reason="Lower block chance is not the default upgrade target, but its larger block can save a fragile character. Review manually; no automatic salvage.";continue;}
   row.status=row.scrap?(row.keep?"EXCESS":"SCRAP SAFE"):"KEEP / RESERVED";
-  row.reason=[row.ownedReserve?`${row.ownedReserve} owned slot(s) may use this item`:"Owned recipients already covered",row.futureReserve?`${row.futureReserve} locked-character reserve(s)`:row.futureRecipients?`${row.futureRecipients} locked slot(s) excluded by your scope`:"No locked recipients",row.planned?`${row.planned} planned allocation(s) protected`:null,row.invested?`${row.invested} leveled surplus copies protected for manual review`:null,row.scrap?`${row.scrap} level-1 copies above these reserves`:null].filter(Boolean).join(" · ");
-  return row;
- }).sort((a,b)=>b.scrap-a.scrap||a.status.localeCompare(b.status)||a.name.localeCompare(b.name));
+  row.reason=[row.ownedReserve?`${row.ownedReserve} owned slot(s) reserved`:"No baseline reserve",row.futureReserve?`${row.futureReserve} locked-character reserve(s)`:row.futureRecipients?`${row.futureRecipients} locked slot(s) excluded by your scope`:"No locked recipients",row.planned?`${row.planned} planned allocation(s) protected`:null,row.invested?`${row.invested} leveled surplus copies protected for manual review`:null,row.scrap?`${row.scrap} level-1 copies above these reserves`:null].filter(Boolean).join(" · ");
+  }
+ return rows.sort((a,b)=>b.scrap-a.scrap||a.status.localeCompare(b.status)||a.name.localeCompare(b.name));
 }

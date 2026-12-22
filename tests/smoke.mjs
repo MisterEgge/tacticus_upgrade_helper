@@ -636,10 +636,12 @@ try
     report.unequippedInventory.push({id:'I_Block_L003',amount:1,level:1},{id:'I_Block_E006',amount:2,level:1});
     await writeFile(reportPath,JSON.stringify(report));
     const cleanout=await get('/inventory-cleanout?scope=owned');
-    assert.match(cleanout,/Owned-roster scope/);
-    assert.match(cleanout,/Copy and recipient details/);
-    assert.match(cleanout,/SITUATIONAL — REVIEW/);
-    assert.match(cleanout,/level-1 copies|Level-1 surplus copies/);
+    const decisions=new JSDOM(cleanout).window;
+    assert.equal(decisions.document.querySelector('.cleanoutScope [aria-current="page"]').textContent,"Owned roster");
+    assert.ok(decisions.document.querySelector('.cleanoutItem summary'));
+    assert.match(cleanout,/Review before salvaging/);
+    assert.match(cleanout,/Salvage only level 1 copies/);
+    decisions.close();
     assert.match(cleanout,/lower-chance|Lower block chance/);
     // Automatic saved Raid focus resolves against the current roster on every route.
     for (const name of ['Laviscus', 'Gulgortz', 'Aesoth']) {
