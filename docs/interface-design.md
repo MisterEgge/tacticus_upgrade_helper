@@ -41,6 +41,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Dashboard and equipment priorities
 
+- Use the in-game Cleanout order of Crit Item, Block Item, Defensive Item, Crit Booster and Block Booster. Open the first category with salvage, otherwise the first stocked category. Keep search active across tabs and preserve unclassified gear for review. Apply tabs after reserving equipment.
+
 - Cleanout opens on owned characters with optional locked reserves. Respect the Equipment planner’s assigned copies first, including those needing refinement. Reserve at most one remaining upgrade per open slot using the shared equipment preferences and equipped family. Show level-1 salvage and keep quantities together, with recipient and level details on demand. Hold unresolved and lower-chance block items for review.
 
 - Pair each portrait with a linked objective. Show rank changes side by side, the specific ability with its current and goal levels, and item or resource art alongside readable costs. Show each blocked ability in the badge list even when another upgrade is ready. Distinguish possible honor rewards from guaranteed amounts.
