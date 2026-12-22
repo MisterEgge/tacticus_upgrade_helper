@@ -1,3 +1,18 @@
+.cleanout .viewTabList [role=tab] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+@media(max-width:900px) {
+  .cleanout .viewTabList [role=tab] { flex-direction: column; }
+}
+@media(max-width:650px) {
+  .cleanout .viewTabList { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cleanout .viewTabList [role=tab] { grid-column: span 2; padding: 8px 2px; font-size: 13px; }
+  .cleanout .viewTabList [role=tab]:nth-child(4):nth-last-child(2),
+  .cleanout .viewTabList [role=tab]:nth-child(5):last-child { grid-column: span 3; }
+}
 .cleanoutScope, .cleanoutTools, .cleanoutItem summary, .cleanoutGear,
 .cleanoutCounts, .cleanoutRecipient {
   display: flex;

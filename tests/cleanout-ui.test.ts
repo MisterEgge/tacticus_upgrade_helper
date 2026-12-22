@@ -15,6 +15,12 @@ test("cleanout shows exact salvage counts, keeps review closed and supports sear
  const character={id:"a",name:"Recipient A",faction:"ThousandSons",traits:[],equipment:["I_Block"]};
  const rows=inventoryCleanout([{id:"I_Block_R003",amount:5,level:1},{id:"I_Block_R003",amount:1,level:7},{id:"I_Block_E006",amount:2,level:1}],[{id:"a",name:"Recipient A",progressionIndex:15,items:[{slotId:"Slot2",id:"I_Block_L003",level:1}]}],[{characterId:"a",slotId:"Slot2",allocatedItemId:"I_Block_R003",allocatedLevel:7}],[character],shops.equipment);
  const view=render(createElement(CleanoutTable,{rows,reserveLocked:true}));
+ const tabs=view.getAllByRole("tab");
+ assert.deepEqual(tabs.map(tab=>tab.textContent),["Crit Item","Block Item","Defensive Item","Crit Booster","Block Booster"]);
+ assert.equal(tabs[1]!.getAttribute("aria-selected"),"true");
+ fireEvent.click(tabs[0]!);
+ assert.ok(within(view.getByRole("tabpanel")).getByText("No gear in this category."));
+ fireEvent.keyDown(tabs[0]!,{key:"ArrowRight"});
  const surplus=within(view.getByRole("region",{name:"Salvage"}));
  const details=surplus.getByText("Salvage 5 × Lv 1").closest("details")!;
  assert.equal(details.open,false);
@@ -34,4 +40,14 @@ test("cleanout shows exact salvage counts, keeps review closed and supports sear
  assert.ok(view.getByText("No matching gear."));
  view.rerender(createElement(CleanoutTable,{rows:[],reserveLocked:true}));
  assert.ok(view.getByText("No unequipped gear."));
+ const types=["I_Crit","I_Block","I_Defensive","I_Booster_Crit","I_Booster_Block","Unknown"];
+ const mixed=types.map(type=>({...rows[0]!,type,name:type+" fixture"}));
+ view.rerender(createElement(CleanoutTable,{rows:mixed,reserveLocked:true}));
+ fireEvent.change(view.getByLabelText("Search cleanout"),{target:{value:"fixture"}});
+ for(const [index,tab] of view.getAllByRole("tab").entries()){
+  fireEvent.click(tab);
+  const panel=view.getByRole("tabpanel");
+  assert.equal(panel.querySelectorAll("summary").length,1);
+  assert.ok(within(panel).getByText(types[index]+" fixture"));
+ }
 });
