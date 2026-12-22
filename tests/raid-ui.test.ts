@@ -93,6 +93,9 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.match(guide().getByRole("region", { name: "Turn 1 actions" }).textContent!, /Gunners lane before moving/);
     assert.ok(upgradeTable().getByText("Vitruvius"));
     fireEvent.change(view.getByLabelText("Team Comp"), { target: { value: "Ad-Mech" } });
+    const replays = within(view.getByRole("navigation",{name:"Raid replays"}));
+    const query = (name:RegExp) => new URL(replays.getByRole("link",{name}).getAttribute("href")!).searchParams.get("search_query")!;
+    assert.ok(query(/Search YouTube · Ad-Mech/).endsWith((view.getByLabelText("Raid boss") as HTMLSelectElement).value+" Ad-Mech"));
     assert.equal(view.queryByRole("option", { name: /^Trajann/ }), null);
     fireEvent.click(guide().getByRole("button",{name:/Pound Them to Dust/}));
     assert.ok(guide().getByText(/overlapping Gunners/));
@@ -158,12 +161,16 @@ test("boss selection, manual overrides, roadmap links and saving use the same ow
     assert.equal((within(view.getByLabelText("Character slot 4")).getByRole("option", { name: "Abaddon · not owned" }) as HTMLOptionElement).disabled, true);
 
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Ghazghkull" } });
+    assert.match(query(/My five/), /Ghazghkull .*Aesoth Vitruvius/);
+    assert.equal(replays.getByRole("link",{name:/Watch UltraBrother/}).getAttribute("href"),"https://www.youtube.com/watch?v=5T67YOUBLPo");
     assert.deepEqual([4, 5].map(slot => (view.getByLabelText(`Character slot ${slot}`) as HTMLSelectElement).value), ["Aesoth", "Vitruvius"]);
     assert.equal(upgradeTable().queryByText("Gulgortz"), null);
     assert.equal(now().queryByText("Gulgortz"), null);
     assert.ok(now().getByText("Aesoth"));
     assert.ok(now().getByText("Vitruvius"));
     fireEvent.change(view.getByLabelText("Raid boss"), { target: { value: "Magnus" } });
+    assert.equal(replays.queryByRole("link",{name:/Watch UltraBrother/}),null);
+    assert.match(query(/My five/), /Magnus .*Ragnar Helbrecht/);
     assert.deepEqual([4, 5].map(slot => (view.getByLabelText(`Character slot ${slot}`) as HTMLSelectElement).value), ["Ragnar", "Helbrecht"]);
     assert.ok(view.getByRole("button",{name:/Raid team roadmap/}));
     assert.ok(upgradeTable().getByText("Helbrecht"));

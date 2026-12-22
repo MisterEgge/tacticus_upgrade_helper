@@ -31,6 +31,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Guild Raid battle guide
 
+- Keep replay links under the live lineup. Search by boss and team comp or by boss and all five characters. Feature a boss video when at least three characters overlap. Label partial matches and reserve a full match for the same five and machine.
+
 - Show boss cues for every team, even without a verified team rotation. Match each visible marking or risk condition to the ability, timing and move that preserves damage. Distinguish immediate reactions from delayed hits.
 - Label player-observed movement as an estimate and link its evidence. Avoid fixed turn scripts or landing tiles when map geometry, targets or support effects can change them. Reset the selected cue when changing bosses.
 

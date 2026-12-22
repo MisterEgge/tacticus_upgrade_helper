@@ -18,6 +18,22 @@ import { selectedRaidNames, type RaidSelection } from "../../src/domain/raidSele
 import type { RosterUnit } from "../lib/report";
 import LaviscusRoadmap from "./LaviscusRoadmap";
 import RaidBattleGuide from "./RaidBattleGuide";
+import { bossReplay } from "../../src/domain/raidPlaybook";
+
+function RaidReplays({boss, teamName, lineup, machine}: {boss:string; teamName:string; lineup:string[]; machine:string|null}) {
+    const video = bossReplay(boss, lineup, machine);
+    const search = (team:string) => "https://www.youtube.com/results?" + new URLSearchParams({
+        search_query: `Tacticus Guild Raid ${boss} ${team}`
+    });
+    return <nav aria-label="Raid replays" className="raidReplayLinks">
+        <strong>Replays</strong>
+        {video && video.shared >= 3 && <a href={video.replay.url} target="_blank" rel="noreferrer">
+            Watch {video.replay.creator} · {video.matches ? "Same five and machine" : `${video.shared}/5 shared · ${video.replay.machine}`}
+        </a>}
+        <a href={search(teamName)} target="_blank" rel="noreferrer">Search YouTube · {teamName}</a>
+        {lineup.length === 5 && <a href={search(lineup.join(" "))} target="_blank" rel="noreferrer">Search YouTube · My five</a>}
+    </nav>;
+}
 import RaidSideBossGuide from "./RaidSideBossGuide";
 
 type Member = { name: string; id: string; icon?: string | undefined; owned: boolean; rarity: string | null; rank: number | null; xpLevel: number | null; activeLevel: number | null; passiveLevel: number | null; activeTarget: string; passiveTarget: string; activeBasis: string; passiveBasis: string };
@@ -97,6 +113,7 @@ export default function GuildRaidPlanner({ teams, source, mainSelection, initial
             {guildBoss?<p className="sub">Recent guild battle · {guildBoss}</p>:null}
             <div className="raidLineupStrip">{members.map(member=><CharacterName key={member.id} name={member.name} id={member.id} icon={member.icon}/>)}{selectedMachine?<CharacterName name={selectedMachine.name} id={selectedMachine.id}/>:null}</div>
             {lineup.length<5?<p role="status">Choose {5-lineup.length} more characters in Team.</p>:null}
+            <RaidReplays boss={boss} teamName={teamName} lineup={lineup} machine={machine}/>
             <div className="raidSave">
                 {tab!=="Team"?<button type="button" onClick={()=>{focusEditor.current=true;setTab("Team");}}>Edit team</button>:null}
                 <button type="button" onClick={saveMainTeam} disabled={saving || isSaved || lineup.length < 5}>{saving ? "Saving…" : isSaved ? "Main team saved" : "Set as main Raid team"}</button>
