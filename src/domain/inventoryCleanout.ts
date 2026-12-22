@@ -1,5 +1,5 @@
 import {equipmentCompatibility,equipmentFamily,equipmentStatsAtLevel,type EquipmentCharacter,type EquipmentDefinition} from "./equipmentCompatibility";
-import {progressionRarity,CHARACTER_RARITIES} from "./characterProgression";
+import {progressionRarity,progressionStars,CHARACTER_RARITIES,type CharacterRarity} from "./characterProgression";
 import {preferredEquipmentItemId} from "./equipmentOptions";
 
 export type CleanoutInventoryItem={id:string;name?:string;level:number;amount:number};
@@ -8,14 +8,31 @@ export type CleanoutDemand={characterId?:string;slotId?:string;recommendedItemId
 export type CleanoutRecipient={id:string;name:string;owned:boolean;need:boolean;reason:string};
 export type CleanoutStack={level:number;amount:number;keep:number;scrap:number;allocated:number};
 export type CleanoutStatus="SCRAP SAFE"|"EXCESS"|"KEEP / RESERVED"|"UNKNOWN — DO NOT SCRAP"|"SITUATIONAL — REVIEW";
-export type CleanoutRow={id:string;name:string;rarity:string;type:string;amount:number;keep:number;scrap:number;status:CleanoutStatus;reason:string;ownedReserve:number;futureReserve:number;futureRecipients:number;planned:number;invested:number;recipients:CleanoutRecipient[];stacks:CleanoutStack[]};
+export type CleanoutRow={belowMinimum?:CharacterRarity;id:string;name:string;rarity:string;type:string;amount:number;keep:number;scrap:number;status:CleanoutStatus;reason:string;ownedReserve:number;futureReserve:number;futureRecipients:number;planned:number;invested:number;recipients:CleanoutRecipient[];stacks:CleanoutStack[]};
 
 const tier=(rarity:string)=>CHARACTER_RARITIES.indexOf(rarity as typeof CHARACTER_RARITIES[number]);
+
+export function cleanoutStage(level:number|undefined,units:Pick<CleanoutUnit,"progressionIndex">[]):{label:string;minimum:CharacterRarity}{
+ if(units.some(unit=>progressionRarity(unit.progressionIndex)==="Mythic"))return {label:"Late game",minimum:"Epic"};
+ if(!level||!Number.isInteger(level)||level<1)return {label:"Level unknown",minimum:"Common"};
+ if(level<20)return {label:"Early game",minimum:"Common"};
+ if(units.some(unit=>progressionStars(unit.progressionIndex)?.color==="blue"))return {label:"Late mid game",minimum:"Epic"};
+ return {label:"Mid game",minimum:"Rare"};
+}
+
+type Recipient=EquipmentCharacter & {initialRarity?:string};
+
+/** Equipment data supplies the slot rules. Join unlock tiers by ID, including new releases in either catalog. */
+export function cleanoutCatalog(pool:EquipmentCharacter[],characters:Recipient[]):Recipient[]{
+ const byId=new Map(characters.map(c=>[c.id,c]));
+ for(const character of pool)byId.set(character.id,{...byId.get(character.id),...character});
+ return [...byId.values()];
+}
 
 /** Audit exact compatibility against a named snapshot; future reserves are optional and explicit.
  * Leveled surplus and lower-chance block alternatives require a manual decision, never automatic salvage.
  */
-export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUnit[],demands:CleanoutDemand[],catalog:EquipmentCharacter[],equipment:Record<string,EquipmentDefinition>,options={reserveLocked:true}):CleanoutRow[] {
+export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUnit[],demands:CleanoutDemand[],catalog:Recipient[],equipment:Record<string,EquipmentDefinition>,options:{reserveLocked:boolean;minimum?:CharacterRarity}={reserveLocked:true}):CleanoutRow[] {
  const grouped=new Map<string,CleanoutStack[]>();
  for(const item of items){
   if(!Number.isInteger(item.amount)||item.amount<=0)continue;
@@ -47,6 +64,7 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
     return !old||old.type===item.type&&(!equipmentStatsAtLevel(old,held.level)||tier(old.rarity)<0);
    })))return unknown("Check character progression and equipped item levels before salvaging.");
   }
+  if(options.minimum&&tier(row.rarity)<tier(options.minimum))row.belowMinimum=options.minimum;
   row.status="KEEP / RESERVED";
   return row;
  });
@@ -57,7 +75,8 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
  const plannedSlots=new Map(uniqueDemands.map(d=>[d.characterId+":"+d.slotId,d.allocatedItemId??d.recommendedItemId]));
  const requests=catalog.flatMap(character=>{
   const unit=owned.get(character.id);
-  const choices=available.filter(row=>equipmentCompatibility(equipment[row.id]!,character)==="compatible");
+  const unlockTier=unit?-1:tier(character.initialRarity??"");
+  const choices=available.filter(row=>!row.belowMinimum&&tier(row.rarity)>=unlockTier&&equipmentCompatibility(equipment[row.id]!,character)==="compatible");
   return character.equipment.flatMap((type,index)=>{
    const ordinal=character.equipment.slice(0,index).filter(t=>t===type).length;
    const equipped=unit?.items.filter(item=>equipment[item.id]?.type===type)??[];
@@ -78,7 +97,7 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
      if(tier(row.rarity)<tier(old.rarity))return [];
     }
     const future=unit&&tier(row.rarity)>tier(progressionRarity(unit.progressionIndex)!);
-    const reason=!unit?"Future unlock":future?"Future ascension":!held?"Empty slot":
+    const reason=!unit?(unlockTier<0?"Future unlock":character.initialRarity+" unlock"):future?"Future ascension":!held?"Empty slot":
      preferred?type==="I_Block"?"Preferred block chance":type==="I_Crit"?"Act of Faith crit damage":"Health + armor":
      old?.rarity===row.rarity?"Higher level":"Higher rarity";
     const stats=equipment[row.id]!.baseStats;
@@ -88,9 +107,9 @@ export function inventoryCleanout(items:CleanoutInventoryItem[],units:CleanoutUn
     if(row.stacks[0]!.level<minLevel)return [];
     return [{row,reason,minLevel,chance}];
    }).sort((a,b)=>tier(b.row.rarity)-tier(a.row.rarity)||b.chance-a.chance||b.row.stacks[0]!.level-a.row.stacks[0]!.level||a.row.id.localeCompare(b.row.id));
-   return options.length?[{character,owned:!!unit,options}]:[];
+   return options.length?[{character,owned:!!unit,unlockTier,options}]:[];
   });
- }).sort((a,b)=>Number(b.owned)-Number(a.owned)||a.options.length-b.options.length||a.character.id.localeCompare(b.character.id));
+ }).sort((a,b)=>Number(b.owned)-Number(a.owned)||a.options.length-b.options.length||b.unlockTier-a.unlockTier||a.character.id.localeCompare(b.character.id));
 
  for(const {character,owned:isOwned,options:choices} of requests){
   for(const {row,reason,minLevel} of choices){

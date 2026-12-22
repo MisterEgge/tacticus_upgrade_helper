@@ -59,12 +59,13 @@ function CategoryDecisions({rows,search,reserveLocked}:{rows:CleanoutRow[];searc
       </span>
      </summary>
      <div className="cleanoutDetails">
-      <p>{review(row)?row.reason:row.planned||row.ownedReserve||row.futureReserve?"Reserved for the slots below.":"No selected slot needs this variant."}</p>
+      <p>{review(row)?row.reason:row.belowMinimum?`Below your ${row.belowMinimum} minimum for spare gear.`:
+       row.planned||row.ownedReserve||row.futureReserve?"Reserved for the slots below.":"No selected slot needs this variant."}</p>
       {row.stacks.map(stack=><div key={stack.level}>Level {stack.level} · Keep {stack.keep} of {stack.amount}{stack.allocated>0&&` · ${stack.allocated} planned`}</div>)}
       {!reserveLocked&&row.futureRecipients>0&&<div>Locked slots excluded · {row.futureRecipients}</div>}
       {row.recipients.filter(r=>r.owned||reserveLocked).map((r,i)=><div className="cleanoutRecipient" key={r.id+i}>
        <CharacterName id={r.id} name={r.name}/>
-       <span>{r.reason}</span>
+       <span>{r.owned?r.reason:"Locked · "+r.reason}</span>
       </div>)}
      </div>
     </details>)}

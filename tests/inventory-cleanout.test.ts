@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {inventoryCleanout} from "../src/domain/inventoryCleanout";
+import characterData from "../data/character_catalog.json";
+import pool from "../data/game/equipment-characters.json";
+import {cleanoutCatalog,cleanoutStage,inventoryCleanout} from "../src/domain/inventoryCleanout";
 import {preferredEquipmentItemId} from "../src/domain/equipmentOptions";
 import type {EquipmentCharacter,EquipmentDefinition} from "../src/domain/equipmentCompatibility";
 const chars:EquipmentCharacter[]=[{id:"a",name:"A",faction:"Faction",equipment:["I_Test"]},{id:"b",name:"B",faction:"Faction",equipment:["I_Test"]}];
@@ -69,7 +71,8 @@ test("one slot keeps one upgrade across tiers, with a planned copy taking preced
 });
 
 test("each catalog slot gets at most one baseline across variants in mixed and full rosters",async()=>{
- const catalog=(await import("../data/game/equipment-characters.json")).default.characters;
+ const catalog=cleanoutCatalog(pool.characters,characterData.characters);
+ assert.equal(catalog.length,new Set([...pool.characters,...characterData.characters].map(c=>c.id)).size);
  const equipment=(await import("../data/game/shops.json")).default.equipment;
  const items=Object.entries(equipment).filter(([,item])=>item.rarity==="Legendary").map(([id])=>({id,level:1,amount:500}));
  for(const owned of [[],catalog.filter((_,i)=>i%2===0),catalog]){
@@ -80,7 +83,7 @@ test("each catalog slot gets at most one baseline across variants in mixed and f
    for(const pick of picks){
     const item=equipment[pick.id as keyof typeof equipment];
     assert.equal(pick.recipients.find(r=>r.id===c.id)?.owned,owned.includes(c));
-    assert.equal(preferredEquipmentItemId(c,c.traits,c.equipment,item.rarity,pick.id,equipment),null,c.name+" "+pick.id);
+    assert.equal(preferredEquipmentItemId(c,c.traits??[],c.equipment,item.rarity,pick.id,equipment),null,c.name+" "+pick.id);
    }
    for(const type of new Set(c.equipment)){
     const count=picks.filter(row=>row.type===type).flatMap(row=>row.recipients.filter(r=>r.id===c.id)).length;
@@ -89,4 +92,43 @@ test("each catalog slot gets at most one baseline across variants in mixed and f
   }
   for(const row of rows)assert.equal(row.keep+row.scrap,row.amount);
  }
+});
+
+test("Cleanout stages use account level and actual character stars, with Mythic taking priority",()=>{
+ const stage=(level:number|undefined,...indexes:number[])=>cleanoutStage(level,indexes.map(progressionIndex=>({progressionIndex})));
+ assert.deepEqual(stage(19,10),{label:"Early game",minimum:"Common"});
+ assert.deepEqual(stage(20,14),{label:"Mid game",minimum:"Rare"});
+ assert.deepEqual(stage(35,14,15),{label:"Late mid game",minimum:"Epic"});
+ for(const index of [16,17,18,19])assert.deepEqual(stage(35,15,index),{label:"Late game",minimum:"Epic"});
+ assert.equal(stage(undefined,99).minimum,"Common");
+ assert.equal(stage(30,99).minimum,"Rare");
+});
+
+test("four locked Necron armor slots share only compatible high-tier stock after owned picks",async()=>{
+ const equipment=(await import("../data/game/shops.json")).default.equipment;
+ const catalog=cleanoutCatalog(pool.characters,characterData.characters);
+ const necrons=catalog.filter(c=>c.faction==="Necrons"&&c.equipment.includes("I_Defensive")).slice(0,4);
+ assert.equal(necrons.length,4);
+ const tau=catalog.find(c=>c.faction==="Tau"&&c.equipment.includes("I_Defensive"))!;
+ const roster=[{...unit(tau.id,15),items:[]}];
+ const items=["C","U","R","E","L"].map(code=>({id:"I_Defensive_"+code+"005",amount:code==="L"?2:6,level:1}));
+ for(const reserveLocked of [true,false]){
+  const rows=inventoryCleanout(items,roster,[],[...necrons,tau],equipment,{reserveLocked,minimum:cleanoutStage(40,roster).minimum});
+  const legendary=rows.find(row=>row.rarity==="Legendary")!;
+  assert.equal(legendary.ownedReserve,1);
+  assert.equal(legendary.futureReserve,reserveLocked?1:0);
+  assert.equal(rows.find(row=>row.rarity==="Epic")!.keep,reserveLocked?3:0);
+  for(const row of rows.filter(row=>["Common","Uncommon","Rare"].includes(row.rarity)))assert.equal(row.scrap,6);
+ }
+});
+
+test("unlock rarity raises the minimum for locked slots without discarding leveled or assigned gear",()=>{
+ const catalog=[{...chars[0]!,initialRarity:"Legendary"},{...chars[1]!,initialRarity:"Uncommon"}];
+ const items=[{id:"I_Test_E001",amount:3,level:1},{id:"I_Test_R001",amount:4,level:1},{id:"I_Test_R001",amount:1,level:2}];
+ const rows=inventoryCleanout(items,[],[],catalog,eq,{reserveLocked:true,minimum:"Epic"});
+ assert.deepEqual(rows.find(row=>row.rarity==="Epic")!.recipients.map(r=>r.id),["b"]);
+ const owned=[{...unit("b",15),items:[]}];
+ const planned=inventoryCleanout(items,owned,[{characterId:"b",slotId:"Slot1",allocatedItemId:"I_Test_R001",allocatedLevel:1}],catalog,eq,{reserveLocked:true,minimum:"Epic"});
+ assert.equal(planned.find(row=>row.rarity==="Rare")!.keep,2);
+ assert.equal(planned.find(row=>row.rarity==="Epic")!.keep,0);
 });

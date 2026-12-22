@@ -41,7 +41,7 @@ test("cleanout shows exact salvage counts, keeps review closed and supports sear
  view.rerender(createElement(CleanoutTable,{rows:[],reserveLocked:true}));
  assert.ok(view.getByText("No unequipped gear."));
  const types=["I_Crit","I_Block","I_Defensive","I_Booster_Crit","I_Booster_Block","Unknown"];
- const mixed=types.map(type=>({...rows[0]!,type,name:type+" fixture"}));
+ const mixed=types.map(type=>({...rows[0]!,type,name:type+" fixture",belowMinimum:"Epic" as const}));
  view.rerender(createElement(CleanoutTable,{rows:mixed,reserveLocked:true}));
  fireEvent.change(view.getByLabelText("Search cleanout"),{target:{value:"fixture"}});
  for(const [index,tab] of view.getAllByRole("tab").entries()){
@@ -49,5 +49,7 @@ test("cleanout shows exact salvage counts, keeps review closed and supports sear
   const panel=view.getByRole("tabpanel");
   assert.equal(panel.querySelectorAll("summary").length,1);
   assert.ok(within(panel).getByText(types[index]+" fixture"));
+  fireEvent.click(panel.querySelector("summary")!);
+  assert.ok(within(panel).getByText("Below your Epic minimum for spare gear."));
  }
 });
