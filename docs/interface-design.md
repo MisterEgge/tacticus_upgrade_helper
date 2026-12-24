@@ -31,7 +31,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Orbs
 
-- Open on Orbs and keep the alliance selection and plan settings when switching to Forge. Show each one-step recipe with item art, badge and coin costs. Calculate conversion limits using same-alliance stock after shared reservations. Keep missing balances unknown and distinguish orb capacity from full affordability.
+- Open on Orbs and keep the alliance selection and plan settings when switching to Forge. Show a running conversion preview. Add the previous batch to owned stock before protecting each tier’s planned demand. Leave remainders in their original tier. Keep unknown balances unknown, show batch badge and coin costs on demand, and use only current inventory for shopping suggestions.
 
 ## Guild Raid battle guide
 
