@@ -540,15 +540,33 @@ th,td { padding:12px 14px; }
 }
 @media(max-width:1250px) { .campaignTabs > .viewTabs > .viewTabList { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:670px) { .campaignTabs > .viewTabs > .viewTabList { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.campaignTabs .viewTabTitle { flex:1; display:grid; place-items:center; padding:9px 6px; }
+.campaignFooter {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ background:#08121ce6;
+ color:#d2dce7;
+ font-size:12px;
+ font-weight:500;
+ border-top:1px solid #ffffff30;
+}
+.campaignFooter > span { display:flex; align-items:center; justify-content:center; gap:3px; padding:5px 0; }
+.campaignFooter > span + span { border-left:1px solid #ffffff30; }
+.campaignFooter strong { color:#72f1a8; font-size:14px; line-height:1; }
+.campaignFooter > span:has(strong) { background:#154d3899; color:#dcffea; }
+@media(max-width:380px) { .campaignFooter { font-size:10px; } }
 .campaignTabs .viewTabPair { display:grid; grid-row:span 2; grid-template-rows:subgrid; min-width:0; }
 .campaignTabs [role=tab][data-group] {
+ display:flex;
+ flex-direction:column;
+ padding:0;
+ overflow:hidden;
  --accent:#cbd5e1;
  --tint:#202632;
  background:var(--tint);
  color:var(--accent);
  border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);
  border-radius:8px;
- padding:9px 8px;
  white-space:normal;
  overflow-wrap:anywhere;
  text-wrap:balance;
