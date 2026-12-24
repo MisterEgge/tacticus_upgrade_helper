@@ -5,8 +5,9 @@ export const ALLIANCE_TABS=["Imperial","Xenos","Chaos"] as const;
 export type AllianceTab=typeof ALLIANCE_TABS[number];
 
 /** Keep panels mounted so sector controls and rarity disclosures retain state. */
-export default function AllianceTabs({label,children}:{label:string;children:(alliance:AllianceTab)=>ReactNode}){
- const [active,setActive]=useState<AllianceTab>("Imperial");
+export default function AllianceTabs({label,children,selection}:{label:string;children:(alliance:AllianceTab)=>ReactNode;selection?:readonly [AllianceTab,(value:AllianceTab)=>void]}){
+ const local=useState<AllianceTab>("Imperial");
+ const [active,setActive]=selection??local;
  const id=useId(),buttons=useRef<Array<HTMLButtonElement|null>>([]);
  return <div className="allianceTabs">
   <div role="tablist" aria-label={label} className="allianceTabList">

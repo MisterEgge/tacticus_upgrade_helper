@@ -1,0 +1,32 @@
+[aria-label="Orb tools"] .resourceIcon { margin-right:8px; }
+.orbForgeGrid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
+ gap:12px;
+}
+.orbRecipe {
+ background:linear-gradient(120deg,#152032,#0c121b);
+ border:1px solid #303e51;
+ border-radius:10px;
+ padding:16px;
+ min-width:0;
+}
+.orbRecipe h3, .orbRecipeCosts {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px 12px;
+ margin:0;
+}
+.orbRecipe h3 { font-size:16px; }
+.orbRecipe h3 .resourceIcon { width:40px; height:40px; flex-basis:40px; }
+.orbRecipeCosts { margin:12px 0; font-size:14px; color:#c6d3e6; }
+.orbRecipeStock { border-top:1px solid #344155; padding-top:12px; color:#b5c3d6; font-size:14px; }
+.orbRecipeStock strong { display:block; margin-top:6px; color:#9ccaff; }
+.orbRecipeStock details { margin-top:6px; }
+.orbRecipeStock summary { cursor:pointer; color:#9ccaff; }
+@media(max-width:480px){
+ .orbRecipe { padding:12px; }
+ .orbRecipe h3 { font-size:14px; gap:6px; }
+ .orbRecipe h3 .resourceIcon { width:30px; height:30px; flex-basis:30px; }
+}
