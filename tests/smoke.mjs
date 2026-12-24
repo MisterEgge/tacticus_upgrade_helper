@@ -207,17 +207,21 @@ try
     assert.doesNotMatch(campaigns,/Saved in this browser|Challenge missions|through mission|missions cleared/i);
     assert.match(campaigns, /Campaign Planner/);
     assert.doesNotMatch(campaigns, /Tyranids Elite|href="\/farming/);
-    const campaignPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tab.textContent===label).getAttribute('aria-controls'));
+    const tabTitle=tab=>tab.querySelector(".viewTabTitle").textContent;
+    const campaignPanel=(dom,label)=>dom.window.document.getElementById([...dom.window.document.querySelectorAll('[role="tab"]')].find(tab=>tabTitle(tab)===label).getAttribute('aria-controls'));
     const trioCatalog = JSON.parse(await readFile(path.join(root,'data/character_catalog.json'),'utf8'));
     const campaignCss = await readFile(path.join(root,'app/globals.css'),'utf8');
     const progressPanel=(dom,label)=>campaignPanel(dom,label).querySelector('.campaignPlanGrid');
     const shardBattles=Object.values(JSON.parse(await readFile(path.join(root,'data/game/campaign-battles.json'),'utf8')));
     const campaignTabs=new JSDOM(campaigns);
     const innerTabs = campaignTabs.window.document.querySelector('[aria-label="Campaigns"][role="tablist"]');
-    assert.equal(innerTabs.querySelector('[aria-selected="true"]').textContent, 'Indomitus');
-    const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tab.textContent);
+    assert.equal(tabTitle(innerTabs.querySelector('[aria-selected="true"]')), 'Indomitus');
+    const labels = [...innerTabs.querySelectorAll('[role="tab"]')].map(tab => tabTitle(tab));
     for (const tab of innerTabs.querySelectorAll('[role="tab"]')) {
-        const views = campaignPanel(campaignTabs,tab.textContent);
+        const views = campaignPanel(campaignTabs,tabTitle(tab));
+        const halves=[...tab.querySelectorAll(".campaignFooter > span")];
+        assert.deepEqual(halves.map(cell=>cell.firstChild.textContent),["Normal",tab.dataset.group==="event"?"Extremis":"Elite"]);
+        assert.deepEqual(halves.map(cell=>cell.textContent.includes("✓")),[...views.querySelectorAll('[role="switch"]')].map(input=>input.checked));
         assert.equal(views.querySelector('[role=tab]'),null);
         const cards=views.querySelectorAll('.campaignPlanGrid > .campaignCards');
         assert.deepEqual([...cards].map(group=>group.querySelector('h2').textContent),['Required Characters','Available Shards']);
@@ -228,39 +232,39 @@ try
             assert.equal(card.querySelector('strong').textContent,card.querySelector('img.portrait').alt);
         }
         const ids = [...list.querySelectorAll('img.portrait')].map(img=>img.getAttribute('src'));
-        const sources = ['', ' Elite',' Standard',' Extremis',' Standard Challenge',' Extremis Challenge'].map(suffix=>tab.textContent+suffix);
+        const sources = ['', ' Elite',' Standard',' Extremis',' Standard Challenge',' Extremis Challenge'].map(suffix=>tabTitle(tab)+suffix);
         const missions = shardBattles.filter(b=>sources.includes(b.campaign));
         const tier = b=>/ (Elite|Extremis)( Challenge)?$/.test(b.campaign)?1:0;
         missions.sort((a,b)=>tier(a)-tier(b)||a.nodeNumber-b.nodeNumber);
         const expected = new Set(missions.flatMap(b=>b.rewards?.potential??[])
             .filter(r=>/^(shards|mythicShards)_/.test(r.id)&&(r.effective_rate??r.chance_numerator)>0).map(r=>r.id.split('_')[1]));
-        if (!expected.size && tab.textContent==='Armageddon') {
+        if (!expected.size && tabTitle(tab)==='Armageddon') {
             for (const name of ['Mataneo','Lucien','Nicodemus','Cezare','Mephiston']) expected.add(trioCatalog.characters.find(c=>c.name===name).id);
         }
-        assert.ok(expected.size,tab.textContent);
-        assert.deepEqual(ids,[...expected].map(id=>'/characters/'+id+'.png'),tab.textContent);
+        assert.ok(expected.size,tabTitle(tab));
+        assert.deepEqual(ids,[...expected].map(id=>'/characters/'+id+'.png'),tabTitle(tab));
         assert.equal(new Set(ids).size,ids.length);
-        if(tab.textContent==='Indomitus'){
+        if(tabTitle(tab)==='Indomitus'){
             assert.deepEqual(ids.map(src=>src.split('/').pop().replace('.png','')),
                 ['necroWarden','ultraTigurius','ultraEliminatorSgt','ultraInceptorSgt','ultraApothecary','adeptRetributor','necroDestroyer','necroSpyder','necroPlasmancer','necroOverlord']);
         }
-        const panel = progressPanel(campaignTabs, tab.textContent);
-        const group = panel.textContent.includes(' · Extremis') ? 'event' : tab.textContent.endsWith(' Mirror') ? 'mirror' : 'standard';
-        assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tab.textContent);
+        const panel = progressPanel(campaignTabs, tabTitle(tab));
+        const group = panel.textContent.includes(' · Extremis') ? 'event' : tabTitle(tab).endsWith(' Mirror') ? 'mirror' : 'standard';
+        assert.equal(panel.querySelectorAll(':scope > .campaignSection').length,2,tabTitle(tab));
         assert.equal(panel.querySelectorAll('input[role="switch"]').length,2);
         assert.equal(panel.querySelectorAll('select').length,0);
         const summary = cards[0];
         const names = [...panel.querySelector('.campaignRoster').querySelectorAll('.characterCell strong')].map(el=>el.textContent);
         const factions = new Set(names.map(name=>trioCatalog.characters.find(c=>c.name===name)?.faction));
         const faction = factions.size === 1 ? [...factions][0] : undefined;
-        assert.equal(tab.dataset.faction,faction,tab.textContent);
+        assert.equal(tab.dataset.faction,faction,tabTitle(tab));
         if (faction) assert.ok(campaignCss.toLowerCase().includes(`[data-faction="${faction.toLowerCase()}"`),faction);
         assert.deepEqual([...summary.querySelectorAll('img.portrait')].map(img=>img.alt),names);
         assert.equal(summary.querySelectorAll('.campaignRole').length,names.length);
         assert.equal(list.querySelector('.campaignRole'),null);
         assert.equal(panel.querySelectorAll('.campaignSection .campaignRole').length,0);
         assert.doesNotMatch(panel.textContent,/steps? left/i);
-        assert.equal(tab.dataset.group, group, tab.textContent);
+        assert.equal(tab.dataset.group, group, tabTitle(tab));
     }
     assert.equal(labels.length, new Set(labels).size);
     assert.ok(!labels.some(label => ['In progress','Completed','Priorities'].includes(label)));

@@ -1,17 +1,47 @@
 "use client";
 
-import {useEffect,useState,type ReactNode} from "react";
+import {createContext,useCallback,useContext,useEffect,useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {campaignThreeStarComplete,campaignThreeStarStorageKey,CAMPAIGN_THREE_STAR_EVENT} from "../../src/domain/campaigns";
 import {eventSummary,readEventProgress,type EventMode} from "../../src/domain/campaignEvents";
+
+type Clear = {title:string; confirmed:boolean; saved:boolean};
+type Changes = Record<string,boolean>;
+const ClearContext=createContext<{changes:Changes; mark:(title:string,checked:boolean)=>void}|null>(null);
+
+export function CampaignClears({children}:{children:ReactNode}){
+    const [changes,setChanges]=useState<Changes>({});
+    const mark=useCallback((title:string,checked:boolean)=>{
+        setChanges(previous=>({...previous,[title]:checked}));
+    },[]);
+    return <ClearContext.Provider value={{changes,mark}}>{children}</ClearContext.Provider>;
+}
+
+function useClear({title,confirmed,saved}:Clear){
+    const context=useContext(ClearContext);
+    if(!context)throw new Error("Missing CampaignClears");
+    return {complete:confirmed||(context.changes[title]??saved),mark:context.mark};
+}
+
+function Difficulty({label,clear}:{label:string;clear:Clear}){
+    const {complete}=useClear(clear);
+    return <span>{label}{complete&&<strong aria-label="Fully cleared" role="img">✓</strong>}</span>;
+}
+
+export function CampaignFooter({first,second,event=false}:{first:Clear;second:Clear;event?:boolean}){
+    return <span className="campaignFooter">
+        <Difficulty label="Normal" clear={first}/>
+        <Difficulty label={event?"Extremis":"Elite"} clear={second}/>
+    </span>;
+}
 
 type Props = {
     name:string;
     children:ReactNode;
     priorities?:ReactNode;
     cookie:string;
-    saved:boolean;
-} & ({mode:"Regular"|"Elite"; confirmed:number|null; finalBattle:number|null} | {mode:EventMode});
+    clear:Clear;
+} & ({mode:"Regular"|"Elite"; finalBattle:number|null} | {mode:EventMode});
 
 function updateClears(cookie:string, title:string, checked:boolean) {
     const raw = document.cookie.split("; ").find(row=>row.startsWith(cookie+"="))?.slice(cookie.length+1);
@@ -22,12 +52,11 @@ function updateClears(cookie:string, title:string, checked:boolean) {
 }
 
 export default function CampaignSection(props:Props) {
-    const {name,mode,priorities,children,cookie,saved} = props;
+    const {name,mode,priorities,children,cookie,clear} = props;
     const router = useRouter();
     const event = mode === "Normal" || mode === "Extremis";
-    const title = mode === "Elite" ? name+" Elite" : name;
-    const confirmed = "confirmed" in props && campaignThreeStarComplete(props.confirmed,props.finalBattle);
-    const [complete,setComplete] = useState(confirmed || saved);
+    const {title,confirmed,saved}=clear;
+    const {complete,mark}=useClear(clear);
     const [open,setOpen] = useState(!complete);
     const legacyKey = event ? "tacticus:campaign-event:"+name :
         campaignThreeStarStorageKey(mode === "Regular" ? name+" Regular" : name);
@@ -42,16 +71,16 @@ export default function CampaignSection(props:Props) {
         if (migrated && !saved) {
             updateClears(cookie,title,true);
             localStorage.removeItem(legacyKey);
-            setComplete(true);
+            mark(title,true);
             setOpen(false);
             router.refresh();
         }
-    },[cookie,title,legacyKey,mode,final,saved,router]);
+    },[cookie,title,legacyKey,mode,final,saved,router,mark]);
 
     function toggle(checked:boolean) {
         updateClears(cookie,title,checked);
         localStorage.removeItem(legacyKey);
-        setComplete(checked);
+        mark(title,checked);
         setOpen(!checked);
         if (!event) window.dispatchEvent(new Event(CAMPAIGN_THREE_STAR_EVENT));
         router.refresh();

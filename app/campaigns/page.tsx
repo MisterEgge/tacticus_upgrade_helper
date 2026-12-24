@@ -3,7 +3,8 @@ import RankBadge from "../components/RankBadge";
 import Nav from "../components/Nav";
 import ReferenceDetails from "../components/ReferenceDetails";
 import CharacterName from "../components/CharacterName";
-import CampaignSection from "./CampaignSection";
+import {campaignThreeStarComplete} from "../../src/domain/campaigns";
+import CampaignSection, {CampaignClears,CampaignFooter} from "./CampaignSection";
 import { getReport } from "../lib/report";
 import { getCampaignEvidence, getCharacterCatalog } from "../lib/catalog";
 import RequiredCharacters, {CampaignCards} from "./RequiredCharacters";
@@ -21,7 +22,7 @@ export default async function Campaigns()
 
     const [report,catalog,evidence]=await Promise.all([getReport(),getCharacterCatalog(),getCampaignEvidence()]);
     if (!report) return <main><Nav/><div className="empty">Account data unavailable. Run <code>npm run refresh</code>.</div></main>;
-    const completion = (title:string) => ({cookie:report.clearCookie!, saved:report.manualClears?.includes(title) ?? false});
+    const completion = (title:string,confirmed=false) => ({title,confirmed,saved:report.manualClears?.includes(title) ?? false});
     const {plan,shards}=await getCampaignPlan(report,catalog);
     const tabs = plan.map(({name, regular, regularFinal, goals, progress, finalBattle, characters, basePriorities, elitePriorities}) => {
         const priorities = (recommendations: typeof basePriorities) => recommendations.length ? <details className="campaignPriorities">
@@ -35,10 +36,11 @@ export default async function Campaigns()
         const roster = characters.map(({character,unit,guide,target}) => ({
             name: character.name, faction: character.faction, id: character.id, unit, role: guide?.role, guide, target
         }));
-        return {label: name, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
+        const normal=completion(name,campaignThreeStarComplete(regular?.highestConfirmedThreeStarBattle,regularFinal));
+        const elite=completion(name+" Elite",campaignThreeStarComplete(progress?.highestConfirmedThreeStarBattle,finalBattle));
+        return {label: name, footer:<CampaignFooter first={normal} second={elite}/>, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group: name.endsWith(" Mirror") ? "mirror" : "standard", content: <>
             <CampaignSection mode="Regular" name={name} priorities={priorities(basePriorities)} finalBattle={regularFinal}
-                confirmed={regular?.highestConfirmedThreeStarBattle ?? null}
-                {...completion(name)}>
+                cookie={report.clearCookie!} clear={normal}>
                 <RequiredCharacters members={roster.map(row => ({
                     ...row, rank: goals?.ranks[row.name], active: row.guide?.active, passive: row.guide?.passive
                 }))}/>
@@ -49,8 +51,7 @@ export default async function Campaigns()
                 </ReferenceDetails>}
             </CampaignSection>
             <CampaignSection mode="Elite" name={name} finalBattle={finalBattle}
-                confirmed={progress?.highestConfirmedThreeStarBattle ?? null} priorities={priorities(elitePriorities)}
-                {...completion(name+" Elite")}>
+                priorities={priorities(elitePriorities)} cookie={report.clearCookie!} clear={elite}>
                 <RequiredCharacters members={roster.map(row => ({
                     ...row, rank: row.target?.rank,
                     active: row.target?.active ?? row.guide?.eliteActive,
@@ -78,8 +79,9 @@ export default async function Campaigns()
             const role = eventGuidance[event]?.roles[name];
             return {name,faction:character?.faction,id:character?.id,unit,role:index === 0 ? `Build first · ${role}` : role};
         });
-        tabs.push({label:event, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group:"event", content:<>
-            {tracks.map(({name,mode,rank,rarity,ability}) => <CampaignSection key={name} name={name} mode={mode} {...completion(name)}>
+        const clears=tracks.map(track=>completion(track.name));
+        tabs.push({label:event, footer:<CampaignFooter event first={clears[0]!} second={clears[1]!}/>, required:<CampaignCards title="Required Characters" members={roster}/>, faction:sharedFaction(roster), group:"event", content:<>
+            {tracks.map(({name,mode,rank,rarity,ability},index) => <CampaignSection key={name} name={name} mode={mode} cookie={report.clearCookie!} clear={clears[index]!}>
                 <RequiredCharacters event members={roster.map(row => ({...row,rank,active:ability,passive:ability}))}/>
                 <ReferenceDetails label={`${rarity} cap · ${rank} · ${ability}/${ability}`}>
                     <p>Caps are ceilings. You may earn Gold at lower levels.</p>
@@ -102,6 +104,6 @@ export default async function Campaigns()
         <header><div><h1>Campaign Planner</h1>
             <ReferenceDetails label="About campaign goals"><p>Fully Cleared means 3★ on every campaign mission or Gold on every event mission, including challenges.</p><p>Ability icons show the current level and, when available, the goal after the slash. Gold marks active abilities and blue marks passives.</p><p>3★ rank goals combine campaign guides and player reports. You may clear earlier depending on abilities, gear, positioning and teammates. Elite has separate targets. Event caps do not affect priorities.</p></ReferenceDetails>
         </div></header>
-        {tabs[0] && <div className="campaignTabs"><ViewTabs paired label="Campaigns" defaultTab={tabs[0].label} tabs={campaigns}/></div>}
+        {tabs[0] && <div className="campaignTabs"><CampaignClears key={report.clearCookie}><ViewTabs paired label="Campaigns" defaultTab={tabs[0].label} tabs={campaigns}/></CampaignClears></div>}
     </main>;
 }
