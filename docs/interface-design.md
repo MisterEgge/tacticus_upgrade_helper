@@ -29,6 +29,10 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 - Use each unit's own active and passive icons in that order. Overlay a dark, high-contrast level badge on the lower-left edge. Show current/goal (for example, 26/26 or 30/26) even after reaching a goal. Preserve ranges and use a question mark for unknown levels. Show only the current level when no goal exists.
 - Confirm actions in place and name the changes when the result would otherwise be hard to see.
 
+## Orbs
+
+- Open on Orbs and keep the alliance selection and plan settings when switching to Forge. Show each one-step recipe with item art, badge and coin costs. Calculate conversion limits using same-alliance stock after shared reservations. Keep missing balances unknown and distinguish orb capacity from full affordability.
+
 ## Guild Raid battle guide
 
 - Keep replay links under the live lineup. Search by boss and team comp or by boss and all five characters. Feature a boss video when at least three characters overlap. Label partial matches and reserve a full match for the same five and machine.

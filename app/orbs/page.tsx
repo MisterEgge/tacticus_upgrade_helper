@@ -9,6 +9,7 @@ import type {CampaignBattleDefinition} from "../../src/domain/campaigns";
 import {campaignOrbGoals} from "../../src/domain/orbCampaignGoals";
 import type {WarBadgeTeam} from "../../src/domain/warBadgeTargets";
 import type {OrbCandidate} from "../../src/domain/orbPlanner";
+import "./forge.css";
 import type {ShopCatalog} from "../../src/domain/shops";
 
 type WarSource={validatedFullLineups?:Array<{name:string;members:string[];used:number;wins:number}>};

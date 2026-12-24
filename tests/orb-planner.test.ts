@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {orbForgeOptions} from "../src/domain/orbPlanner";
+
+test("forge uses only unreserved stock from the same alliance without chaining conversions",()=>{
+ for(const alliance of ["Imperial","Xenos","Chaos"]){
+  const rows=orbForgeOptions(alliance,{[alliance]:[{rarity:"Rare",amount:23},{rarity:"Epic",amount:4}]},new Map([[`${alliance}:Rare`,10]]));
+  assert.deepEqual(rows.map(row=>[row.lower,row.rarity,row.coins,row.capacity]),[
+   ["Uncommon","Rare",1500,0],["Rare","Epic",5000,2],["Epic","Legendary",20000,0],["Legendary","Mythic",35000,0]
+  ]);
+  assert.equal(rows[1]!.spare,13);
+  assert.ok(orbForgeOptions(alliance,null,new Map()).every(row=>row.capacity===null));
+ }
+});
 import {nextOrbMilestone,progressionLabel,progressionRarity,progressionStep,rarityForGoal} from "../src/domain/characterProgression";
 import {orbPlan,orbUpgradeAction,shardReadyOrbPlan,combinedOrbDemand,orbHonorees,orbsOwned,type OrbCandidate,type OrbOptions} from "../src/domain/orbPlanner";
 import {campaignOrbGoals} from "../src/domain/orbCampaignGoals";

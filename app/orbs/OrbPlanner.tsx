@@ -1,22 +1,24 @@
 "use client";
 import RarityBadge from "../components/RarityBadge";
 
-import ResourceName,{ResourceText} from "../components/ResourceName";
+import ResourceName,{ResourceIcon,ResourceText} from "../components/ResourceName";
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import CharacterName from "../components/CharacterName";
-import AllianceTabs from "../components/AllianceTabs";
+import ViewTabs from "../components/ViewTabs";
+import AllianceTabs,{ALLIANCE_TABS} from "../components/AllianceTabs";
 import CollapsibleSection from "../components/CollapsibleSection";
 import ReferenceDetails from "../components/ReferenceDetails";
-import {orbPlan,orbUpgradeAction,shardReadyOrbPlan,combinedOrbDemand,orbHonorees,orbsOwned,normalizeAlliance,type OrbCandidate,type OrbInventory,type OrbScope} from "../../src/domain/orbPlanner";
+import {orbPlan,orbUpgradeAction,shardReadyOrbPlan,combinedOrbDemand,orbHonorees,orbForgeOptions,ORBS_PER_FORGE,normalizeAlliance,type OrbCandidate,type OrbInventory,type OrbScope} from "../../src/domain/orbPlanner";
 import ProgressionBadge from "../components/ProgressionBadge";
-import {CHARACTER_RARITIES,type CharacterRarity} from "../../src/domain/characterProgression";
+import {CHARACTER_RARITIES} from "../../src/domain/characterProgression";
 import {WAR_PLAN_STORAGE_KEY,warBadgeTargets,type WarBadgeTeam} from "../../src/domain/warBadgeTargets";
 import {currencyName,scheduleLabel,isActionableOffer,type ShopCatalog} from "../../src/domain/shops";
 import sources from "../../config/orb_sources.json";
 
 export type OrbPlannerProps={candidates:OrbCandidate[];inventory:OrbInventory|null;defenseTeams:WarBadgeTeam[];offenseTeams:WarBadgeTeam[];shops:ShopCatalog};
 export default function OrbPlanner({candidates,inventory,defenseTeams,offenseTeams,shops}:OrbPlannerProps){
+ const selection=useState<typeof ALLIANCE_TABS[number]>("Imperial");
  const [scope,setScope]=useState<OrbScope>("priorities");
  const [horizon,setHorizon]=useState<"next"|"goal">("next");
  const [includeMythic,setIncludeMythic]=useState(false);
@@ -29,26 +31,25 @@ export default function OrbPlanner({candidates,inventory,defenseTeams,offenseTea
  const planAll=useMemo(()=>orbPlan(candidates,inventory,warTargets,{scope,horizon,includeMythic,includeStarUpgrades,includeShardBlocked}),[candidates,inventory,warTargets,scope,horizon,includeMythic,includeStarUpgrades,includeShardBlocked]);
  const readyAll=useMemo(()=>shardReadyOrbPlan(candidates,inventory,warTargets,includeMythic,includeStarUpgrades,allReady?"all":"priorities"),[candidates,inventory,warTargets,includeMythic,includeStarUpgrades,allReady]);
  const protectedDemand=useMemo(()=>combinedOrbDemand(planAll,readyAll),[planAll,readyAll]);
+ const recipes=useMemo(()=>new Map<string,ReturnType<typeof orbForgeOptions>>(ALLIANCE_TABS.map(alliance=>[alliance,orbForgeOptions(alliance,inventory,protectedDemand)])),[inventory,protectedDemand]);
  const orbOffers=(rarity:string)=>shops.shops.filter(shop=>shop.coverage==="catalog").flatMap(shop=>shop.offers.filter(offer=>offer.itemId===`draft_ascensionOrbs${rarity}`&&isActionableOffer(offer)).map(offer=>({shop,offer})));
  const acquisition=(pool:typeof planAll.pools[number],label=`Get ${pool.alliance} ${pool.rarity} orbs`)=>{
   const offers=orbOffers(pool.rarity);
-  const forge=sources.forge.offers.find(offer=>offer.rarity===pool.rarity);
-  const lowerOwned=forge?orbsOwned(inventory,pool.alliance,forge.lower as CharacterRarity):null;
-  const lowerNeeded=forge?protectedDemand.get(`${pool.alliance}:${forge.lower}`)??0:0;
-  const forgeCount=lowerOwned===null||pool.shortfall===null?null:Math.min(pool.shortfall,Math.floor(Math.max(0,lowerOwned-lowerNeeded)/5));
+  const forge=recipes.get(pool.alliance)?.find(offer=>offer.rarity===pool.rarity);
+  const forgeCount=forge?.capacity==null||pool.shortfall===null?null:Math.min(pool.shortfall,forge.capacity);
   const honorees=orbHonorees(candidates,pool.alliance,pool.rarity);
   return <ReferenceDetails label={label}>
    {offers.map(({shop,offer})=><p key={offer.id}><a href={shop.sourceUrl} target="_blank" rel="noreferrer">{shop.name}</a>: <ResourceName id={`draft_ascensionOrbs${pool.rarity}`} name={`${offer.quantity} draft orb${offer.quantity===1?"":"s"}`}/> for <ResourceName id={offer.cost.currency} name={`${offer.cost.amount.toLocaleString()} ${currencyName(offer.cost.currency)}`}/> · {scheduleLabel(offer.schedule)}{offer.maxPurchases!==null?` · catalog limit ${offer.maxPurchases} purchases`:""}.{pool.shortfall!==null&&pool.shortfall>0?` Cover ${pool.shortfall} short with ${Math.ceil(pool.shortfall/offer.quantity)} pack(s): ${(Math.ceil(pool.shortfall/offer.quantity)*offer.cost.amount).toLocaleString()} ${currencyName(offer.cost.currency)}.`:""} {shop.id==="rogue"?"Requires Rogue Trader access (Legendary star or higher).":""} Choose {pool.alliance}. {offer.conditions.lockId?"Offer lock needs in-game verification.":""}</p>)}
    {<p><a href={sources.sources[0]!.url} target="_blank" rel="noreferrer">Onslaught</a>: {honorees.length?`Current orb-producing honorees: ${honorees.join(", ")}.`:`No confirmed ${pool.alliance} ${pool.rarity}-orb honouree at the required stage in this roster.`} Preview sector reward/chance; deploy and honour the chosen unit. <Link href="/onslaught">Your top honor choices</Link></p>}
    {pool.rarity==="Mythic"?<p><a href={sources.sources[2]!.url} target="_blank" rel="noreferrer">Mythic Journey</a>: check each recipient’s mission chain for first Mythic ascension at Legendary star before buying or forging.</p>:null}
-   {forge?<p><a href={sources.forge.url} target="_blank" rel="noreferrer">Forge</a>: <ResourceText text={`each ${pool.alliance} ${pool.rarity} orb costs 5 ${pool.alliance} ${forge.lower} orbs, 1 ${pool.rarity} forge badge and ${forge.coins.toLocaleString()} coins.`}/> {forgeCount===null?"Sync inventory to calculate spare lower-rarity orbs.":forgeCount>0?`After reserving this plan, spare lower orbs could make ${forgeCount}: ${forgeCount*5} lower orbs, ${forgeCount} forge badges and ${(forgeCount*forge.coins).toLocaleString()} coins.`:"No forgeable shortfall from spare lower orbs after this plan’s reservations."}</p>:<p>Uncommon orbs cannot be forged.</p>}
+   {forge?<p><a href={sources.forge.url} target="_blank" rel="noreferrer">Forge</a>: <ResourceText text={`each ${pool.alliance} ${pool.rarity} orb costs ${ORBS_PER_FORGE} ${pool.alliance} ${forge.lower} orbs, 1 ${pool.rarity} forge badge and ${forge.coins.toLocaleString()} coins.`}/> {forgeCount===null?"Sync inventory to calculate spare lower-rarity orbs.":forgeCount>0?`After reserving this plan, spare lower orbs could make ${forgeCount}: ${forgeCount*ORBS_PER_FORGE} lower orbs, ${forgeCount} forge badges and ${(forgeCount*forge.coins).toLocaleString()} coins.`:"No forgeable shortfall from spare lower orbs after this plan’s reservations."}</p>:<p>Uncommon orbs cannot be forged.</p>}
   </ReferenceDetails>;
  };
- return <>
+ const orbs=<>
   <div className="abilityViews"><label className="checkLabel"><input type="checkbox" checked={includeStarUpgrades} onChange={event=>setIncludeStarUpgrades(event.target.checked)}/> Include star upgrades within a rarity</label><label className="checkLabel"><input type="checkbox" checked={includeMythic} onChange={event=>setIncludeMythic(event.target.checked)}/> Include Mythic upgrades</label><label className="checkLabel"><input type="checkbox" checked={allReady} onChange={event=>setAllReady(event.target.checked)}/> Show all shard-ready characters</label></div>
   {planAll.unknown.length?<p className="sub">Progression or alliance needs review: {planAll.unknown.join(", ")}. These units are excluded from totals.</p>:null}
   {!inventory?<p className="sub">Orb inventory unavailable. Sync Account to calculate owned amounts, allocations and shortages.</p>:null}
-  <AllianceTabs label="Orb alliance">{alliance=>{
+  <AllianceTabs label="Orb alliance" selection={selection}>{alliance=>{
    const names=new Set(candidates.filter(row=>normalizeAlliance(row.alliance)===alliance).map(row=>row.name));
    const ready={...readyAll,rows:readyAll.rows.filter(row=>row.alliance===alliance),pools:readyAll.pools.filter(pool=>pool.alliance===alliance),unknownShards:readyAll.unknownShards.filter(name=>names.has(name)),waitingForShards:readyAll.waitingForShardNames.filter(name=>names.has(name)).length};
    const plan={...planAll,rows:planAll.rows.filter(row=>row.alliance===alliance),pools:planAll.pools.filter(pool=>pool.alliance===alliance),deferred:planAll.deferred.filter(name=>names.has(name))};
@@ -91,4 +92,38 @@ export default function OrbPlanner({candidates,inventory,defenseTeams,offenseTea
    <p>Raid, Core and Strong targets start at Legendary. Useful targets start at Epic. War Silver targets Rare and Gold targets Epic. Campaign targets follow rank and ability goals.</p>
    <p><Link href="/war-defense">Edit War teams</Link> · <Link href="/guild-raid">Edit main Raid team</Link> · <Link href="/campaigns">Review campaign targets</Link></p><p><a href={sources.progression.url} target="_blank" rel="noreferrer">Progression costs</a> · <a href={sources.progression.indexSource} target="_blank" rel="noreferrer">API star mapping</a> · reviewed {sources.reviewedOn}. Shop catalog checked {shops.reviewedAt.slice(0,10)}. The two estimates overlap. Don’t add them together. Forge suggestions reserve shared costs once.</p>{sources.sources.map(source=><p key={source.name}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>: {source.note}</p>)}<p>{sources.forge.note}</p><p>Reward references: {sources.rewardReferences.map((url,index)=><a key={url} href={url} target="_blank" rel="noreferrer">{index?" · ":""}{url.split("/").at(-1)?.replaceAll("_"," ")}</a>)}</p></ReferenceDetails>
  </>;
+ const forge=<AllianceTabs label="Forge alliance" selection={selection}>{alliance=><>
+  <p className="sub">Each conversion uses surplus {alliance} orbs after your plan. Check forge badges and coins in-game.</p>
+  {!inventory&&<p className="sub">Sync Account to see your available orbs.</p>}
+  <div className="orbForgeGrid">
+   {recipes.get(alliance)!.map(({rarity,lower,coins,owned,needed,spare,capacity})=>
+    <article className="orbRecipe" key={rarity} aria-label={`Forge ${alliance} ${rarity} orbs`}>
+     <h3>
+      <ResourceName id={`orb:${alliance}:${lower}`} name={`${ORBS_PER_FORGE} ${lower}`}/>
+      <span aria-hidden="true">→</span>
+      <ResourceName id={`orb:${alliance}:${rarity}`} name={`1 ${rarity}`}/>
+     </h3>
+     <div className="orbRecipeCosts">
+      <ResourceName id={`itemAscensionResource_${rarity}`} name={`1 ${rarity} forge badge`}/>
+      <ResourceName id="gold" name={`${coins.toLocaleString("en-US")} coins`}/>
+     </div>
+     <div className="orbRecipeStock">
+      {owned===null||spare===null||capacity===null?`${lower} stock unknown`:<>
+       {lower} · {owned} owned · {owned-spare} reserved · {spare} spare
+       {capacity===0?<strong>Needed for one conversion · {needed+ORBS_PER_FORGE-owned} more {lower}</strong>:
+        capacity===1?<strong>Spare orbs cover 1 {rarity} orb</strong>:
+        <details><summary>Spare orbs cover {capacity} {rarity} orbs</summary>
+         <p>{capacity*ORBS_PER_FORGE} {lower} orbs + {capacity} {rarity} forge badges + {(capacity*coins).toLocaleString("en-US")} coins</p>
+        </details>}
+      </>}
+     </div>
+    </article>
+   )}
+  </div>
+  <p className="sub"><a href={sources.forge.url} target="_blank" rel="noreferrer">Forge recipes</a> · Uncommon orbs cannot be forged.</p>
+ </>}</AllianceTabs>;
+ return <ViewTabs label="Orb tools" defaultTab="Orbs" tabs={[
+  {label:"Orbs",icon:<ResourceIcon id="draft_ascensionOrbsLegendary"/>,content:orbs},
+  {label:"Forge",icon:<ResourceIcon id="itemAscensionResource_Legendary"/>,content:forge}
+ ]}/>;
 }

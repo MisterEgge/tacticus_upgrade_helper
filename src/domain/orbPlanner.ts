@@ -1,8 +1,21 @@
 import { CHARACTER_RARITIES, nextOrbMilestone, progressionRarity, progressionStep, rarityForGoal, type CharacterRarity } from "./characterProgression";
 import { utilityAtLeast, type UtilityRating } from "./characterUtility";
 import {priorityWithWarSelection} from "./playerPriorities";
+import sources from "../../config/orb_sources.json";
 
 export type OrbInventory = Record<string, Array<{ rarity: string; amount: number }>>;
+export const ORBS_PER_FORGE=5;
+
+/** One-step conversions only. Badge and coin balances are not in the orb inventory. */
+export function orbForgeOptions(alliance:string,inventory:OrbInventory|null,demand:ReadonlyMap<string,number>){
+    return sources.forge.offers.map(recipe=>{
+        const owned=orbsOwned(inventory,alliance,recipe.lower as CharacterRarity);
+        const needed=demand.get(`${alliance}:${recipe.lower}`)??0;
+        const spare=owned===null?null:Math.max(0,owned-needed);
+        const capacity=spare===null?null:Math.floor(spare/ORBS_PER_FORGE);
+        return {...recipe,owned,needed,spare,capacity};
+    });
+}
 export type OrbCandidate = { id: string; name: string; alliance: string; progressionIndex: number; rank: number;
     shards: number | null; mythicShards: number | null; utility: UtilityRating;
     campaignGoals: Array<{ campaign: string; rank: number | null; ability: number | null; progressKnown: boolean }> };
