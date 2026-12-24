@@ -1,32 +1,31 @@
 [aria-label="Orb tools"] .resourceIcon { margin-right:8px; }
-.orbForgeGrid {
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
- gap:12px;
-}
-.orbRecipe {
- background:linear-gradient(120deg,#152032,#0c121b);
+.orbChain, .orbCosts { max-width:760px; margin:16px auto; }
+.orbChain {
+ overflow:hidden;
  border:1px solid #303e51;
  border-radius:10px;
- padding:16px;
- min-width:0;
+ background:linear-gradient(115deg,#152032,#0c121b);
 }
-.orbRecipe h3, .orbRecipeCosts {
- display:flex;
+.orbStep {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
  align-items:center;
- flex-wrap:wrap;
- gap:8px 12px;
- margin:0;
+ text-align:center;
+ padding:14px 8px;
+ gap:6px;
+ font-weight:700;
+ font-size:17px;
 }
-.orbRecipe h3 { font-size:16px; }
-.orbRecipe h3 .resourceIcon { width:40px; height:40px; flex-basis:40px; }
-.orbRecipeCosts { margin:12px 0; font-size:14px; color:#c6d3e6; }
-.orbRecipeStock { border-top:1px solid #344155; padding-top:12px; color:#b5c3d6; font-size:14px; }
-.orbRecipeStock strong { display:block; margin-top:6px; color:#9ccaff; }
-.orbRecipeStock details { margin-top:6px; }
-.orbRecipeStock summary { cursor:pointer; color:#9ccaff; }
-@media(max-width:480px){
- .orbRecipe { padding:12px; }
- .orbRecipe h3 { font-size:14px; gap:6px; }
- .orbRecipe h3 .resourceIcon { width:30px; height:30px; flex-basis:30px; }
+.orbStep + .orbStep { border-top:1px solid #303e51; }
+.orbStep .resourceIcon { width:42px; height:42px; flex-basis:42px; }
+.orbArrow { color:#9ccaff; font-size:24px; }
+.orbStep small, .orbRemainder { display:block; font-size:13px; color:#b4c4d6; font-weight:400; }
+.orbRemainder { grid-column:1/-1; color:#e1cc99; }
+.orbCosts summary { cursor:pointer; color:#9ccaff; font-weight:600; }
+.orbCosts > div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:8px; }
+@media(max-width:560px){
+ .orbStep { font-size:14px; gap:4px; padding:10px 4px; }
+ .orbStep .resourceName { flex-direction:column; gap:2px; }
+ .orbStep small { font-size:12px; margin-top:4px; }
+ .orbArrow { font-size:18px; }
 }

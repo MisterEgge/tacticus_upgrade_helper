@@ -92,36 +92,41 @@ export default function OrbPlanner({candidates,inventory,defenseTeams,offenseTea
    <p>Raid, Core and Strong targets start at Legendary. Useful targets start at Epic. War Silver targets Rare and Gold targets Epic. Campaign targets follow rank and ability goals.</p>
    <p><Link href="/war-defense">Edit War teams</Link> · <Link href="/guild-raid">Edit main Raid team</Link> · <Link href="/campaigns">Review campaign targets</Link></p><p><a href={sources.progression.url} target="_blank" rel="noreferrer">Progression costs</a> · <a href={sources.progression.indexSource} target="_blank" rel="noreferrer">API star mapping</a> · reviewed {sources.reviewedOn}. Shop catalog checked {shops.reviewedAt.slice(0,10)}. The two estimates overlap. Don’t add them together. Forge suggestions reserve shared costs once.</p>{sources.sources.map(source=><p key={source.name}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>: {source.note}</p>)}<p>{sources.forge.note}</p><p>Reward references: {sources.rewardReferences.map((url,index)=><a key={url} href={url} target="_blank" rel="noreferrer">{index?" · ":""}{url.split("/").at(-1)?.replaceAll("_"," ")}</a>)}</p></ReferenceDetails>
  </>;
- const forge=<AllianceTabs label="Forge alliance" selection={selection}>{alliance=><>
-  <p className="sub">Each conversion uses surplus {alliance} orbs after your plan. Check forge badges and coins in-game.</p>
-  {!inventory&&<p className="sub">Sync Account to see your available orbs.</p>}
-  <div className="orbForgeGrid">
-   {recipes.get(alliance)!.map(({rarity,lower,coins,owned,needed,spare,capacity})=>
-    <article className="orbRecipe" key={rarity} aria-label={`Forge ${alliance} ${rarity} orbs`}>
-     <h3>
-      <ResourceName id={`orb:${alliance}:${lower}`} name={`${ORBS_PER_FORGE} ${lower}`}/>
-      <span aria-hidden="true">→</span>
-      <ResourceName id={`orb:${alliance}:${rarity}`} name={`1 ${rarity}`}/>
-     </h3>
-     <div className="orbRecipeCosts">
-      <ResourceName id={`itemAscensionResource_${rarity}`} name={`1 ${rarity} forge badge`}/>
-      <ResourceName id="gold" name={`${coins.toLocaleString("en-US")} coins`}/>
-     </div>
-     <div className="orbRecipeStock">
-      {owned===null||spare===null||capacity===null?`${lower} stock unknown`:<>
-       {lower} · {owned} owned · {owned-spare} reserved · {spare} spare
-       {capacity===0?<strong>Needed for one conversion · {needed+ORBS_PER_FORGE-owned} more {lower}</strong>:
-        capacity===1?<strong>Spare orbs cover 1 {rarity} orb</strong>:
-        <details><summary>Spare orbs cover {capacity} {rarity} orbs</summary>
-         <p>{capacity*ORBS_PER_FORGE} {lower} orbs + {capacity} {rarity} forge badges + {(capacity*coins).toLocaleString("en-US")} coins</p>
-        </details>}
-      </>}
-     </div>
-    </article>
-   )}
-  </div>
-  <p className="sub"><a href={sources.forge.url} target="_blank" rel="noreferrer">Forge recipes</a> · Uncommon orbs cannot be forged.</p>
- </>}</AllianceTabs>;
+ const forge=<AllianceTabs label="Forge alliance" selection={selection}>{alliance=>{
+  const steps=recipes.get(alliance)!;
+  const cost=steps.reduce((sum,step)=>sum+step.coins*(step.output??0),0);
+  return <>
+   <p className="sub">{inventory?"Each tier combines owned and newly forged orbs. Your plan gets first pick.":"Sync Account to see your conversion totals."}</p>
+   <div className="orbChain">
+    {steps.map(({lower,rarity,owned,added,total,reserved,output,leftover})=>
+     <article className="orbStep" key={rarity} aria-label={`Forge ${alliance} ${rarity} orbs`}>
+      <div>
+       <ResourceName id={`orb:${alliance}:${lower}`} name={`${total??"?"} ${lower}`}/>
+       {total!==null?<small>{owned} owned{added?` + ${added} forged`:""}</small>:<small>{lower} stock unknown</small>}
+      </div>
+      <span className="orbArrow" aria-hidden="true">→</span>
+      <div>
+       <ResourceName id={`orb:${alliance}:${rarity}`} name={`${output??"?"} ${rarity}`}/>
+       {output!==null&&<small>{output?`Uses ${output*ORBS_PER_FORGE} ${lower}`:"Not enough spare orbs"}</small>}
+      </div>
+      {(reserved||leftover)?<div className="orbRemainder">{lower} remaining · {[reserved?`${reserved} reserved`:null,leftover?`${leftover} spare`:null].filter(Boolean).join(" · ")}</div>:null}
+     </article>
+    )}
+   </div>
+   <details className="orbCosts">
+    <summary>{cost?<>{steps.some(step=>step.output===null)?"Known costs":"Total cost"} · <ResourceName id="gold" name={`${cost.toLocaleString("en-US")} coins`}/> + badges</>:"Cost per orb"}</summary>
+    {steps.map(({rarity,output,coins})=>{
+     if(cost&&!output)return null;
+     const count=output||1;
+     return <div key={rarity}>
+      <ResourceName id={`itemAscensionResource_${rarity}`} name={`${count} ${rarity} forge badge${count===1?"":"s"}`}/>
+      <ResourceName id="gold" name={`${(count*coins).toLocaleString("en-US")} coins`}/>
+     </div>;
+    })}
+   </details>
+   <p className="sub"><a href={sources.forge.url} target="_blank" rel="noreferrer">Forge recipes</a> · Check badge and coin balances in-game.</p>
+  </>;
+ }}</AllianceTabs>;
  return <ViewTabs label="Orb tools" defaultTab="Orbs" tabs={[
   {label:"Orbs",icon:<ResourceIcon id="draft_ascensionOrbsLegendary"/>,content:orbs},
   {label:"Forge",icon:<ResourceIcon id="itemAscensionResource_Legendary"/>,content:forge}

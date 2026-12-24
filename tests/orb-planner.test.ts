@@ -2,14 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {orbForgeOptions} from "../src/domain/orbPlanner";
 
-test("forge uses only unreserved stock from the same alliance without chaining conversions",()=>{
+test("Forge carries batches forward while shopping suggestions use current stock only",()=>{
  for(const alliance of ["Imperial","Xenos","Chaos"]){
   const rows=orbForgeOptions(alliance,{[alliance]:[{rarity:"Rare",amount:23},{rarity:"Epic",amount:4}]},new Map([[`${alliance}:Rare`,10]]));
   assert.deepEqual(rows.map(row=>[row.lower,row.rarity,row.coins,row.capacity]),[
    ["Uncommon","Rare",1500,0],["Rare","Epic",5000,2],["Epic","Legendary",20000,0],["Legendary","Mythic",35000,0]
   ]);
   assert.equal(rows[1]!.spare,13);
-  assert.ok(orbForgeOptions(alliance,null,new Map()).every(row=>row.capacity===null));
+  assert.deepEqual(rows.map(r=>r.output),[0,2,1,0]);
+  assert.ok(orbForgeOptions(alliance,null,new Map()).every(row=>row.capacity===null&&row.output===null));
+  const chain=orbForgeOptions(alliance,{[alliance]:[{rarity:"Uncommon",amount:25},{rarity:"Rare",amount:20}]},new Map());
+  assert.deepEqual(chain.map(r=>[r.total,r.output]),[[25,5],[25,5],[5,1],[1,0]]);
+  assert.equal(chain[1]!.capacity,4);
+  const held=orbForgeOptions(alliance,{[alliance]:[{rarity:"Uncommon",amount:27},{rarity:"Rare",amount:4}]},new Map([[`${alliance}:Rare`,6]]));
+  assert.deepEqual(held.map(r=>[r.output,r.reserved,r.leftover]),[[5,0,2],[0,6,3],[0,0,0],[0,0,0]]);
  }
 });
 import {nextOrbMilestone,progressionLabel,progressionRarity,progressionStep,rarityForGoal} from "../src/domain/characterProgression";
