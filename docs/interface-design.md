@@ -45,6 +45,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Dashboard and equipment priorities
 
+- Keep equipment task tabs directly below search unless a missing team needs attention. Omit the general goals and caps disclosure.
 - Use sortable tables for Shop upgrades and Refine inventory. Start Shop upgrades and Refine on All rarities. Keep the labeled Item rarity selector available with counts for every target tier, including zero. Offer a reset for empty selections. Label items by rarity in mixed tables only. Sort by lowest slot number and item name. Place quantity before the recipient column. Show each portrait once with the character and slots in its tooltip. List alternative shops with prices inline. Keep rows static. Mark random offers with an asterisk and explain it once. Show common refresh schedules once per list. Keep prices and counts visible on phones, with portraits below the item. Sorting and filtering preserve allocations.
 
 - Use the in-game Cleanout order of Crit Item, Block Item, Defensive Item, Crit Booster and Block Booster. Open the first category with salvage, otherwise the first stocked category. Keep search active across tabs and preserve unclassified gear for review. Apply tabs after reserving equipment.
