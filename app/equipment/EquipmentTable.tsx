@@ -97,7 +97,7 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
 
   {!levelActions.length?<p className="sub">No refinement upgrades in this focus.</p>:null}
   </>}</RarityFilter>},
-  {label:"Shop upgrades",content:<RarityFilter items={shoppingItems} rarity={item=>item.members[0]?.slot.itemRarity}>{shoppingItems=><section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><h2>Shopping list <small>{shoppingItems.length} item choices</small></h2><ShopShoppingList items={shoppingItems}/></section>}</RarityFilter>}
+  {label:"Shop upgrades",content:<RarityFilter items={shoppingItems} rarity={item=>item.members[0]?.slot.itemRarity}>{shoppingItems=><section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><ShopShoppingList items={shoppingItems}/></section>}</RarityFilter>}
   ]}/>
   </>}
 
