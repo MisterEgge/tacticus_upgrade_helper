@@ -9,7 +9,6 @@ import InventoryRefinements from "./InventoryRefinements";
 import ResourceName from "../components/ResourceName";
 import {useState} from "react";
 import Link from "next/link";
-import ReferenceDetails from "../components/ReferenceDetails";
 import CollapsibleSection from "../components/CollapsibleSection";
 import CharacterName from "../components/CharacterName";
 import type {EquipmentRow} from "../lib/report";
@@ -97,10 +96,6 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
   {scope==="character"?<SpecificCharacterEquipment context={{...transferContext,campaignHelpers}} roles={planningRoles} protectedRoles={roles} warUnknown={warUnknown}/>:<>
   <input className="equipmentSearch" aria-label="Search equipment upgrades" placeholder="Search character, item, slot, or shop…" value={query} onChange={event=>setQuery(event.target.value)}/>
   {scope==="raid"&&!raid.size?<p className="sub">Choose your <Link className="sourceLink" href="/guild-raid">main Raid team</Link> to see its equipment upgrades.</p>:null}
-  <ReferenceDetails label="Equipment goals and caps">
-   {goalScope && <p>Raid targets Epic or Legendary. War minimums are Epic 9 for Gold and Rare 7 for Silver. Keep stronger gear. Defense reserves are excluded.</p>}
-   <p>Account priorities determine who gets each copy. Block upgrades favor higher chances. Refinement estimates use three hits and the equipped booster.</p>
-  </ReferenceDetails>
   <ViewTabs label="Equipment tasks" defaultTab={initialTab==="transfers"?"Transfers":initialTab==="refine"?"Refine":initialTab==="shop"?"Shop upgrades":"Equip now"} tabs={[
   {label:"Equip now",content:<RarityFilter items={ready} rarity={slot=>slot.itemRarity}>{ready=><CollapsibleSection title="Equip now" summary={`${ready.length} ready`} className="equipmentActions" showToggleLabel>
    {ready.length?<UpgradeTable slots={ready} kind="ready"/>:<p className="sub">{query.trim()?"No inventory upgrades match this search.":"No inventory upgrades for this focus."}</p>}
