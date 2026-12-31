@@ -596,7 +596,13 @@ th,td { padding:12px 14px; }
 
 .equipmentShopSummary h2 { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; font-size:20px; margin:14px 0 6px; }
 .equipmentShopSummary h2 small { font-size:12px; font-weight:500; }
-.equipmentShopNote { margin:8px 0 14px; font-size:13px; }
+.equipmentShopNote { display:flex; flex-wrap:wrap; gap:4px 18px; color:#b2bfd1; margin:8px 0 12px; font-size:13px; }
+.gearListTier { margin:12px 0 6px; }
+.gearToggle { display:grid; place-items:center; width:17px; height:17px; flex:none; border:1px solid #49627e; border-radius:4px; }
+.gearPeople { width:21%; }
+.gearPeople div { display:flex; flex-wrap:wrap; gap:3px; }
+.gearPeople .shopExtra { align-self:center; font-size:12px; }
+.gearPeople .portrait { width:29px; height:29px; border-radius:5px; }
 .equipmentPanel .gearList { min-width:0; font-variant-numeric:tabular-nums; }
 .equipmentPanel .gearList :is(th,td) { padding:5px 9px; vertical-align:middle; }
 .gearList th { color:#adbed3; background:#161f2d; font-size:12px; letter-spacing:.04em; }
@@ -613,7 +619,7 @@ th,td { padding:12px 14px; }
 .gearList .gearLine .resourceIcon { width:26px; height:26px; flex-basis:26px; }
 .gearList .gearLine td:last-child .resourceName { font-size:13px; font-weight:500; }
 .gearList .gearLine td:last-child .resourceIcon { width:20px; height:20px; flex-basis:20px; }
-.poolNotice { display:inline-block; color:#efc783; font-size:12px; margin-right:8px; }
+.shopStar { color:#efc783; font-weight:700; }
 .gearMore { background:#101722; color:#b8c6d7; }
 .gearRoute,.gearMore ul,.gearMore li { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; }
 .gearMore ul { list-style:none; margin:6px 0; padding:0; column-gap:20px; }
@@ -622,20 +628,32 @@ th,td { padding:12px 14px; }
 .gearCompact { display:none; }
 @media(max-width:850px) {
  .gearList .gearShop { display:none; }
- .gearRoute .gearCompact { display:inline; font-weight:600; }
+ .gearList .gearCompact { display:inline; font-weight:600; }
 }
 @media(max-width:650px) {
- .gearList .gearTier { display:none; }
- .gearMore .gearCompact { display:inline; }
+ .gearPeople .portrait { width:23px; height:23px; }
+ .gearPeople div { gap:2px; min-width:23px; }
  .equipmentPanel .gearList :is(th,td) { padding:6px 3px; font-size:12px; letter-spacing:0; }
  .gearList button { gap:3px; }
  .gearList .gearLine td:nth-child(2) { width:auto; }
  .gearList .gearLine .resourceName,.gearList .gearLine td:last-child .resourceName { font-size:12px; gap:3px; }
  .gearList .gearLine td:last-child { max-width:28vw; }
  .gearList .gearLine .resourceIcon { width:22px; height:22px; flex-basis:22px; }
- .gearLine .poolNotice { display:block; margin:0; font-size:11px; white-space:nowrap; }
+ .gearLine td:last-child { white-space:nowrap; }
  .gearList th:last-child { white-space:nowrap; }
  .gearLine .resourceName:has(.resourceIcon img:not([hidden])) .priceCurrency { display:none; }
+}
+@media(max-width:560px){
+ .gearList, .gearList thead, .gearList tbody, .gearList .gearMore:not([hidden]), .gearList .gearMore td { display:block; }
+ .gearList thead tr, .gearList .gearLine { display:grid; grid-template-columns:44px minmax(0,1fr) 35px 77px; align-items:center; }
+ .gearList .gearLine { border-bottom:1px solid #293649; padding:5px 0; }
+ .gearList thead .gearPeople { display:none; }
+ .gearList .gearLine .gearPeople { grid-area:2 / 2 / 3 / -1; width:auto; padding-left:22px; }
+ .equipmentPanel .gearList .gearLine td { border:0; padding-block:3px; }
+ .equipmentPanel .gearList .gearLine :is(td:first-child,td:nth-child(4)) { width:auto; }
+ .gearList th { text-align:center; }
+ .gearList th:nth-child(2) { text-align:left; }
+ .gearList thead tr { background:#161f2d; }
 }
 .equipmentShopSummary .empty { margin:12px 0 0; padding:18px; }
 

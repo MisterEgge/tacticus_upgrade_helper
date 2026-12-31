@@ -32,17 +32,21 @@ function UpgradeTable({slots,kind}:{slots:Slot[];kind:"ready"|"level"}){
  return <div className="tableWrap"><table><thead><tr><th>Character</th><th>{kind==="ready"?"Equip this":"Item to level"}</th><th>{kind==="ready"?"Replace":"Next goal"}</th></tr></thead><tbody>{slots.map(slot=><tr key={`${slot.character}:${slot.slotId}:${slot.itemRarity}`}><td><CharacterName name={slot.character} id={slot.characterId}/><EquipmentSlot slotId={slot.slotId}/><small>{slot.goalLabel}</small></td><td>{kind==="ready"?<><UpgradeItem slot={slot}/><GearLevel rarity={slot.itemRarity} level={slot.allocatedLevel??1}/></>:<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><GearLevel rarity={slot.currentRarity} level={slot.currentLevel}/></>}</td><td>{kind==="ready"?<><ResourceName id={slot.currentItemId??""} name={slot.currentItem}/><GearLevel rarity={slot.currentRarity} level={slot.currentLevel}/></>:slot.target}</td></tr>)}</tbody></table></div>;
 }
 
-function RarityFilter<T>({items,rarity,children}:{items:T[];rarity:(item:T)=>string|undefined;children:(items:T[])=>React.ReactNode}){
+function RarityFilter<T>({items,rarity,children,byTier=false}:{byTier?:boolean;items:T[];rarity:(item:T)=>string|undefined;children:(items:T[])=>React.ReactNode}){
  const [selected,setSelected]=useState("");
- const tiers=equipmentTargetRarities.filter(tier=>items.some(item=>rarity(item)===tier));
- const active=tiers.length>1&&tiers.some(tier=>tier===selected)?selected:"";
+ const tierOf=(item:T)=>rarity(item)??"Unknown";
+ const order:string[]=["Common",...equipmentTargetRarities,"Mythic"];
+ const tiers=[...new Set(items.map(tierOf))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ if(byTier)tiers.reverse();
+ const active=tiers.includes(selected)?selected:byTier?tiers[0]??"":"";
  return <>
+  {byTier&&tiers.length===1&&<div className="gearListTier"><GearRarity rarity={active}/></div>}
   {tiers.length>1&&<div role="group" aria-label="Gear rarity" className="equipmentRarityFilter">
-   {["",...tiers].map(tier=><button type="button" key={tier} aria-pressed={active===tier} onClick={()=>setSelected(tier)}>
-    {tier?<GearRarity rarity={tier}/>:"All"} ({tier?items.filter(item=>rarity(item)===tier).length:items.length})
+   {(byTier?tiers:["",...tiers]).map(tier=><button type="button" key={tier} aria-pressed={active===tier} onClick={()=>setSelected(tier)}>
+    {tier?<GearRarity rarity={tier}/>:"All"} ({tier?items.filter(item=>tierOf(item)===tier).length:items.length})
    </button>)}
   </div>}
-  {children(active?items.filter(item=>rarity(item)===active):items)}
+  {children(active?items.filter(item=>tierOf(item)===active):items)}
  </>;
 }
 
@@ -91,13 +95,13 @@ export default function EquipmentTable({rows:initialRows,inventory,transferConte
    {outsideReady>0?<button className="sourceLink" onClick={()=>setScope("all")}>{outsideReady} equip-now actions outside this focus · View full roster</button>:null}
   </CollapsibleSection>}</RarityFilter>},
   {label:"Transfers",content:<RarityFilter items={visibleTransfers} rarity={item=>item.rarity}>{items=><GearTransferTable transfers={items}/>}</RarityFilter>},
-  {label:"Refine",content:<RarityFilter items={levelActions} rarity={slot=>slot.itemRarity}>{levelActions=><>
+  {label:"Refine",content:<RarityFilter byTier items={levelActions} rarity={slot=>slot.itemRarity}>{levelActions=><>
   <InventoryRefinements slots={levelActions.filter(slot=>slot.state==="LEVEL INVENTORY")} inventory={inventory}/>
   {levelActions.some(slot=>slot.state==="LEVEL UP")?<CollapsibleSection title="Level equipped gear" defaultOpen={false} summary={`${levelActions.filter(slot=>slot.state==="LEVEL UP").length} equipped items`}><UpgradeTable slots={levelActions.filter(slot=>slot.state==="LEVEL UP")} kind="level"/></CollapsibleSection>:null}
 
   {!levelActions.length?<p className="sub">No refinement upgrades in this focus.</p>:null}
   </>}</RarityFilter>},
-  {label:"Shop upgrades",content:<RarityFilter items={shoppingItems} rarity={item=>item.members[0]?.slot.itemRarity}>{shoppingItems=><section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><ShopShoppingList items={shoppingItems}/></section>}</RarityFilter>}
+  {label:"Shop upgrades",content:<RarityFilter byTier items={shoppingItems} rarity={item=>item.members[0]?.slot.itemRarity}>{shoppingItems=><section className="equipmentShopSummary" aria-label="Shop upgrade opportunities"><ShopShoppingList items={shoppingItems}/></section>}</RarityFilter>}
   ]}/>
   </>}
 

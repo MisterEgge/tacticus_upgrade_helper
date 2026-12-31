@@ -62,6 +62,9 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.ok(shop.getByText("Grand Ceremonial Knife"));
  assert.equal(shop.queryByRole("link",{name:"Grand Ceremonial Knife"}),null);
  assert.match(shop.getByRole("row",{name:/Grand Ceremonial Knife/}).textContent!,/715 Crusade Credits/);
+ assert.equal(shop.getByRole("table").querySelectorAll(".gearRarity").length,0);
+ assert.ok(shop.getByRole("img",{name:"Tyrith"}));
+ assert.ok(shop.getByText(/Item selected at random/));
  fireEvent.click(view.getByRole("tab",{name:"Equip now"}));
  assert.equal((ready.queryByRole("table"))===null,true);
  fireEvent.click(ready.getByRole("button",{name:/Equip now/}));
@@ -200,14 +203,18 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  const table=within(view.getByRole("table",{name:"Shop upgrades"}));
  const row=table.getByRole("row",{name:/Artificer MK X Pauldron/});
  const toggle=within(row).getByRole("button");
- assert.deepEqual(within(row).getAllByRole("cell").slice(0,4).map(cell=>cell.textContent),["2, 3","▸Artificer MK X Pauldron","—","3"]);
- assert.match(row.textContent!,/Test shop.*Random pool.*100 War Credits/);
+ assert.deepEqual(within(row).getAllByRole("cell").slice(0,4).map(cell=>cell.textContent),["2, 3","▸Artificer MK X Pauldron","","3"]);
+ assert.deepEqual(within(row).getAllByRole("img").map(img=>img.getAttribute("alt")),["Mataneo","Lucien"]);
+ assert.match(row.textContent!,/Test shop\*.*100 War Credits/);
+ assert.ok(view.getByText(/Item selected at random/));
+ assert.equal(view.getAllByText(/Daily \(UTC\)/).length,1);
  assert.doesNotMatch(row.textContent!,/Mataneo|Daily|Another shop/);
  assert.equal(toggle.getAttribute("aria-expanded"),"false");
  fireEvent.click(toggle);
  assert.equal(toggle.getAttribute("aria-expanded"),"true");
  const extra=row.nextElementSibling as HTMLElement;
- assert.match(extra.textContent!,/Daily \(UTC\).*Another shop.*200 War Credits.*Monday \(UTC\)/);
+ assert.match(extra.textContent!,/Another shop.*200 War Credits/);
+ assert.doesNotMatch(extra.textContent!,/Daily|Monday/);
  const recipientList=within(extra).getByRole("list",{name:"Recipients"});
  assert.equal(within(recipientList).getAllByRole("listitem").length,2);
  assert.equal(within(recipientList).queryAllByRole("link").length,0);
@@ -229,6 +236,16 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  assert.deepEqual(names(),["Beta","Zephyr","Delta","Alpha"]);
  view.rerender(createElement(ShopShoppingList,{items:[]}));
  assert.ok(view.getByText(/No matching shop upgrades/));
+ const mixedShop=rows.map(row=>row.character!=="Tyrith"?row:{...row,slots:row.slots.filter(slot=>slot.itemRarity==="Legendary").flatMap(slot=>[
+  slot,{...slot,itemRarity:"Epic" as const,currentRarity:"Rare",acquisition:slot.acquisition.map(source=>({...source,id:"I_Crit_E010",name:"Epic test knife"}))}
+ ])});
+ view.rerender(createElement(EquipmentTable,{key:"shop-tiers",initialTab:"shop",transferContext,inventory:report.unequippedInventory,rows:mixedShop}));
+ fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"all"}});
+ const tiers=within(view.getByRole("group",{name:"Gear rarity"}));
+ assert.equal(tiers.getByRole("button",{name:/Legendary/}).getAttribute("aria-pressed"),"true");
+ fireEvent.click(tiers.getByRole("button",{name:/Epic/}));
+ assert.ok(view.getByRole("row",{name:/Epic test knife/}));
+ assert.equal(view.queryByRole("row",{name:/Grand Ceremonial Knife/}),null);
  // A compatible Legendary character with Epic greaves really does get the Pauldron.
  const pauldronReport={...report,roster:[unit("Mataneo","I_Defensive_E003","Adorned Plated Greaves","BloodAngels")],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}};
  const pauldronPlan=buildEquipmentPlan(pauldronReport,catalog,shops,new Set(["Mataneo"]));
