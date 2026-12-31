@@ -202,31 +202,21 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  view.rerender(createElement(ShopShoppingList,{items:[{id:"I_Defensive_L002",name:"Artificer MK X Pauldron",members:[{slot:shopSlot},{slot:{...shopSlot,slotId:"Slot3"}},{slot:{...shopSlot,character:"Lucien",characterId:"bloodLucien"}}],offers:[{id:"pool",shop:"Test shop",match:"pool",rotation:"Daily (UTC)",price:"100 War Credits",access:"eligible",adRefresh:false},{id:"duplicate",shop:"Test shop",match:"pool",rotation:"Daily (UTC)",price:"100 War Credits",access:"eligible",adRefresh:false},{id:"other",shop:"Another shop",match:"exact",rotation:"Monday (UTC)",price:"200 War Credits",access:"unknown",adRefresh:false}]}]}));
  const table=within(view.getByRole("table",{name:"Shop upgrades"}));
  const row=table.getByRole("row",{name:/Artificer MK X Pauldron/});
- const toggle=within(row).getByRole("button");
- assert.deepEqual(within(row).getAllByRole("cell").slice(0,4).map(cell=>cell.textContent),["2, 3","▸Artificer MK X Pauldron","","3"]);
+ assert.equal(within(row).queryByRole("button"),null);
+ assert.deepEqual(within(row).getAllByRole("cell").slice(0,4).map(cell=>cell.textContent),["2, 3","Artificer MK X Pauldron","3",""]);
  assert.deepEqual(within(row).getAllByRole("img").map(img=>img.getAttribute("alt")),["Mataneo","Lucien"]);
  assert.match(row.textContent!,/Test shop\*.*100 War Credits/);
  assert.ok(view.getByText(/Item selected at random/));
  assert.equal(view.getAllByText(/Daily \(UTC\)/).length,1);
- assert.doesNotMatch(row.textContent!,/Mataneo|Daily|Another shop/);
- assert.equal(toggle.getAttribute("aria-expanded"),"false");
- fireEvent.click(toggle);
- assert.equal(toggle.getAttribute("aria-expanded"),"true");
- const extra=row.nextElementSibling as HTMLElement;
- assert.match(extra.textContent!,/Another shop.*200 War Credits/);
- assert.doesNotMatch(extra.textContent!,/Daily|Monday/);
- const recipientList=within(extra).getByRole("list",{name:"Recipients"});
- assert.equal(within(recipientList).getAllByRole("listitem").length,2);
- assert.equal(within(recipientList).queryAllByRole("link").length,0);
- assert.match(recipientList.textContent!,/Mataneo.*Slot 2.*Slot 3/);
- assert.ok(within(recipientList).getByText("Mataneo"));
- fireEvent.click(row);
- assert.equal(toggle.getAttribute("aria-expanded"),"false");
+ assert.ok(within(row).getByTitle("Mataneo · Slot 2 · Slot 3"));
+ assert.match(row.textContent!,/Another shop.*200 War Credits/);
+ assert.doesNotMatch(row.textContent!,/Daily|Monday/);
+ assert.equal(view.queryByText(/Choose one item per slot/),null);
  const unsorted=[["Zephyr","Slot1"],["Alpha","Slot3"],["Beta","Slot1"],["Delta","Slot2"]].map(([name,slotId])=>({
   id:name!,name:name!,offers:[],members:[{slot:{...shopSlot,slotId:slotId!}}]
  }));
  view.rerender(createElement(ShopShoppingList,{items:unsorted}));
- const names=()=>table.getAllByRole("row").slice(1).map(tr=>within(tr).getByRole("button").textContent!.slice(1));
+ const names=()=>table.getAllByRole("row").slice(1).map(tr=>within(tr).getAllByRole("cell")[1]!.textContent);
  assert.deepEqual(names(),["Beta","Zephyr","Delta","Alpha"]);
  fireEvent.click(table.getByRole("button",{name:"Item"}));
  assert.deepEqual(names(),["Alpha","Beta","Delta","Zephyr"]);
@@ -260,10 +250,9 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  view.rerender(createElement(InventoryRefinements,{slots:haloSlots,inventory:[{id:"I_Block_E004",level:1,amount:9}]}));
  const refinement=within(view.getByRole("region",{name:"Refine inventory"}));
  const refineRow=refinement.getByRole("row",{name:/Master-Crafted Iron Halo/});
- assert.deepEqual(within(refineRow).getAllByRole("cell").slice(-2).map(cell=>cell.textContent),["9","2"]);
- fireEvent.click(within(refineRow).getByRole("button"));
- assert.ok(refinement.getByText("Azrael"));assert.ok(refinement.getByText("Baldr"));
- assert.ok(refinement.getByText("9 at level 1 owned"));
+ assert.deepEqual(within(refineRow).getAllByRole("cell").slice(2).map(cell=>cell.textContent),["2","","9"]);
+ assert.ok(refinement.getByRole("img",{name:"Azrael"}));assert.ok(refinement.getByRole("img",{name:"Baldr"}));
+ assert.ok(refinement.getByTitle("9 at level 1"));
 
  const vindicta={...unit("Vindicta","I_Crit_L001","Grand Combat Knife")};
  const completedGear=buildEquipmentPlan({...report,roster:[vindicta],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}},catalog,shops);

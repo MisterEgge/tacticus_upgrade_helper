@@ -14,11 +14,10 @@ export default function InventoryRefinements({slots,inventory}:{slots:Slot[];inv
   const copies=inventory.filter(copy=>copy.id===item.id),owned=copies.reduce((sum,copy)=>sum+copy.amount,0);
   return {
    ...item,
-   cells:<><td>{owned}</td><td>{item.members.length}</td></>,
-   details:<span>{copies.map(copy=>`${copy.amount} at level ${copy.level}`).join(" · ")} owned</span>
+   cells:<td title={copies.map(copy=>`${copy.amount} at level ${copy.level}`).join(" · ")}>{owned}</td>
   };
  });
  return <section className="equipmentShopSummary" aria-label="Refine inventory"><h2>Refine inventory</h2>
-  <EquipmentItemTable label="Refine inventory" headers={["Owned","Refine"]} items={opportunities}/>
+  <EquipmentItemTable label="Refine inventory" headers={["Refine","Owned"]} items={opportunities}/>
  </section>;
 }

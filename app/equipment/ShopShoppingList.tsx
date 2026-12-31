@@ -20,22 +20,16 @@ function shopLabel(offer:EquipmentShopOffer){
 }
 
 function shoppingRow(item:ShoppingItem,shared:ReadonlySet<string>){
- const [first,...others]=[...item.offers]
+ const offers=[...item.offers]
   .sort((a,b)=>Number(b.access==="eligible")-Number(a.access==="eligible")||Number(b.match==="exact")-Number(a.match==="exact"))
   .filter((offer,index,all)=>all.findIndex(candidate=>candidate.shop===offer.shop)===index);
  return {
   ...item,
   cells:<>
-   <td>{item.members.length}</td>
-   <td className="gearShop">{first?shopLabel(first):"—"}{others.length>0&&<span className="shopExtra"> +{others.length}</span>}</td>
-   <td>{first?<><UnitPrice price={first.price}/>{first.match==="pool"&&<span className="shopStar gearCompact">*</span>}</>:"No offer"}</td>
-  </>,
-  details:<>
-   {first&&<div className="gearRoute"><span className="gearCompact">{shopLabel(first)} · {first.price}</span>{!shared.has(first.shop)&&first.rotation}</div>}
-   {others.map(offer=><div className="gearRoute" key={offer.shop}>
-    <strong>{shopLabel(offer)}</strong><ResourceText text={offer.price}/>
-    {!shared.has(offer.shop)&&<span>{offer.rotation}</span>}
-   </div>)}
+   <td className="gearShop">{offers.map(offer=><div key={offer.shop}>{shopLabel(offer)}{!shared.has(offer.shop)&&<small>{offer.rotation}</small>}</div>)}</td>
+   <td className="gearPrice">{offers.length?offers.map(offer=><div key={offer.shop}>
+    <UnitPrice price={offer.price}/>
+   </div>):"No offer"}</td>
   </>
  };
 }
@@ -56,7 +50,6 @@ export default function ShopShoppingList({items}:{items:ShoppingItem[]}){
   <div className="equipmentShopNote">
    {pools.length>0&&<span><span className="shopStar">*</span> {pools.join(", ")} · Item selected at random</span>}
    {[...schedules].map(([rotation,shops])=><span key={rotation}>{schedules.size===1&&shared.size===new Set(offers.map(offer=>offer.shop)).size?"Refresh":shops.join(", ")} · {rotation}</span>)}
-   <span>Choose one item per slot.</span>
   </div>
   <EquipmentItemTable label="Shop upgrades" headers={["Qty","Shop","Unit price"]} items={items.map(item=>shoppingRow(item,shared))}/>
  </>;
