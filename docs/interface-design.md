@@ -45,7 +45,7 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Dashboard and equipment priorities
 
-- In Shop upgrades, use one compact row per item. Show artwork, rarity, copies needed, the primary shop, random-pool risk and unit price. Expand once to see rotations, alternative shops and recipients grouped by character with their slots. Preserve all allocations when filtering.
+- Use a table for Shop upgrades and Refine inventory. Sort by lowest slot number then item name, with sortable Slot and Item headers. Keep each item on one row with separate rarity and quantity columns. Show the shop, unit price and random-pool risk for purchases, or owned and refinement quantities for inventory. A single expansion shows recipients and slots, plus rotations and other shops or inventory levels. On narrow screens move shop and rarity into the expansion. Sorting and filtering must preserve allocations.
 
 - Use the in-game Cleanout order of Crit Item, Block Item, Defensive Item, Crit Booster and Block Booster. Open the first category with salvage, otherwise the first stocked category. Keep search active across tabs and preserve unclassified gear for review. Apply tabs after reserving equipment.
 
