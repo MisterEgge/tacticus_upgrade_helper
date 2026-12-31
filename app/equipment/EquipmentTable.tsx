@@ -37,12 +37,24 @@ function RarityFilter<T>({items,rarity,children,byTier=false}:{byTier?:boolean;i
  const tierOf=(item:T)=>rarity(item)??"Unknown";
  const order:string[]=["Common",...equipmentTargetRarities,"Mythic"];
  const tiers=[...new Set(items.map(tierOf))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
- if(byTier)tiers.reverse();
- const active=tiers.includes(selected)?selected:byTier?tiers[0]??"":"";
+ if(byTier){
+  const options=[...new Set([...equipmentTargetRarities,...tiers])];
+  const matches=selected?items.filter(item=>tierOf(item)===selected):items;
+  return <>
+   <div className="gearTierChoice"><label>Item rarity
+    <select value={selected} onChange={event=>setSelected(event.target.value)}>
+     <option value="">All rarities ({items.length})</option>
+     {options.map(tier=><option key={tier} value={tier}>{tier} ({items.filter(item=>tierOf(item)===tier).length})</option>)}
+    </select></label>
+    {!selected&&tiers.length===1&&<span>Only {tiers[0]} matches</span>}
+   </div>
+   {selected&&!matches.length?<p className="empty" role="status">No {selected} upgrades match your focus and search. <button type="button" onClick={()=>setSelected("")}>Show all rarities</button></p>:children(matches)}
+  </>;
+ }
+ const active=tiers.includes(selected)?selected:"";
  return <>
-  {byTier&&tiers.length===1&&<div className="gearListTier"><GearRarity rarity={active}/></div>}
   {tiers.length>1&&<div role="group" aria-label="Gear rarity" className="equipmentRarityFilter">
-   {(byTier?tiers:["",...tiers]).map(tier=><button type="button" key={tier} aria-pressed={active===tier} onClick={()=>setSelected(tier)}>
+   {["",...tiers].map(tier=><button type="button" key={tier} aria-pressed={active===tier} onClick={()=>setSelected(tier)}>
     {tier?<GearRarity rarity={tier}/>:"All"} ({tier?items.filter(item=>tierOf(item)===tier).length:items.length})
    </button>)}
   </div>}

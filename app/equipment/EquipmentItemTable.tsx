@@ -9,11 +9,11 @@ type SortKey="Slot"|"Item";
 const compare=new Intl.Collator("en",{numeric:true,sensitivity:"base"}).compare;
 const slotNumber=(id:string)=>id.replace(/^Slot/,"");
 
-function ItemRow({item,slots}:{item:Item;slots:string[]}){
+function ItemRow({item,slots,showRarity}:{item:Item;slots:string[];showRarity:boolean}){
  const recipients=Map.groupBy(item.members,({slot})=>slot.characterId??slot.character);
  return <tr className="gearLine">
   <td>{slots.map(slotNumber).join(", ")}</td>
-  <td><ResourceName id={item.id} name={item.name}/></td>
+  <td><ResourceName id={item.id} name={item.name}/>{showRarity&&<small>{item.members[0]?.slot.itemRarity}</small>}</td>
   <td>{item.members.length}</td>
   <td className="gearPeople"><div>
    {[...recipients].map(([key,members])=>{
@@ -28,6 +28,7 @@ function ItemRow({item,slots}:{item:Item;slots:string[]}){
 
 export default function EquipmentItemTable({items,label,headers}:{items:Item[];label:string;headers:string[]}){
  const [sort,setSort]=useState<{key:SortKey;descending:boolean}>({key:"Slot",descending:false});
+ const showRarity=new Set(items.map(item=>item.members[0]?.slot.itemRarity)).size>1;
  const rows=items.map(item=>({item,slots:[...new Set(item.members.map(m=>m.slot.slotId))].sort(compare)}));
  rows.sort((a,b)=>{
   const slot=compare(a.slots[0]??"",b.slots[0]??"");
@@ -46,6 +47,6 @@ export default function EquipmentItemTable({items,label,headers}:{items:Item[];l
    <th scope="col" className="gearPeople">For</th>
    {headers.slice(1).map(header=><th scope="col" key={header} className={header==="Shop"?"gearShop":undefined}>{header}</th>)}
   </tr></thead>
-  <tbody>{rows.map(row=><ItemRow key={row.item.id} {...row}/>)}</tbody>
+  <tbody>{rows.map(row=><ItemRow showRarity={showRarity} key={row.item.id} {...row}/>)}</tbody>
  </table>;
 }

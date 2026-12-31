@@ -31,7 +31,7 @@ th { color:#8794a7; font-size:11px; letter-spacing:.1em; text-transform:uppercas
 .gearRarityArt>span:not(.gameBadge){display:none}
 .gearLevel{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:3px 0 0}
 .abilityTarget{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.abilityTarget small{margin:0}.abilityTarget span{color:#c6d0dd;font-size:13px}.abilityTarget strong+small{margin-top:1px}
-.abilityViews{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.abilityViews label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9da9ba}.abilityViews select,.abilityViews button{font:inherit;background:#1b2330;border:1px solid #65758b;border-radius:8px;color:#edf1f7;padding:8px}.abilityViews button{cursor:pointer}.abilityViews button:disabled{opacity:.5}.teamChips{display:flex;gap:6px;flex-wrap:wrap}.teamChips button{font-size:12px}
+.abilityViews{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.abilityViews label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#9da9ba}.gearTierChoice select,.abilityViews select,.abilityViews button{font:inherit;background:#1b2330;border:1px solid #65758b;border-radius:8px;color:#edf1f7;padding:8px}.abilityViews button{cursor:pointer}.abilityViews button:disabled{opacity:.5}.teamChips{display:flex;gap:6px;flex-wrap:wrap}.teamChips button{font-size:12px}
 .warModeTabs{margin:24px 0 0}.warModeTabs button.active{background:#273344;color:#edf1f7;border-color:#9ccaff}
 .warReassess{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 0;padding:14px 16px;border:1px solid #303b4b;border-radius:12px;background:#111720}.warReassess p{margin:0}.warReassess .status{width:fit-content;margin-bottom:8px}.warReassess button{flex:none;padding:10px 14px;border:1px solid #65758b;border-radius:8px;background:#273344;color:#edf1f7;font:inherit;font-weight:700;cursor:pointer}.warReassess button:hover{border-color:#9ccaff}.warReassess button:focus-visible{outline:2px solid #9ccaff;outline-offset:3px}
 @media(max-width:600px){.warReassess{align-items:stretch;flex-direction:column}.warReassess button{width:100%}}
@@ -597,7 +597,9 @@ th,td { padding:12px 14px; }
 .equipmentShopSummary h2 { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; font-size:20px; margin:14px 0 6px; }
 .equipmentShopSummary h2 small { font-size:12px; font-weight:500; }
 .equipmentShopNote { display:flex; flex-wrap:wrap; gap:4px 18px; color:#b2bfd1; margin:8px 0 12px; font-size:13px; }
-.gearListTier { margin:12px 0 6px; }
+.gearTierChoice { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; font-size:14px; }
+.gearTierChoice label { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.gearTierChoice select { max-width:100%; min-height:40px; }
 .equipmentPanel .gearList { min-width:0; font-variant-numeric:tabular-nums; }
 .equipmentPanel .gearList :is(th,td) { padding:7px 10px; vertical-align:middle; }
 .gearList th { color:#adbed3; background:#161f2d; font-size:12px; letter-spacing:.04em; }
