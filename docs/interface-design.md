@@ -45,6 +45,8 @@ Use the Guild Raid Roadmap as a model. It starts with the next checkpoint for th
 
 ## Dashboard and equipment priorities
 
+- In Shop upgrades, use one compact row per item. Show artwork, rarity, copies needed, the primary shop, random-pool risk and unit price. Expand once to see rotations, alternative shops and recipients grouped by character with their slots. Preserve all allocations when filtering.
+
 - Use the in-game Cleanout order of Crit Item, Block Item, Defensive Item, Crit Booster and Block Booster. Open the first category with salvage, otherwise the first stocked category. Keep search active across tabs and preserve unclassified gear for review. Apply tabs after reserving equipment.
 
 - Cleanout defaults to owned and locked characters with an owned-only option. Give owned slots first pick. For spare copies use Common before account level 20, Rare at 20+, and Epic at 20+ with a blue star or at any level with a Mythic character. Use Common for an unknown level without Mythic evidence. Use unlock rarity as a target. Reserve the best compatible substitute down to the account minimum when higher tiers run out. Label temporary gear in recipient details. Respect the Equipment planner’s assigned copies first, including those needing refinement. Reserve at most one remaining upgrade per open slot using the shared equipment preferences and equipped family. Show level-1 salvage and keep quantities together, with recipient and level details on demand. Hold unresolved and lower-chance block items for review.
