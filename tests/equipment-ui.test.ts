@@ -231,11 +231,29 @@ test("equipment task tabs isolate actions, preserve collapse state and expose sh
  ])});
  view.rerender(createElement(EquipmentTable,{key:"shop-tiers",initialTab:"shop",transferContext,inventory:report.unequippedInventory,rows:mixedShop}));
  fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"all"}});
- const tiers=within(view.getByRole("group",{name:"Gear rarity"}));
- assert.equal(tiers.getByRole("button",{name:/Legendary/}).getAttribute("aria-pressed"),"true");
- fireEvent.click(tiers.getByRole("button",{name:/Epic/}));
+ const tiers=view.getByRole("combobox",{name:"Item rarity"}) as HTMLSelectElement;
+ assert.equal(tiers.value,"");
+ assert.ok(view.getByRole("row",{name:/Epic test knife/}));
+ assert.ok(view.getByRole("row",{name:/Grand Ceremonial Knife/}));
+ assert.ok(within(tiers).getByRole("option",{name:"Uncommon (0)"}));
+ fireEvent.change(tiers,{target:{value:"Uncommon"}});
+ assert.ok(view.getByText(/No Uncommon upgrades/));
+ fireEvent.click(view.getByRole("button",{name:"Show all rarities"}));
+ assert.equal(tiers.value,"");
+ fireEvent.change(tiers,{target:{value:"Epic"}});
  assert.ok(view.getByRole("row",{name:/Epic test knife/}));
  assert.equal(view.queryByRole("row",{name:/Grand Ceremonial Knife/}),null);
+ for(const [rarity,powerLevel] of [["Uncommon",10],["Rare",20],["Epic",30],["Legendary",52]] as const){
+  const starter={...report,source:{...report.source,powerLevel},roster:[{...unit("Tyrith","",""),rarity,items:[{id:"I_Crit_C010",name:"Knife",rarity:"Common",level:1,slotId:"Slot1"}]}],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}};
+  const plan=buildEquipmentPlan(starter,catalog,shops);
+  view.rerender(createElement(EquipmentTable,{key:rarity,initialTab:"shop",transferContext,inventory:[],rows:plan.rows}));
+  fireEvent.change(view.getByLabelText("Equipment upgrade focus"),{target:{value:"all"}});
+  const choice=view.getByRole("combobox",{name:"Item rarity"});
+  fireEvent.change(choice,{target:{value:rarity}});
+  const target=plan.rows[0]!.slots.find(slot=>slot.itemRarity===rarity);
+  assert.ok(target,rarity);
+  assert.ok(view.getByText(target.acquisition[0]!.name));
+ }
  // A compatible Legendary character with Epic greaves really does get the Pauldron.
  const pauldronReport={...report,roster:[unit("Mataneo","I_Defensive_E003","Adorned Plated Greaves","BloodAngels")],unequippedInventory:[],equipmentAllocation:{equipNow:[],buyWatch:[],compatibilityUnknown:[]}};
  const pauldronPlan=buildEquipmentPlan(pauldronReport,catalog,shops,new Set(["Mataneo"]));
