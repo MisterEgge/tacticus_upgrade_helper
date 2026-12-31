@@ -625,7 +625,7 @@ try
     assert.doesNotMatch(await get('/abilities'),/Level eligible now|level eligible<\/small>/);
     assert.match(shopEquipment,/Kariyan.*?Grand Combat Knife.*?(Guild Shop|Crusade Shop|Rogue Trader)/s);
     assert.match(shopEquipment,/UTC/);
-    assert.match(shopEquipment,/Random pool/);
+    assert.match(shopEquipment,/Item selected at random/);
     assert.doesNotMatch(shopEquipment,/Access unverified/);
     const tyrith=catalog.characters.find(character=>character.name==='Tyrith');
     assert.ok(tyrith);
